@@ -97,3 +97,7 @@ The first comparison checks record identity and content. A corrective replay ali
 The exercise makes those decisions inspectable. A new upstream failure withdraws each dependent acceptance while retaining its history. The regression tests exercise that reversal, changed inputs, unavailable evidence, transfer of responsibility and edits to reviewed copy.
 
 [Read the architecture and implementation plan](docs/design.md) · [Inspect the event stream](case/events.jsonl) · [Review the replay engine](atlas.py)
+
+## License
+
+[MIT](LICENSE) covers this repository’s original code, documentation and fictional examples. Zellij and Python are separate dependencies.
