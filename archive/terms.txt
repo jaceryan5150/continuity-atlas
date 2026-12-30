@@ -1,0 +1,38 @@
+     Mica Ferry                                                    Effective 02 April 2032
+
+
+
+
+Service terms
+Aster Vale Observatory / Nightly calibration bundles
+
+
+01    Second delivery
+      Mica Ferry delivers a second copy of each nightly calibration bundle
+      from the instrument console to the observatory archive.
+
+
+
+         Instrument console               Mica Ferry              Archive
+
+
+
+
+02    Retention
+      Mica Ferry retains calibration bundles for 45 days from delivery.
+
+
+
+
+03    Export retry
+      An export retry requires both of the following items.
+
+
+             Approval from the observatory's designated signatory
+
+             The original delivery ID
+
+
+
+
+MICA FERRY    /   SERVICE TERMS                                                Page 1 of 1

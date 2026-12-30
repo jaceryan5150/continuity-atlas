@@ -1,0 +1,55 @@
+[hidden] { display:none !important }
+#ask { border-top:1px solid var(--line); padding:17px 0 20px }
+label { font-weight:650; margin-right:10px }
+.query { display:flex; gap:10px; margin:10px 0 8px }
+#question {
+  flex:1; min-width:0; padding:12px 15px; border:1px solid #a5b9b4;
+  border-radius:9px; color:var(--ink); font:16px/1.4 system-ui,sans-serif
+}
+.action { background:var(--green); color:white; font-weight:640; padding:11px 20px; border-radius:9px }
+.action:hover:not(:disabled) { background:#074f46 }
+button:disabled { opacity:.65; cursor:default }
+#examples { gap:4px 23px }
+#examples button { min-height:28px }
+#message:not(:empty),noscript { display:block; padding:15px 20px; background:#fff0cd; border-radius:9px; margin-bottom:16px }
+
+.sky { overflow-wrap:anywhere }
+.skyhead .small { color:#b8cbd5 }
+#status { font-size:12px; margin:0 }
+#asked { font:normal clamp(24px,2.3vw,34px)/1.18 Georgia,serif; letter-spacing:-.035em; margin:12px 24px }
+#asked:focus { outline:none }
+#answer { margin:0 24px 23px; max-width:76ch; color:#e1edea; font-size:16px }
+#follow-up { font:14px/1.5 system-ui,sans-serif; align-items:baseline; justify-content:start; gap:12px }
+#follow-up strong { flex-shrink:0; color:white }
+#source-title { padding:16px 21px; border-bottom:1px solid var(--line) }
+#rows article { display:grid; grid-template-columns:auto minmax(0,1fr); gap:14px }
+#rows .eyebrow { padding-top:3px }
+#rows h3 { font-size:15px }
+#rows .small { margin-top:3px }
+blockquote { margin:8px 0; color:#30494b; line-height:1.6 }
+summary { width:fit-content }
+summary:focus-visible { outline:3px solid #4598f7; outline-offset:3px }
+#reply { width:100%; margin-top:14px }
+#log { list-style:none; padding:0; margin:5px 0 0 }
+#log li + li { border-top:1px solid var(--line) }
+#log button { width:100%; padding:13px 0; text-align:left }
+#log button:hover .jump { color:var(--ink) }
+#log .jump { display:block; font-size:14px; margin-top:5px }
+#log li:last-child button { padding-bottom:0 }
+@media (max-width:1080px) {
+  .intro { flex-direction:row; align-items:center }
+}
+@media (max-width:660px) {
+  .intro { flex-direction:column; align-items:start; gap:0 }
+  .headline { flex-wrap:wrap; margin-top:7px; gap:3px 10px }
+  #ask { padding:12px 0 15px }
+  #hint { display:block }
+  .query { flex-direction:column }
+  #examples { gap:4px 16px }
+  #asked { margin:10px 15px }
+  #answer { margin:0 15px 15px; font-size:15px }
+  #follow-up { display:block }
+  #follow-up strong { display:block; margin-bottom:3px }
+  #source-title { padding:14px }
+  #rows article { gap:10px }
+}

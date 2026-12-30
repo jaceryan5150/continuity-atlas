@@ -1,12 +1,35 @@
 # Continuity Atlas
 
+A local workspace for handing work between operators and agents. Ask a question in one tab, investigate it in another and recover the reasoning after a restart. The included observatory case shows how a missing decision can hold up a migration even when the service desk has finished its work.
+
+## Try the workspace
+
+Use Python 3.10+ with SQLite. No package install, service account or model key is needed. Open a terminal in the project directory.
+
+| Experience | Linux or macOS | Windows PowerShell |
+| --- | --- | --- |
+| Replay one complete conversation and exit | `python3 start.py --tour` | `py -3 start.py --tour` |
+| Open persistent browser tabs via the printed local link | `python3 start.py` | `py -3 start.py` |
+| Launch native [Zellij](https://zellij.dev/documentation/installation) tabs | `python3 start.py --zellij` | `py -3 start.py --zellij` |
+| Start a disposable browser demo | `python3 start.py --fresh` | `py -3 start.py --fresh` |
+
+**Try this first.** In Migration, send the prefilled question to Investigation. Open Investigation and run the source check. Iris identifies a missing decision and who to ask. Import the simulated reply and check again. Return to Migration to record what the operator will do. Identifying an approver still leaves the delivery on hold until written approval arrives.
+
+![A handoff across two lanes with the first uncertainty, a revised answer and a pending operator decision](docs/workspace.png)
+
+The terminal and browser use the same local journals by default. Add tabs in [lanes.json](lanes.json), send labeled messages from the command line, or run both views at once. [Follow the Zellij walkthrough](docs/console.md) · [Review the evidence controls](docs/research.md).
+
+Use fictional material only. This is a single-user exercise. Labels are self-declared. Iris runs local rules on reviewed sources. A person triggers each check and records each decision. No cloud model runs, no real messages are sent and nothing is approved automatically.
+
+## Explore a migration decision
+
 At 22:00, an observatory's intake service is back up. A migration engineer has two exports, each with six rows. The service desk has closed its incident. **Is it safe to retire the old catalogue?**
 
 Continuity Atlas is an offline decision exercise. Follow an observing shift through a service interruption, an evidence review and a catalogue change. Try taking the night lead off shift and watch which decisions lose their only qualified operator. All records, roles, measurements and events in this exercise are fictional.
 
 ![The recovery checkpoint showing the release path, a manifest discrepancy and the outstanding tests](docs/preview.png)
 
-## Run the exercise
+### Run the replay
 
 Use Python 3.10 or later. The build uses the standard library and a browser with JavaScript. It runs entirely from local files.
 
@@ -22,6 +45,24 @@ Open `build/index.html` in a browser. The command prints a link to the selected 
 4. **Inspect Sign-off.** Follow the evidence behind the decision. Return to *Signal loss* to see only the observations available at the earlier checkpoint.
 
 The absence switch asks who can act **from the selected checkpoint forward**. Each checkpoint starts from the recorded history. Moving forward replays what happened, including any work the lead actually performed.
+
+## Recover a process after someone leaves
+
+A different problem appears on the next shift. The coordinator who approved vendor retries has left. An old email describes their practice, the service terms specify the vendor's requirements and a notebook shows how to find the delivery receipt. Who has authority today?
+
+```sh
+python3 desk.py
+```
+
+Open the loopback link printed in the terminal. Review the missing signatory, choose **Import simulated reply**, then compare the two logged revisions. The console and browser share a local journal. [Explore the evidence desk and its boundaries](docs/research.md).
+
+![An open authority question with dated sources, a precise escalation and the shift log](docs/desk.png)
+
+## Route work across named lanes
+
+Run `python3 start.py --zellij` from this directory for Operations, Investigation and Migration tabs. Alternatively, run `python3 console.py operations` in a terminal and switch lanes between sessions. A question has an origin, a receiving lane, evidence references and a durable outcome. The Investigation tab provides source checks and the operator can admit a simulated reply. The JSON interface lets a local agent return a labeled finding to the originating lane.
+
+[Try a complete cross-lane exchange](docs/console.md). Labels describe who is speaking in the exercise. The roles share a local account.
 
 ## Take a shift handoff
 

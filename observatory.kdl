@@ -1,0 +1,26 @@
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="zellij:tab-bar"
+        }
+        children
+        pane size=2 borderless=true {
+            plugin location="zellij:status-bar"
+        }
+    }
+    tab name="Operations" focus=true {
+        pane name="operations/operator" command="python3" {
+            args "-X" "utf8" "console.py" "operations"
+        }
+    }
+    tab name="Investigation" {
+        pane name="investigation/operator" command="python3" {
+            args "-X" "utf8" "console.py" "investigation"
+        }
+    }
+    tab name="Migration" {
+        pane name="migration/operator" command="python3" {
+            args "-X" "utf8" "console.py" "migration"
+        }
+    }
+}

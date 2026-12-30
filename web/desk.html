@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Continuity Atlas · Evidence desk</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/desk.css">
+  <script type="module" src="/desk.js"></script>
+</head>
+<body>
+  <header><div class="shell mast">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
+    <div class="meta">Synthetic exercise <span>•</span> Local</div>
+  </div></header>
+  <main class="shell">
+    <div class="intro">
+      <div><div class="eyebrow">Aster Vale Observatory</div><h1>Evidence desk</h1></div>
+      <div class="headline"><strong>Mica Ferry</strong><span>Nightly calibration deliveries</span></div>
+    </div>
+    <form id="ask" autocomplete="off">
+      <label for="question">Ask about Mica Ferry</label>
+      <span class="sub" id="hint">The local shift log saves each question. Use fictional details only.</span>
+      <div class="query">
+        <input id="question" value="Who can approve a retry?" aria-describedby="hint" maxlength="300" pattern=".*\S.*" required disabled>
+        <button class="action" disabled>Check evidence</button>
+      </div>
+      <div id="examples" class="links" role="group" aria-label="Sample questions">
+        <button type="button" disabled>Who can approve a retry?</button>
+        <button type="button" disabled>How long are calibration bundles retained?</button>
+        <button type="button" disabled>Where is the delivery ID?</button>
+        <button type="button" disabled>What does the vendor deliver?</button>
+      </div>
+    </form>
+    <noscript>Enable JavaScript and open the desk URL printed in your terminal.</noscript>
+    <p id="message" role="status"></p>
+    <div class="workspace" id="research" hidden>
+      <div class="primary">
+        <section class="sky" aria-labelledby="asked">
+          <div class="skyhead">
+            <span class="state" id="status"></span>
+            <span class="small" id="revision"></span>
+          </div>
+          <h2 id="asked" tabindex="-1" aria-describedby="status answer next"></h2>
+          <p id="answer"></p>
+          <div class="flow" id="follow-up">
+            <strong>Next step</strong><span id="next"></span>
+          </div>
+        </section>
+        <section class="desk" aria-labelledby="source-title">
+          <h2 id="source-title">Source excerpts</h2>
+          <div id="rows"></div>
+        </section>
+      </div>
+      <aside aria-labelledby="handoff">
+        <div class="eyebrow">Shift handoff</div>
+        <h2 id="handoff">Retry approval</h2>
+        <div id="import" hidden>
+          <p>Import the contracts desk’s sample roster reply and repeat the current check. This updates only the local exercise.</p>
+          <button class="action" id="reply">Import simulated reply</button>
+        </div>
+        <p id="received" hidden>The archive now includes the contracts desk’s simulated roster reply.</p>
+        <section>
+          <h3>Recent checks</h3>
+          <p class="sub">Choose a question to check it against the latest evidence.</p>
+          <ol id="log"></ol>
+        </section>
+      </aside>
+    </div>
+    <footer>Fictional training data · Reopen the printed desk URL after a refresh</footer>
+  </main>
+</body>
+</html>

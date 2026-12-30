@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Continuity Atlas · Lane workspace</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/workspace.css">
+  <script type="module" src="/workspace.js"></script>
+</head>
+<body>
+  <header><div class="shell mast">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
+    <a class="jump" id="desk" target="_blank" rel="noopener noreferrer" hidden>Evidence desk ↗</a>
+  </div></header>
+  <main class="shell">
+    <div class="intro">
+      <div><div class="eyebrow">Aster Vale Observatory</div><h1>Lane workspace</h1></div>
+      <nav id="lanes" aria-label="Workspace lanes">
+        <button value="operations">Operations</button>
+        <button value="investigation">Investigation</button>
+        <button value="migration" aria-current="true">Migration</button>
+      </nav>
+    </div>
+    <div class="pair context">
+      <div class="meta">Trusted local demo · Use fictional data only</div>
+      <div class="pair"><span id="identity"></span><button class="jump" id="refresh">Refresh</button></div>
+    </div>
+    <noscript>Enable JavaScript to use the workspace.</noscript>
+    <p role="status" id="notice"></p>
+    <div id="board" hidden>
+      <div class="sky">
+        <form id="ask" autocomplete="off">
+          <div class="pair">
+            <h2>Ask another lane</h2>
+            <button type="button" id="example" hidden>Load retry example</button>
+          </div>
+          <div class="compose">
+            <select id="destination" aria-label="Destination lane"></select>
+            <input id="question" aria-label="Question" placeholder="What needs checking?" required maxlength="300" pattern=".*\S.*">
+            <button class="send" id="send">Ask</button>
+          </div>
+        </form>
+        <div class="flow">For the retry exercise, ask Investigation from Migration. In Investigation, run the source check, import the simulated reply and check again. Return to Migration to review and resolve.</div>
+      </div>
+      <div class="panes">
+        <aside aria-label="Conversations">
+          <div class="pair"><h2>Threads</h2><span id="count" class="small"></span></div>
+          <div id="threads"></div>
+        </aside>
+        <section class="desk" aria-label="Thread details">
+          <div class="pair" id="heading">
+            <h2 id="title" tabindex="-1"></h2>
+            <button class="jump" id="switch" hidden></button>
+          </div>
+          <div id="rows"></div>
+          <div id="tools" hidden>
+            <p>Each source check posts a reply from Iris, a deterministic local agent. Importing the simulated roster reply updates the exercise archive.</p>
+            <div class="choices">
+              <button class="send" id="check">Run source check</button>
+              <button class="secondary" id="admit">Import simulated reply</button>
+            </div>
+          </div>
+          <form id="respond" autocomplete="off" hidden>
+            <label for="body" id="prompt"></label>
+            <div class="compose">
+              <input id="body" required maxlength="2000" pattern=".*\S.*">
+              <button class="secondary" value="reply">Reply</button>
+              <button class="send" value="resolve" id="resolve">Resolve</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+    <footer>Local exercise · Participants choose their own handles · All times UTC</footer>
+  </main>
+</body>
+</html>

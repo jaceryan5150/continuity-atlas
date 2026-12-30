@@ -1,0 +1,99 @@
+"""Portable launcher, isolation and browser transport."""
+
+from contextlib import contextmanager, redirect_stdout
+import http.client
+import io
+import json
+from pathlib import Path
+import tempfile
+from threading import Thread
+import unittest
+from unittest.mock import patch
+
+import console
+from desk import server
+import start
+
+
+@contextmanager
+def running_server(path):
+    httpd, key = server(path)
+    with httpd:
+        worker = Thread(target=httpd.serve_forever, kwargs={"poll_interval": .02})
+        worker.start()
+        try:
+            yield httpd.server_address, key
+        finally:
+            httpd.shutdown()
+            worker.join()
+
+
+class LauncherTests(unittest.TestCase):
+    def test_builtin_layout_and_extra_labels(self):
+        self.assertEqual(start.layout("python3", "console.py", console.BASE),
+                         (start.ROOT / "observatory.kdl").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "lanes.json"
+            cfg.write_text('["triage"]', encoding="utf-8-sig")
+            lanes = console.lane_names(cfg)
+            self.assertEqual(lanes, (*console.BASE, "triage"))
+            for malformed in ['["a b"]', '["ops","ops"]', '["operations"]', '{}', '[1]']:
+                cfg.write_text(malformed, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    console.lane_names(cfg)
+            exe = r"C:\Program Files\Python\python.exe"
+            script = r"C:\Space Lab\console.py"
+            layout = start.layout(exe, script, lanes)
+            self.assertIn('command=' + json.dumps(exe), layout)
+            self.assertIn(json.dumps(script) + ' "triage"', layout)
+            self.assertIn('name="triage/operator"', layout)
+
+    def test_zellij_launch_arguments(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(start, "STATE", Path(tmp)), \
+                patch("start.shutil.which", return_value="zellij"), patch("start.subprocess.run") as run:
+            start.open_zellij()
+            file = Path(tmp) / "workspace.kdl"
+            run.assert_called_once_with(["zellij", "--new-session-with-layout", str(file)], cwd=start.ROOT)
+            self.assertIn(json.dumps(str(start.ROOT / "console.py"), ensure_ascii=False),
+                          file.read_text(encoding="utf-8"))
+
+    def test_tour_preserves_uncertainty(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            thread, = start.tour(Path(tmp))
+        self.assertEqual(thread["status"], "resolved")
+        self.assertEqual([e["agent"] for e in thread["events"]], [None, "iris", "iris", None])
+        self.assertIn("Open question", thread["events"][1]["body"])
+        self.assertIn("duty superintendent", thread["events"][2]["body"])
+        self.assertIn("hold", thread["events"][3]["body"])
+
+    def test_browser_actions_require_a_session_and_survive_restart(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "desk.sqlite3"
+
+            def fetch(address, key, payload=None, route="/lane"):
+                conn = http.client.HTTPConnection(*address, timeout=4)
+                try:
+                    if payload is None:
+                        conn.request("GET", route)
+                    else:
+                        conn.request("POST", route, json.dumps(payload), {
+                            "Content-Type": "application/json", "Authorization": "Bearer " + key})
+                    resp = conn.getresponse()
+                    return resp.status, resp.read()
+                finally:
+                    conn.close()
+
+            msg = dict(lane="operations", action="ask", destination="migration", body="Ready?")
+            with running_server(path) as (address, key):
+                for route in ("/lanes", "/workspace.js", "/workspace.css", "/desk"):
+                    code, content = fetch(address, key, route=route)
+                    self.assertEqual(code, 200)
+                    self.assertNotIn(key.encode(), content)
+                self.assertEqual(fetch(address, "", msg)[0], 403)
+                self.assertEqual(fetch(address, key, dict(msg, agent="iris"))[0], 400)
+                self.assertEqual(fetch(address, key, msg)[0], 200)
+            with running_server(path) as (address, new_key):
+                self.assertEqual(fetch(address, key, msg)[0], 403)
+                code, body = fetch(address, new_key, dict(lane="migration", action="history"))
+                self.assertEqual(code, 200)
+                self.assertEqual(json.loads(body)["threads"][0]["events"][0]["body"], "Ready?")

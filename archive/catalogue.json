@@ -1,0 +1,79 @@
+[
+  {
+    "file": "former.eml",
+    "title": "Coordinator departure",
+    "kind": "Email",
+    "date": "2032-03-03",
+    "excerpts": [
+      {
+        "topic": "former",
+        "locator": "Handoff message",
+        "quote": "I am leaving the observatory today. Please retire the old shortcut that routes retry requests to my inbox."
+      },
+      {
+        "topic": "practice",
+        "locator": "Former practice",
+        "quote": "I was the informal retry approver for Mica Ferry."
+      }
+    ],
+    "hash": "913810924dec7d595e94bb262b460b53b683458ff11b3c8fe810a44b8a431b62"
+  },
+  {
+    "file": "terms.pdf",
+    "title": "Mica Ferry service terms",
+    "kind": "PDF",
+    "date": "2032-04-02",
+    "excerpts": [
+      {
+        "topic": "vendor",
+        "locator": "Page 1 · §1",
+        "quote": "Mica Ferry delivers a second copy of each nightly calibration bundle from the instrument console to the observatory archive."
+      },
+      {
+        "topic": "retention",
+        "locator": "Page 1 · §2",
+        "quote": "Mica Ferry retains calibration bundles for 45 days from delivery."
+      },
+      {
+        "topic": "requirement",
+        "locator": "Page 1 · §3",
+        "quote": "An export retry requires both of the following items. Approval from the observatory's designated signatory The original delivery ID"
+      }
+    ],
+    "hash": "715763a2ec1efea44a85c3bafba807f0f664c5a17c2232b03ca790711202514f",
+    "transcript_hash": "d2523e1343fc64f13af32c625d5a1dacbbc15c2e0e8ff3af84754088958862c0"
+  },
+  {
+    "file": "notebook.md",
+    "title": "Mica Ferry delivery lookup",
+    "kind": "Notebook export",
+    "date": "2032-04-05",
+    "excerpts": [
+      {
+        "topic": "locate",
+        "locator": "Steps 1–3",
+        "quote": "In the instrument console, open Transfers > History. 2. Select the observing night and open the Mica Ferry entry. 3. Copy the delivery ID from the original receipt."
+      },
+      {
+        "topic": "routing",
+        "locator": "Open question",
+        "quote": "The contracts desk still needs to confirm the signatory roster."
+      }
+    ],
+    "hash": "443dcb27b22997617d514f7970e59ab7a046eb2270dbbef007328358482ee1a7"
+  },
+  {
+    "file": "reply.eml",
+    "title": "Signatory register confirmation",
+    "kind": "Reply",
+    "date": "2032-04-10",
+    "excerpts": [
+      {
+        "topic": "roster",
+        "locator": "Register excerpt",
+        "quote": "The signed register lists the duty superintendent as the designated signatory for Mica Ferry export retries from 10 April through 30 June 2032."
+      }
+    ],
+    "hash": "fe39d3ae4d34ca09b08f7d34df3cd8fb42c26d89e6a9aecd7876970fcd555584"
+  }
+]

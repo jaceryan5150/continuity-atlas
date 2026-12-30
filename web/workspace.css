@@ -1,0 +1,60 @@
+[hidden] { display:none !important }
+#desk { font-weight:650; white-space:nowrap }
+#lanes,.compose,.choices { display:flex; gap:9px }
+#lanes { padding:4px; gap:4px; background:#e6eae4; border-radius:11px; flex-wrap:wrap }
+#lanes button,.send,.secondary {
+  font-weight:650; font-size:14px; padding:11px 17px; border-radius:8px; overflow-wrap:anywhere
+}
+#lanes button:hover { background:#d8e1dc }
+#lanes button[aria-current=true],.send { color:white; background:var(--green) }
+.secondary { border:1px solid #adc4bd; color:var(--green); background:white }
+.secondary:hover { background:#ecf5f1 }
+.send:hover { background:#074f46 }
+#identity { font:14px ui-monospace,monospace; color:var(--green); overflow-wrap:anywhere }
+#notice:not(:empty) { padding:12px 18px; background:#fff0cd; border-radius:10px; margin-bottom:16px }
+#ask { padding:20px 24px }
+#example { color:#b6e8dc; text-decoration:underline; text-underline-offset:3px; font-size:13px }
+.compose { margin-top:12px }
+input,select { font:16px system-ui,sans-serif; color:var(--ink); background:white; padding:11px 13px; border:1px solid #a5b9b4; border-radius:8px }
+select { max-width:28% }
+select:focus-visible,a:focus-visible { outline:3px solid #4598f7; outline-offset:3px }
+input { min-width:0; flex:1 }
+#send { color:var(--navy); background:#98e0c5; max-width:35% }
+#send:hover { background:#b7f2db }
+.flow { font:14px/1.55 system-ui,sans-serif }
+.panes { display:grid; grid-template-columns:minmax(280px,28%) minmax(0,1fr); gap:18px; margin-top:18px; align-items:start }
+aside,.desk { margin:0; padding:0; overflow-wrap:anywhere }
+aside .pair,#heading { padding:16px 20px }
+aside h2 { margin:0 }
+#threads button { display:block; width:100%; padding:14px 20px; border-top:1px solid var(--line); text-align:left }
+#threads button:focus-visible { outline-offset:-4px }
+#threads button:hover,#threads button[aria-current=true] { background:#eef6f1 }
+#threads button[aria-current=true] { box-shadow:inset 4px 0 var(--green) }
+#threads .pair { padding:0 0 6px }
+#threads .sub { display:block }
+#threads strong { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
+#heading { border-bottom:1px solid var(--line) }
+#rows .pair { flex-wrap:wrap; gap:3px 10px }
+#rows .small { margin:3px 0 5px; text-transform:none; font-size:12px }
+#rows .resolve { background:#e6f5ec }
+#tools,#respond { border-top:1px solid var(--line); padding:16px 20px; font-size:14px }
+#tools { background:#f2f6f3 }
+.choices { flex-wrap:wrap; margin-top:12px }
+#prompt { font-weight:630 }
+@media (max-width:920px) {
+  .panes { grid-template-columns:1fr; gap:14px }
+  #threads { max-height:225px; overflow:auto }
+  .desk { order:0 }
+}
+@media (max-width:660px) {
+  #lanes button { flex:1; padding:10px 5px; font-size:13px }
+  .context .pair { margin-top:9px }
+  #ask,#tools,#respond,#heading,aside > .pair,#threads button { padding:14px }
+  .compose,.choices { flex-wrap:wrap }
+  #question,#body { flex:0 0 100%; order:-1 }
+  select,#send,.choices button,#respond button { max-width:100%; min-width:0; flex:1 1 auto }
+  .flow { font-size:13px }
+  #example { text-align:right }
+  #desk { font-size:12px }
+  .mast { gap:6px }
+}
