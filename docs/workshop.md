@@ -43,7 +43,7 @@ A named project stores its lane list, generated layout and conversation database
 
 * Run `python3 start.py --fresh` and follow the retry question. A former coordinator's email establishes past practice. The terms specify the approval required. A later reply identifies the authorized role for a specific period. Ask the reviewer to distinguish identifying the approver from obtaining approval.
 * Run `python3 run.py` and open `build/index.html`. Remove the lead. Explain why a ticket can close while a release stays blocked. Show exactly which step gains a deputy after a witnessed handoff.
-* Run `python3 -m unittest discover -s tests -v` to check the counterexamples. The [manual workflow](../.github/workflows/portable.yml) runs the Python suite, transcript and replay build on three operating systems. Interactive terminal rendering requires a separate native test.
+* Run `python3 -m unittest discover -s tests -v` to check the counterexamples. The [platform checks](platforms.md) exercise the Python suite, transcript, replay build, native launcher and a detached Zellij session on three operating systems. Check the results of each run before reporting support.
 
 ## What to measure in a real pilot
 

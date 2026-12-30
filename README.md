@@ -1,6 +1,10 @@
 # Continuity Atlas
 
-A local workspace for handing work between operators and agents. Ask a question in one tab, investigate it in another and recover the reasoning after a restart. The included observatory case shows how a missing decision can hold up a migration even when the service desk has finished its work.
+I built this on Linux because the person picking up an interrupted investigation was often me. After a shift spent keeping services running, I needed to know which conclusion I could still trust, where the evidence lived and who could act on it.
+
+Continuity Atlas gives each workstream a named terminal tab. An operator can ask a question in Zellij, a script can check two exports, and a second operator can recover the decision in a browser. The journal lives on the machine. The processes taking turns can change.
+
+[Try the five-minute handoff](docs/workshop.md) · [Run on Linux, macOS or Windows](docs/platforms.md) · [Read the design](docs/design.md)
 
 ## Try the workspace
 
@@ -29,6 +33,12 @@ python3 start.py --project studio --zellij
 ```
 
 Omit `--zellij` for the browser. Each project starts with an empty conversation history and its own lane list. Give Discovery a question, run a local worker against two exports and check the operator's decision after a restart. [Follow the five-minute handoff test](docs/workshop.md).
+
+## Where other tools fit
+
+I wrote the parts that needed to match the work. Zellij manages terminals. SQLite retains the conversation. A small Python worker compares the contents of two exports and sends back the measured differences. Try [the worker](verify.py) and inspect the two files behind its answer.
+
+A team with an existing ticket system can keep it as the authority for queue state. A model with permission to read a source could draft a finding from [one cited record](docs/research.md). Both can use the same [message interface](docs/console.md). Those integrations are extension points. The included exercise runs offline.
 
 ## Explore a migration decision
 

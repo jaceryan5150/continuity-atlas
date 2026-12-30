@@ -1,0 +1,127 @@
+"""Build a portable source ZIP and exercise the native launcher after extraction."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FOLDER = "continuity-atlas"
+HOST = {"win32": "windows", "darwin": "macos", "linux": "linux"}.get(sys.platform)
+LAUNCHERS = {"windows": "atlas.cmd", "macos": "atlas.command", "linux": "atlas.sh"}
+
+# Never walk the checkout. Local conversations, custom lanes and unrelated files stay private.
+FILES = """
+LICENSE README.md observatory.kdl
+atlas.py console.py desk.py projects.py research.py run.py start.py verify.py workspace.py
+archive/catalogue.json archive/former.eml archive/notebook.md archive/reply.eml
+archive/terms.pdf archive/terms.txt
+case/events.jsonl case/first_read.csv case/instrument.csv case/mission.json
+case/replay.csv case/updates.json
+ci/get_zellij.py ci/package.py ci/zellij_smoke.py
+docs/console.md docs/design.md docs/desk.png docs/platforms.md docs/preview.png
+docs/research.md docs/workshop.md docs/workspace.png
+tests/test_console.py tests/test_desk.py tests/test_outputs.py tests/test_package.py
+tests/test_projects.py tests/test_replay.py tests/test_start.py tests/test_workspace.py
+web/app.js web/desk.css web/desk.html web/desk.js web/page.html web/style.css
+web/workspace.css web/workspace.html web/workspace.js
+""".split()
+
+POSIX = b'''#!/bin/sh
+exec python3 -X utf8 "$(dirname "$0")/start.py" "$@"
+'''
+WINDOWS = b'''@echo off
+setlocal
+python -c "import sys; sys.exit(sys.version_info < (3, 10))" >nul 2>&1
+if errorlevel 1 goto launcher
+python -X utf8 "%~dp0start.py" %*
+exit /b %errorlevel%
+:launcher
+py -3 -X utf8 "%~dp0start.py" %*
+exit /b %errorlevel%
+'''.replace(b"\n", b"\r\n")
+
+
+def source_bytes(root, name):
+    path = root
+    for part in Path(name).parts:
+        path = path / part
+        if path.is_symlink():
+            raise ValueError(f"Refusing linked source {name}")
+    if not path.is_file():
+        raise ValueError(f"Missing regular source {name}")
+    return path.read_bytes()
+
+
+def build(target, output, root=ROOT):
+    launcher = LAUNCHERS[target]
+    files = {name: source_bytes(root, name) for name in FILES}
+    files["lanes.json"] = b"[]\n"
+    files[launcher] = WINDOWS if target == "windows" else POSIX
+    with ZipFile(output, "w") as archive:
+        for name, content in sorted(files.items()):
+            entry = ZipInfo(f"{FOLDER}/{name}")
+            entry.create_system = 3
+            entry.external_attr = (0o100755 if name == launcher else 0o100644) << 16
+            archive.writestr(entry, content, compress_type=ZIP_DEFLATED)
+
+
+def smoke(path):
+    with tempfile.TemporaryDirectory(prefix="atlas release ") as temp:
+        with ZipFile(path) as archive:
+            archive.extractall(temp)
+        app = Path(temp) / FOLDER
+        launcher = app / LAUNCHERS[HOST]
+        if HOST == "windows":
+            command = [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", launcher.name]
+        else:
+            launcher.chmod(0o755)
+            command = [str(launcher)]
+
+        def run(*args):
+            result = subprocess.run(args, cwd=app, capture_output=True, input="",
+                                    encoding="utf-8", errors="replace", timeout=30)
+            if result.returncode:
+                raise RuntimeError(f"{args} failed\n{result.stdout}\n{result.stderr}")
+            return result.stdout
+
+        tour = run(*command, "--tour")
+        if "RESOLVED" not in tour or "investigation/agent:iris" not in tour:
+            raise RuntimeError("Launcher tour did not complete")
+        run(*command, "--init", "studio", "--lanes", "delivery", "review")
+        python = [sys.executable, "-X", "utf8"]
+        console = [*python, "console.py", "--project", "studio"]
+        run(*console, "delivery", "ask", "review", "Ready to release?")
+        history = json.loads(run(*console, "review", "history"))
+        if history["threads"][0]["events"][0]["body"] != "Ready to release?":
+            raise RuntimeError("Project did not retain the question across processes")
+        run(*python, "run.py")
+        for name in ("index.html", "handoff.md", "shift.csv", "bulletin.json"):
+            if not (app / "build" / name).stat().st_size:
+                raise RuntimeError(f"Empty replay output {name}")
+
+
+def main(argv=None, root=ROOT):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", choices=LAUNCHERS, default=HOST)
+    target = parser.parse_args(argv).target
+    if not target:
+        parser.error("Choose a target for cross-packaging on this host")
+    output = root / "build" / f"{FOLDER}-{target}.zip"
+    output.parent.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as temp:
+        candidate = Path(temp) / output.name
+        build(target, candidate, root)
+        if target == HOST:
+            smoke(candidate)
+        candidate.replace(output)
+    print(output, "(native checks passed)" if target == HOST else "(built only, foreign target)")
+
+
+if __name__ == "__main__":
+    main()

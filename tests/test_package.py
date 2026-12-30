@@ -1,0 +1,69 @@
+"""Exercise the release archive without using the operator's journal."""
+
+from contextlib import redirect_stdout
+import io
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from ci import package
+
+
+class PackageTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        for name in package.FILES:
+            target = self.root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(package.ROOT / name, target)
+
+    def test_only_reviewed_paths_and_one_native_launcher(self):
+        for name in ("lanes.json", ".git/config", ".state/private.db", ".github/hooks",
+                     "build/debug.log", "web/personal.js", "tests/__pycache__/secret.pyc"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"private")
+        for target, launcher in package.LAUNCHERS.items():
+            with self.subTest(target=target):
+                output = io.BytesIO()
+                package.build(target, output, self.root)
+                with ZipFile(output) as archive:
+                    prefix = package.FOLDER + "/"
+                    expected = [*package.FILES, "lanes.json", launcher]
+                    self.assertCountEqual(archive.namelist(), [prefix + name for name in expected])
+                    self.assertEqual(archive.read(prefix + "lanes.json"), b"[]\n")
+                    script = archive.read(prefix + launcher)
+                    if target == "windows":
+                        self.assertIn(b'"%~dp0start.py" %*', script)
+                        self.assertNotIn(b"\n", script.replace(b"\r\n", b""))
+                    else:
+                        self.assertTrue(script.startswith(b"#!/bin/sh\n"))
+                        self.assertTrue(archive.getinfo(prefix + launcher).external_attr >> 16 & 0o111)
+
+    def test_linked_source_is_refused(self):
+        source = self.root / "start.py"
+        source.rename(self.root / "elsewhere")
+        try:
+            source.symlink_to(self.root / "elsewhere")
+        except OSError as error:
+            self.skipTest(f"Symlinks unavailable on this host ({error})")
+        with self.assertRaisesRegex(ValueError, "linked source"):
+            package.build("linux", io.BytesIO(), self.root)
+
+    def test_cross_build_never_runs_a_foreign_launcher(self):
+        foreign = next(name for name in package.LAUNCHERS if name != package.HOST)
+        with redirect_stdout(io.StringIO()), patch.object(package, "smoke") as smoke:
+            package.main(["--target", foreign], self.root)
+            smoke.assert_not_called()
+        self.assertTrue((self.root / "build" / f"continuity-atlas-{foreign}.zip").is_file())
+
+    @unittest.skipUnless(package.HOST, "No native launcher on this host")
+    def test_native_tour_restart_and_replay(self):
+        output = self.root / "native.zip"
+        package.build(package.HOST, output, self.root)
+        package.smoke(output)
