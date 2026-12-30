@@ -1,0 +1,144 @@
+"""Build an offline exercise and the requested shift handoff from a local case."""
+
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+
+from atlas import Case, timestamp
+
+
+ROOT = Path(__file__).resolve().parent
+
+
+def review_digest(row, snapshot):
+    """Bind copy to the supporting event history, including captured source digests."""
+    packet = {"bulletin": row, "evidence": snapshot["events"]}
+    encoded = json.dumps(packet, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def approved_updates(folder, snapshot):
+    """Publish only previously reviewed copy for the exact checkpoint and decision."""
+    approvals = folder / "updates.json"
+    if not approvals.exists():
+        return []
+    public = []
+    for entry in json.loads(approvals.read_text(encoding="utf-8")):
+        row = {key: entry[key] for key in ("at", "released", "message")}
+        if (row["at"] == snapshot["at"] and row["released"] is snapshot["released"]
+                and entry.get("reviewer") and entry.get("digest") == review_digest(row, snapshot)):
+            public.append(row)
+    return public
+
+
+def render(case, step, away):
+    template = (ROOT / "web/page.html").read_text(encoding="utf-8")
+    replay = {**case.replay(), "step": step, "away": away}
+    data = json.dumps(replay, separators=(",", ":")).replace("<", r"\u003c")
+    return (template.replace("/* STYLE */", (ROOT / "web/style.css").read_text(encoding="utf-8"))
+            .replace("/* APP */", (ROOT / "web/app.js").read_text(encoding="utf-8"))
+            .replace("/* CASE */", data))
+
+
+def write_plan(snapshot, path):
+    with path.open("w", newline="", encoding="utf-8") as output:
+        table = csv.writer(output)
+        table.writerow(["checkpoint_utc", "id", "action", "workstream", "state", "owner",
+                        "assigned_to", "waiting_for", "acceptance_test", "proof", "verified_by"])
+        for task in snapshot["work"].values():
+            operator = "" if task["proof"] else task["assigned"] or "Uncovered"
+            table.writerow([snapshot["at"], task["id"], task["name"], task["lane"], task["state"],
+                            task["owner"], operator, " | ".join(task["pending"]),
+                            task["test"], task["proof"], task["verified_by"]])
+
+
+def handoff(snapshot):
+    work = snapshot["work"]
+    lines = [f"# Shift handoff · {snapshot['at']}", ""]
+    if snapshot["away"]:
+        lines.extend(["The lead is away for this shift. Assignments reflect demonstrated cover.", ""])
+    if snapshot["released"]:
+        lines.append("Release approved. The checks below record the accepted results.")
+    else:
+        lines.append("Release pending. Start with the following independent checks.\n")
+        for key in snapshot["frontier"]:
+            item = work[key]
+            lines.append(f"- **{item['name']}** · {item['assigned'] or 'Needs cover'} · {item['test']}")
+    for lane in sorted({item["lane"] for item in work.values()}):
+        lines.extend(["", f"## {lane}", ""])
+        for item in work.values():
+            if item["lane"] != lane:
+                continue
+            if item["proof"]:
+                next_step = f"Verified by {item['verified_by']} · {item['proof']}"
+            else:
+                waiting = ", ".join(work[key]["name"] for key in item["pending"])
+                next_step = f"{item['assigned'] or 'Needs cover'} · {item['test']}"
+                if waiting:
+                    next_step += f" Waiting for {waiting}."
+                if item["last"] in ("fail", "unknown"):
+                    next_step += f" Last result · {item['last']}."
+            trail = [event for event in item["receipts"] if event != item["proof"]]
+            detail = f"- **{item['name']}** · {next_step}"
+            if trail:
+                detail += "  \n  Related evidence · " + ", ".join(trail)
+            elif not item["proof"]:
+                detail += " No direct evidence yet."
+            lines.append(detail)
+    lines.extend(["", "## Evidence index", ""])
+    for event in snapshot["events"]:
+        summary = [event["id"], event["at"], event["source"]]
+        if event.get("result"):
+            summary.append(event["result"])
+        if event.get("ticket"):
+            summary.append(event["ticket"] + " " + event["state"])
+        summary.append(event["note"])
+        for field, frames in event.get("differences", {}).items():
+            if frames:
+                summary.append(field + " " + ", ".join(frames))
+        lines.append("- " + " · ".join(summary))
+    return "\n".join(lines) + "\n"
+
+
+def build(folder, destination, step, away):
+    case = Case(folder)
+    snapshot = case.snapshot(step, away)
+    html = render(case, step, away)
+    approved = approved_updates(folder, snapshot)
+    destination.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination) as temp:
+        staging = Path(temp)
+        (staging / "index.html").write_text(html, encoding="utf-8")
+        write_plan(snapshot, staging / "shift.csv")
+        (staging / "handoff.md").write_text(handoff(snapshot), encoding="utf-8")
+        (staging / "bulletin.json").write_text(json.dumps(approved, indent=2) + "\n", encoding="utf-8")
+        for artifact in staging.iterdir():
+            artifact.replace(destination / artifact.name)
+    return snapshot
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--case", type=Path, default=ROOT / "case", help="trusted synthetic case folder")
+    parser.add_argument("--out", type=Path, default=ROOT / "build")
+    parser.add_argument("--step", type=int, default=2, help="checkpoint for the shift plan and bulletin")
+    parser.add_argument("--away", action="store_true", help="model an absent lead from this checkpoint")
+    args = parser.parse_args()
+    try:
+        data = build(args.case, args.out, args.step, args.away)
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        parser.exit(1, f"Build refused: {exc}\n")
+    print(timestamp(data["at"]).strftime("%d %b %Y %H:%M UTC"), "·", data["title"])
+    print("Release", "approved" if data["released"] else "pending")
+    for key in data["frontier"]:
+        item = data["work"][key]
+        print(f"{item['name']} · {item['assigned'] or 'Uncovered'} · {item['test']}")
+    scenario = "away" if args.away else "staffed"
+    print(f"Open {(args.out / 'index.html').resolve().as_uri()}#{args.step}/{scenario}")
+
+
+if __name__ == "__main__":
+    main()

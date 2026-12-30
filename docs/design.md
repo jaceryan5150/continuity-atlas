@@ -1,0 +1,68 @@
+# How the exercise works
+
+The example combines three concurrent jobs. An operator restores the observing feed, an investigator accounts for the data already collected and a change chair decides when to retire the previous index. One team may finish while another is waiting for proof.
+
+## Information flow
+
+```mermaid
+flowchart LR
+    A[Authored actions and roles] --> R[Checkpoint replay]
+    L[Time ordered event log] --> R
+    F[Instrument and catalogue exports] --> C[Digest and frame comparison]
+    C --> R
+    R --> D[Release path and evidence]
+    R --> S[Shift plan and restart note]
+    R --> B[Edition check]
+    M[Reviewed copy] --> B
+    B --> P[Bulletin]
+```
+
+The Python engine computes the work state once per checkpoint and staffing assumption. The browser receives these views and handles navigation. The shift files use the selected checkpoint. The bulletin writer projects only the reviewed fields, so a reader of the bulletin receives a different file from an operator using the replay.
+
+| Question | Authoritative input | Rule |
+| --- | --- | --- |
+| What work is required? | [Mission](../case/mission.json) | Each action has an accountable role and a test. Every branch of the prerequisite graph must reach the release decision. Cycles are rejected. |
+| What happened by the cutoff? | [Event log](../case/events.jsonl) | UTC observations are ordered. An event ID appears once. Repeated signals can reference one action. Ticket updates have their own lifecycle. |
+| Which frames differ? | [Instrument export](../case/instrument.csv) and the two captured catalogue reads | Validate the fixture digests, then compare unique frame keys, multiplicity and the filter/count payload. Preserve failed readings after a successful replay. |
+| Who can execute a check? | Assigned role and a task-specific handoff observation | A proposal to take responsibility confers no capability. The model requires an authored demonstration by a different operator before substitution. |
+| What can be released? | [Reviewed editions](../case/updates.json) | The edition must match the checkpoint, release state and the fingerprint of the copy plus supporting event history. An edit requires a fresh review. |
+
+The event log describes the results of human tests. The engine computes the file comparison directly. A reviewer still decides whether a real-world check is adequate. The fixture digests detect drift in the supplied data. The exercise assumes trust in the fixture author and reviewer identities.
+
+## The control loop
+
+The exception stock is measured from a known empty opening balance. Each interval adds newly diverted frames and subtracts verified removals. At 22:00, four carried over, one entered and two cleared, leaving three. The next interval ends at zero. The operator must still send a new observation through the repaired path. Another arrival invalidates that clearance and any downstream acceptance.
+
+When a check fails or becomes unknown, the engine revokes the affected proofs, including dependent sign-off. The original evidence remains inspectable. When a prerequisite is restored, each affected dependent needs a fresh check. A release that has been withdrawn in the simulation represents a need for reassessment. External actions are outside this model.
+
+The immediate work list includes tasks whose prerequisites have passed. A missing operator is shown explicitly. The list sorts by how many distinct actions follow each task and breaks ties by ID. A downstream count describes reach. Calendar commitments, effort and urgency require their own inputs.
+
+## Reproduce a failure
+
+The integrity tests change isolated copies of the fictional case. Run them with `python3 -m unittest discover -s tests -v`.
+
+| Perturbation | Observable outcome |
+| --- | --- |
+| Close the archive ticket early | The proof requirements persist. |
+| Supply the replay export as the only custody evidence | The build refuses the incomplete capture. |
+| Record an unknown recovery test immediately before sign-off | The sign-off lacks its prerequisite and the build refuses it. |
+| Record another relay failure after sign-off | Only preservation remains valid. The release returns to pending. |
+| Change a supporting observation after wording was reviewed | The old bulletin is withheld even when the release state is the same. |
+
+The build checks the entire exercise up front, including files needed by later checkpoints. Checkpoint views limit the time horizon of the displayed events. The rendered HTML holds the full exercise, so only the separate bulletin is designed for a narrower audience. Output files are staged and individually replaced after validation. Use separate output directories for concurrent runs.
+
+## Implementation plan
+
+**Working today.** A single command validates the three synthetic manifests, replays the event log, derives the graph for two staffing scenarios, and emits the operator and bulletin files. The reference exercise has one release goal. It models prerequisites and demonstrated cover at the level of a single action.
+
+The next increments each test a different operating assumption. They are proposals.
+
+| Order | Deliverable | How to decide it works |
+| --- | --- | --- |
+| 1 | A second, independently authored synthetic case with a late or unavailable source | Use the same replay engine. A late record changes the next edition while earlier decisions remain reproducible. Distinguish collection time, event time and review time. |
+| 2 | A structured handoff rehearsal for detection, interpretation, authority, execution and verification | Remove one operator and identify exactly which stage needs new access or knowledge. Repeat with a witnessed transfer and show which risks remain. |
+| 3 | A shift calendar with capacity and decision windows | Schedule actionable work against actual available roles and flag impossible overlaps. Keep unknown durations visible. Test a missed window and a delayed approval. |
+| 4 | A synthetic publisher and a separate read-only viewer | Match a complete release to its manifest. Simulate a sleeping producer, a partial transfer and a restart. Alert on source age, serve the last good edition and rehearse rollback. |
+| 5 | An independent portfolio review | Reproduce the output from a fresh clone, inspect every tracked file and image, confirm all examples are invented, and review the claims and access setting before any public release. |
+
+This version runs without live connectors, model services or an infrastructure deployment. The failure exercises can be evaluated locally with the included data.

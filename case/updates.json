@@ -1,0 +1,16 @@
+[
+  {
+    "at": "2032-04-08T22:00Z",
+    "released": false,
+    "message": "New observations are arriving. We are checking the migrated catalogue before changing the search service.",
+    "reviewer": "Communications desk",
+    "digest": "13c75031a4e1fbb5b499161f2ec3139604b56e0a4c680e1d179d9b550c31de4a"
+  },
+  {
+    "at": "2032-04-09T00:00Z",
+    "released": true,
+    "message": "The team verified retrieval and recovery and approved the catalogue switch.",
+    "reviewer": "Communications desk",
+    "digest": "88ff86b201142e6c33b0dcb7de032b5050b4cb0fac4b3a322ab8501bea0e5960"
+  }
+]

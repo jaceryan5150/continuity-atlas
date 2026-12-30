@@ -1,0 +1,29 @@
+{
+  "name": "Aster Vale Observatory",
+  "operator": "Night lead",
+  "goal": "switch",
+  "checkpoints": [
+    {"title": "Signal loss", "at": "2032-04-08T21:00Z", "brief": "The new catalogue has stopped accepting frames during an observing run. Preserve both copies before the repair."},
+    {"title": "Service restored", "at": "2032-04-08T22:00Z", "brief": "The service ticket is closed. Both catalogues contain six rows. Can the old index be retired?"},
+    {"title": "Recovery", "at": "2032-04-08T23:00Z", "brief": "The manifests agree after replay. Verify retrieval and prove a second operator can recover the feed."},
+    {"title": "Sign-off", "at": "2032-04-09T00:00Z", "brief": "Review the evidence behind the change decision, including the independent recovery drill."}
+  ],
+  "actions": [
+    {"id":"relay", "name":"Restore intake", "lane":"Operations", "owner":"Duty engineer", "requires":[], "test":"Send a new observation through the relay and read the acknowledgement from the destination."},
+    {"id":"seal", "mode":"custody", "required_files":["instrument.csv","first_read.csv"], "name":"Preserve originals", "lane":"Investigation", "owner":"Archivist", "requires":[], "test":"Retain the instrument export and first catalogue read with matching custody receipts."},
+    {"id":"compare", "mode":"manifest", "reference":"instrument.csv", "name":"Reconcile frames", "lane":"Investigation", "owner":"Night lead", "requires":["relay","seal"], "test":"Compare frame identities and values against the preserved source. Account for every missing, repeated or altered observation."},
+    {"id":"drain", "mode":"queue", "name":"Clear exceptions", "lane":"Operations", "owner":"Duty engineer", "requires":["compare"], "test":"Drain the exception queue to zero and verify that the next live frame bypasses it."},
+    {"id":"lookup", "name":"Test retrieval", "lane":"Migration", "owner":"Night lead", "requires":["compare"], "test":"Retrieve an earlier observation by frame ID from the new index and confirm the recorded count."},
+    {"id":"drill", "name":"Rehearse recovery", "lane":"Operations", "owner":"Shift deputy", "requires":["compare"], "test":"Recover an isolated feed from a cold start without help and verify delivery at the destination."},
+    {"id":"switch", "name":"Retire old index", "lane":"Migration", "owner":"Change chair", "requires":["drain","lookup","drill"], "test":"Review all three acceptance results, retain a rollback snapshot and record the release decision."}
+  ],
+  "tickets": [
+    {"id":"S-18","title":"Frames waiting for acknowledgement","actions":["relay","drain"]},
+    {"id":"R-03","title":"Mismatch in the shadow catalogue","actions":["compare","lookup"]}
+  ],
+  "sources": {
+    "instrument.csv": "e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4",
+    "first_read.csv": "6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1",
+    "replay.csv": "f7da8ee9454a8587a47cc217b53a331f78bba6b93b84aa68d1ff30fdf980c723"
+  }
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Continuity Atlas · Migration exercise</title>
+  <style>/* STYLE */</style>
+</head>
+<body>
+  <header><div class="shell mast">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
+    <div class="meta">Synthetic exercise <span>•</span> Offline</div>
+  </div></header>
+  <main class="shell">
+    <section class="intro">
+      <div><div class="eyebrow">Catalogue migration</div><h1 id="name"></h1></div>
+      <nav id="steps" aria-label="Replay checkpoint"></nav>
+    </section>
+    <section class="context" aria-live="polite">
+      <div><time id="clock"></time><p id="story"></p></div>
+      <div class="headline"><strong id="release"></strong><span id="progress"></span></div>
+    </section>
+    <div class="workspace">
+      <div class="primary">
+        <section class="sky">
+          <div class="skyhead"><h2>Release path</h2>
+            <label class="switch"><input id="away" type="checkbox" role="switch"><span id="away-text"></span></label>
+          </div>
+          <div class="graph">
+            <canvas id="lines" aria-hidden="true"></canvas>
+            <div id="nodes"></div>
+          </div>
+          <div class="flow"><span id="flow-label"></span><span id="balance"></span></div>
+        </section>
+        <section class="desk">
+          <nav id="tabs" aria-label="Detail views">
+            <button data-view="work">Work</button><button data-view="tickets">Tickets</button><button data-view="history">Evidence</button>
+          </nav>
+          <div id="rows"></div>
+        </section>
+      </div>
+      <aside id="inspector" aria-label="Selected action" aria-live="polite"></aside>
+    </div>
+    <footer>Fictional training data · All times UTC</footer>
+  </main>
+  <script type="application/json" id="case">/* CASE */</script>
+  <script>/* APP */</script>
+</body>
+</html>

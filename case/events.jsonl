@@ -1,0 +1,19 @@
+{"id":"e01","at":"2032-04-08T20:30Z","kind":"ticket","ticket":"S-18","state":"open","source":"Service desk","note":"The relay has stopped acknowledging new frames."}
+{"id":"e02","at":"2032-04-08T20:35Z","kind":"queue","action":"drain","arrived":4,"cleared":0,"source":"Exception counter","note":"Four observations were diverted for review."}
+{"id":"e03","at":"2032-04-08T20:40Z","kind":"signal","action":"relay","source":"Repeater","note":"The same relay alarm repeated. It belongs to the existing incident."}
+{"id":"e04","at":"2032-04-08T20:48Z","kind":"check","action":"seal","result":"pass","by":"Archivist","files":["instrument.csv","first_read.csv"],"source":"Custody log","note":"Saved both initial exports before replay. Recorded their byte digests."}
+{"id":"e05","at":"2032-04-08T20:54Z","kind":"check","action":"relay","result":"fail","by":"Duty engineer","source":"Probe log","note":"A test frame reached the relay but the destination returned no receipt."}
+{"id":"e06","at":"2032-04-08T21:10Z","kind":"check","action":"relay","result":"pass","by":"Duty engineer","source":"Probe log","note":"A new frame arrived and the destination returned its acknowledgement."}
+{"id":"e07","at":"2032-04-08T21:13Z","kind":"ticket","ticket":"S-18","state":"closed","source":"Service desk","note":"Intake is serving new observations again."}
+{"id":"e08","at":"2032-04-08T21:20Z","kind":"queue","action":"drain","arrived":1,"cleared":2,"source":"Exception counter","note":"One older frame arrived late. Two exceptions cleared."}
+{"id":"e09","at":"2032-04-08T21:28Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","first_read.csv"],"source":"Manifest check","note":"The first catalogue read and the instrument export have equal row counts."}
+{"id":"e10","at":"2032-04-08T21:32Z","kind":"ticket","ticket":"R-03","state":"open","source":"Archive desk","note":"Trace the discrepancies before switching the search index."}
+{"id":"e11","at":"2032-04-08T21:46Z","kind":"check","action":"lookup","result":"unknown","by":"Night lead","source":"Review log","note":"The retrieval log is unavailable. A successful historical lookup remains unconfirmed."}
+{"id":"e12","at":"2032-04-08T22:08Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","replay.csv"],"source":"Manifest check","note":"Rebuilt the copy from the preserved frames and compared the replay."}
+{"id":"e13","at":"2032-04-08T22:20Z","kind":"queue","action":"drain","arrived":0,"cleared":3,"source":"Exception counter","note":"The remaining queued frames were processed."}
+{"id":"e14","at":"2032-04-08T22:25Z","kind":"check","action":"drain","result":"pass","by":"Duty engineer","source":"Probe log","note":"The next live observation appeared in search. No new exceptions arrived."}
+{"id":"e15","at":"2032-04-08T22:42Z","kind":"handoff","action":"lookup","by":"Shift deputy","source":"Access drill","note":"The deputy independently located a calibration frame with their own account."}
+{"id":"e16","at":"2032-04-08T23:08Z","kind":"check","action":"lookup","result":"pass","by":"Shift deputy","source":"Retrieval receipt","note":"The corrected catalogue returned frame A05 with the source value of 220."}
+{"id":"e17","at":"2032-04-08T23:15Z","kind":"ticket","ticket":"R-03","state":"closed","source":"Archive desk","note":"The discrepancy review and retrieval test were recorded."}
+{"id":"e18","at":"2032-04-08T23:28Z","kind":"check","action":"drill","result":"pass","by":"Shift deputy","source":"Drill log","note":"The deputy restarted a test feed independently and verified delivery."}
+{"id":"e19","at":"2032-04-08T23:50Z","kind":"check","action":"switch","result":"pass","by":"Change chair","source":"Change record","note":"Reviewed the three results, confirmed the rollback snapshot and released the old index."}
