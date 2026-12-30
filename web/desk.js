@@ -22,7 +22,7 @@ async function post(path, body) {
     body: JSON.stringify(body)
   });
   const data = await response.json();
-  if (!response.ok || data.error) throw new Error(data.error || "The desk could not complete this check.");
+  if (!response.ok || data.error) throw new Error(data.error || "The app could not check the documents.");
   return data;
 }
 
@@ -39,7 +39,7 @@ function sourceRow(excerpts, index) {
   const source = excerpts[0];
   const row = element("article");
   const digest = element("details");
-  digest.append(element("summary", "Source SHA-256"), element("code", source.hash));
+  digest.append(element("summary", "File code for checking changes (SHA-256)"), element("code", source.hash));
   const text = element("div");
   text.append(element("h3", source.title));
   for (const passage of excerpts) {
@@ -55,7 +55,7 @@ function check(entry) {
   const item = element("li");
   const button = element("button");
   const meta = element("span", "", "pair");
-  meta.append(element("span", "#" + entry.id + " · Rev " + entry.revision, "small"),
+  meta.append(element("span", "#" + entry.id + " · Version " + entry.revision, "small"),
     element("span", entry.status, "badge " + colors[entry.status]));
   button.append(meta, element("span", entry.question, "jump"));
   button.addEventListener("click", () => ask(entry.question));
@@ -66,7 +66,7 @@ function check(entry) {
 function render(data) {
   find("#status").textContent = data.status;
   find("#status").className = "state " + colors[data.status];
-  find("#revision").textContent = "Evidence revision " + data.revision;
+  find("#revision").textContent = "Source list version " + data.revision;
   find("#asked").textContent = data.question;
   find("#answer").textContent = data.answer;
   find("#follow-up").hidden = !data.next;
@@ -84,7 +84,7 @@ async function ask(question, {importReply = false, initial = false} = {}) {
   input.value = question;
   for (const control of form.elements) control.disabled = true;
   research.inert = true;
-  message.textContent = importReply ? "Importing the sample reply…" : "Checking evidence…";
+  message.textContent = importReply ? "Importing the sample reply…" : "Checking documents…";
   let imported = false;
   try {
     if (importReply) {
@@ -109,7 +109,7 @@ async function ask(question, {importReply = false, initial = false} = {}) {
 }
 
 if (!key) {
-  message.textContent = "Open the desk URL printed in your terminal to start or resume this exercise.";
+  message.textContent = "To start or resume, open the original link in the window where you started Continuity Atlas.";
 } else {
   form.addEventListener("submit", event => {
     event.preventDefault();

@@ -3,22 +3,22 @@
   "operator": "Night lead",
   "goal": "switch",
   "checkpoints": [
-    {"title": "Signal loss", "at": "2032-04-08T21:00Z", "brief": "The new catalogue has stopped accepting frames during an observing run. Preserve both copies before the repair."},
-    {"title": "Service restored", "at": "2032-04-08T22:00Z", "brief": "The service ticket is closed. Both catalogues contain six rows. Can the old index be retired?"},
-    {"title": "Recovery", "at": "2032-04-08T23:00Z", "brief": "The manifests agree after replay. Verify retrieval and prove a second operator can recover the feed."},
-    {"title": "Sign-off", "at": "2032-04-09T00:00Z", "brief": "Review the evidence behind the change decision, including the independent recovery drill."}
+    {"title": "Signal loss", "at": "2032-04-08T21:00Z", "brief": "The observatory is changing how it stores and finds telescope images. New images have stopped arriving. Save both copies before attempting a repair."},
+    {"title": "Service restored", "at": "2032-04-08T22:00Z", "brief": "New images are arriving again. Both lists contain six records. Can the team safely turn off the old search system?", "decision": {"question": "Should the team keep taking images tonight?", "context": "An observatory is changing the system it uses to find telescope images. One new image arrived safely, but three records still need attention. Each image is called a frame. You have limited time before daylight.", "challenge": "One successful delivery tells you about one image. How would you check whether the problem affects new images too? What would the team lose by waiting?"}},
+    {"title": "Recovery", "at": "2032-04-08T23:00Z", "brief": "The corrected copy matches the original. Can another person find an older image and restart the service without help?", "decision": {"question": "The night lead has to leave. Can the deputy work alone?", "context": "Set the limits of the handoff. Which decisions would you leave to the deputy and which require someone on call?", "challenge": "Signing in, finding the right image and restarting the service are three different skills. Who can switch back to the old system if a check fails? Would you revise your earlier call?"}},
+    {"title": "Sign-off", "at": "2032-04-09T00:00Z", "brief": "See which checks the team completed before approving the switch."}
   ],
   "actions": [
-    {"id":"relay", "name":"Restore intake", "lane":"Operations", "owner":"Duty engineer", "requires":[], "test":"Send a new observation through the relay and read the acknowledgement from the destination."},
+    {"id":"relay", "name":"Receive images", "lane":"Operations", "owner":"Duty engineer", "requires":[], "test":"Send one new image and confirm the receiving system recorded it."},
     {"id":"seal", "mode":"custody", "required_files":["instrument.csv","first_read.csv"], "name":"Preserve originals", "lane":"Investigation", "owner":"Archivist", "requires":[], "test":"Retain the instrument export and first catalogue read with matching custody receipts."},
-    {"id":"compare", "mode":"manifest", "reference":"instrument.csv", "name":"Reconcile frames", "lane":"Investigation", "owner":"Night lead", "requires":["relay","seal"], "test":"Compare frame identities and values against the preserved source. Account for every missing, repeated or altered observation."},
-    {"id":"drain", "mode":"queue", "name":"Clear exceptions", "lane":"Operations", "owner":"Duty engineer", "requires":["compare"], "test":"Drain the exception queue to zero and verify that the next live frame bypasses it."},
-    {"id":"lookup", "name":"Test retrieval", "lane":"Migration", "owner":"Night lead", "requires":["compare"], "test":"Retrieve an earlier observation by frame ID from the new index and confirm the recorded count."},
-    {"id":"drill", "name":"Rehearse recovery", "lane":"Operations", "owner":"Shift deputy", "requires":["compare"], "test":"Recover an isolated feed from a cold start without help and verify delivery at the destination."},
-    {"id":"switch", "name":"Retire old index", "lane":"Migration", "owner":"Change chair", "requires":["drain","lookup","drill"], "test":"Review all three acceptance results, retain a rollback snapshot and record the release decision."}
+    {"id":"compare", "mode":"manifest", "reference":"instrument.csv", "name":"Compare records", "lane":"Investigation", "owner":"Night lead", "requires":["relay","seal"], "test":"Compare image IDs and values with the originals. Look for missing, repeated or changed records."},
+    {"id":"drain", "mode":"queue", "name":"Check held images", "lane":"Operations", "owner":"Duty engineer", "requires":["compare"], "test":"Clear the list of images waiting for review. Check that the next one arrives without being held."},
+    {"id":"lookup", "name":"Find an old image", "lane":"Migration", "owner":"Night lead", "requires":["compare"], "test":"Find an older image by ID in the new system and compare its recorded value with the original."},
+    {"id":"drill", "name":"Test a restart", "lane":"Operations", "owner":"Shift deputy", "requires":["compare"], "test":"Restart a test copy of the service without help. Send an image and confirm it arrives."},
+    {"id":"switch", "name":"End old search", "lane":"Migration", "owner":"Change chair", "requires":["drain","lookup","drill"], "test":"Review the three checks, keep a copy that lets you return to the old setup and record the decision."}
   ],
   "tickets": [
-    {"id":"S-18","title":"Frames waiting for acknowledgement","actions":["relay","drain"]},
+    {"id":"S-18","title":"Images awaiting delivery confirmation","actions":["relay","drain"]},
     {"id":"R-03","title":"Mismatch in the shadow catalogue","actions":["compare","lookup"]}
   ],
   "sources": {

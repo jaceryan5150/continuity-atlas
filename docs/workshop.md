@@ -1,56 +1,71 @@
-# A five-minute handoff test
+# Can the next person pick up the work?
 
-A team has restored an intake service during a migration. Can a new operator work out what still needs proof and who can authorize it? Hand the keyboard to someone who has never seen this case. Ask them to show the evidence behind their answer. All events and data are fictional.
+Give a colleague five minutes to decide whether the team can retire the old catalogue. The intake service is running again. Two exports have the same number of rows. What would prove the records are safe to use?
 
-## 1. Start from an empty workspace
+Use fictional information only. A **lane** is a tab for one area of work. A **thread** keeps a question, its replies and the decision together.
 
-Run these commands at the project root with Python 3.10 or later. In Windows PowerShell use `py -3` in place of `python3`. The first command creates a local project once. It refuses to overwrite a previous project.
+## 1. Ask for a comparison
+
+Open a terminal in the project folder. Use Python 3.10 or later. In Windows PowerShell, substitute `py -3` for `python3`.
 
 ```sh
 python3 start.py --init studio --lanes delivery discovery review
-python3 start.py --project studio --zellij
+python3 start.py --project studio
 ```
 
-Alternatively run `python3 start.py --project studio` for the browser. Both views use the same local project journal. Three lanes here are just an example. The [project loader](../projects.py) accepts 2 to 24 distinct lowercase lane names. Project and lane labels start with a letter and may contain letters, digits, underscores and hyphens, up to 31 characters. The first lane opens by default.
+The first command creates **studio** once. To reopen it, run just the second command. Open the printed link in a browser.
 
-In Delivery type `ask discovery "Both exports have six rows. Are they equivalent?"`. In the browser, pick Discovery as the destination, type just the question, and send. Note the thread number. It will be 1 in a fresh project. Open Discovery and press Enter to check the inbox.
+1. In **Delivery**, choose **Discovery** and ask “Both exports have six rows. Are they equivalent?”
+2. Note the thread number. A new project starts at 1.
+3. Switch to **Discovery** and find the question.
 
-## 2. Give the question to a worker
+If you prefer terminal tabs, use `python3 start.py --project studio --zellij`. In Delivery type `ask discovery "Both exports have six rows. Are they equivalent?"`. Press Enter in Discovery to refresh.
 
-Run these in a separate terminal, one at a time. Substitute the thread number from the question. The operator selects the checkpoint and the target thread. The [worker](../verify.py) can read only the included exercise as its comparison input. It posts a finding under the label `discovery/agent:verifier`.
+## 2. Check what changed
+
+In a second terminal, run one line at a time. Replace 1 with your thread number. After each line choose **Refresh** in Delivery or type `history 1` in its terminal tab.
 
 ```sh
 python3 verify.py --project studio discovery 1 --step 2
 python3 verify.py --project studio discovery 1 --step 3
 ```
 
-Read the result in Delivery with `history 1`, or Refresh in the browser.
-
-| What changed | What the operator can verify |
+| Check | What to look for |
 | --- | --- |
-| First read | Both files contain six rows. One frame is missing, one repeats and a third has an altered value. Compare [instrument.csv](../case/instrument.csv) with [first_read.csv](../case/first_read.csv). |
-| Corrected read | The repaired [replay.csv](../case/replay.csv) agrees with the source. The source digest stays the same and the observed digest changes. A separate retrieval test and restart drill still need evidence. |
+| First comparison | [Original](../case/instrument.csv) and [first copy](../case/first_read.csv) both have six rows. One record is missing, one repeats and a third has a different value. |
+| Second comparison | The [corrected copy](../case/replay.csv) matches. Only the copy gets a new file fingerprint. The team still needs to retrieve an older record and test a restart. |
 
-The worker uses [the same comparison and release rules as the replay](../atlas.py). No message body is executed. The two results have different event IDs and both survive. The original operator still has the decision. In Delivery type `resolve 1 "Reconciliation accepted. Keep the old catalogue until retrieval and restart are proven."`
+In Delivery, record your decision and choose **Resolve**. The terminal equivalent is `resolve 1 "Reconciliation accepted. Keep the old catalogue until retrieval and restart are proven."`
 
-## 3. Change operators
+## 3. Hand over the keyboard
 
-Leave the workspace. In a new terminal, recover the decision with `python3 console.py --project studio delivery history 1`. Show the evidence identifiers, the two results, who made the decision and which work remains. The Review lane sees only threads it participates in. Send a new, addressed question to involve it.
+Close and reopen the project. Ask your colleague to find both results, identify who decided and explain what still needs testing. In a new terminal, `python3 console.py --project studio delivery history 1` recovers the same history.
 
-A named project stores its lane list, generated layout and conversation database under `.state/projects/<name>/`. There is no background synchronization. Projects use distinct files under one local account. Anyone with access to those files can read or change them and select any role. Keep confidential data out. The built-in research desk stays separate from named projects. The worker adds sample findings only when explicitly invoked.
+**Review** sees conversations it joins. Send it a new question if you want a second opinion.
 
-## 4. Test what a second person could recover
+## What to measure in a pilot
 
-* Run `python3 start.py --fresh` and follow the retry question. A former coordinator's email establishes past practice. The terms specify the approval required. A later reply identifies the authorized role for a specific period. Ask the reviewer to distinguish identifying the approver from obtaining approval.
-* Run `python3 run.py` and open `build/index.html`. Remove the lead. Explain why a ticket can close while a release stays blocked. Show exactly which step gains a deputy after a witnessed handoff.
-* Run `python3 -m unittest discover -s tests -v` to check the counterexamples. The [platform checks](platforms.md) exercise the Python suite, transcript, replay build, native launcher and a detached Zellij session on three operating systems. Check the results of each run before reporting support.
+Compare similar shifts with and without the workspace. Time how long a new person takes to find a cited answer or identify who can help. Count unanswered questions, checks a deputy can repeat alone and decisions missing required evidence. The demo supplies no customer savings estimates.
 
-## What to measure in a real pilot
+## Optional tests
 
-Record the elapsed time from an unfamiliar question to the first cited answer or named escalation. Track whether a second operator can repeat the check without the original lead, and whether any release decision lacks a required receipt. Compare two comparable shifts with and without the workspace. Keep unanswered questions in the denominator. The exercise supplies a way to run that experiment. It provides no measured customer savings.
+- Run `python3 start.py --fresh` and try the [approval exercise](research.md). Ask who can approve the retry and whether approval has arrived.
+- Run `python3 run.py` and open `build/index.html`. Remove the lead. Find the check a deputy can perform after a witnessed handoff. Explain why a closed ticket can still leave the release on hold.
+- Run `python3 -m unittest discover -s tests -v`. The [platform checks](platforms.md) cover the Python suite, transcript, replay build, launcher and detached Zellij session across three operating systems. Check individual run results before reporting support.
 
-## Adding a different worker
+## Optional technical details
 
-Have the worker read `console.py --project studio discovery --agent probe inbox` through Python. Select one incoming question by its numeric thread ID. Give the worker only the necessary input for its check. Return a short finding with `console.py --project studio discovery --agent probe reply 1 "Observed result" --ref run-42`. Keep the source with its owner. Record what the reference identifies and how another person can reproduce the observation.
+The [project loader](../projects.py) accepts 2–24 distinct lane names. Use up to 31 lowercase letters, digits, underscores or hyphens for lane and project names, starting with a letter. The first lane opens by default.
 
-Before connecting a real service, require authenticated participants, per-source authorization, a defined retention policy and a reviewed path for model inputs and outputs. Keep promotion to release state separate from conversation resolution.
+Each project stores its lanes, layout and conversations in `.state/projects/<name>/`. Anyone with file access can read or change them and select any role. The built-in research exercise has its own records. Projects have no background sync.
+
+The [comparison script](../verify.py) uses the [replay rules](../atlas.py) on the bundled files only. Each run posts a separate result as `discovery/agent:verifier`. Messages are treated as text. The operator decides.
+
+To connect another local checker, select an incoming thread by number and supply only the inputs needed. Give the result a reference that someone else can follow.
+
+```sh
+python3 console.py --project studio discovery --agent probe inbox
+python3 console.py --project studio discovery --agent probe reply 1 "Observed result" --ref run-42
+```
+
+A real service would need verified identities, access rules for each source, retention rules and review of any model inputs and outputs. Keep release approval separate from closing a discussion.

@@ -17,17 +17,18 @@ LAUNCHERS = {"windows": "atlas.cmd", "macos": "atlas.command", "linux": "atlas.s
 
 # Never walk the checkout. Local conversations, custom lanes and unrelated files stay private.
 FILES = """
-LICENSE README.md observatory.kdl
-atlas.py console.py desk.py projects.py research.py run.py start.py verify.py workspace.py
+LICENSE README.md observatory.kdl demo/index.html demo/judgment.html
+atlas.py console.py desk.py projects.py research.py run.py start.py validate.py verify.py workspace.py
 archive/catalogue.json archive/former.eml archive/notebook.md archive/reply.eml
 archive/terms.pdf archive/terms.txt
 case/events.jsonl case/first_read.csv case/instrument.csv case/mission.json
 case/replay.csv case/updates.json
-ci/get_zellij.py ci/package.py ci/zellij_smoke.py
-docs/console.md docs/design.md docs/desk.png docs/platforms.md docs/preview.png
+ci/get_zellij.py ci/package.py ci/rehearsal_smoke.py ci/zellij_smoke.py
+docs/console.md docs/decision.png docs/design.md docs/judgment.md docs/desk.png docs/platforms.md docs/preview.png
 docs/research.md docs/workshop.md docs/workspace.png
 tests/test_console.py tests/test_desk.py tests/test_outputs.py tests/test_package.py
-tests/test_projects.py tests/test_replay.py tests/test_start.py tests/test_workspace.py
+tests/test_projects.py tests/test_replay.py tests/test_start.py tests/test_validate.py tests/test_workspace.py
+web/judgment.css web/judgment.html web/judgment.js
 web/app.js web/desk.css web/desk.html web/desk.js web/page.html web/style.css
 web/workspace.css web/workspace.html web/workspace.js
 """.split()
@@ -101,7 +102,7 @@ def smoke(path):
         if history["threads"][0]["events"][0]["body"] != "Ready to release?":
             raise RuntimeError("Project did not retain the question across processes")
         run(*python, "run.py")
-        for name in ("index.html", "handoff.md", "shift.csv", "bulletin.json"):
+        for name in ("index.html", "judgment.html", "handoff.md", "shift.csv", "bulletin.json"):
             if not (app / "build" / name).stat().st_size:
                 raise RuntimeError(f"Empty replay output {name}")
 

@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Continuity Atlas · Judgment rehearsal</title>
+  <style>* { box-sizing:border-box }
+:root {
+  --ink:#152e33; --muted:#526668; --line:#d4dcd8; --paper:#f4f5f0;
+  --green:#046759; --navy:#102930;
+}
+body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.5 system-ui,sans-serif }
+.shell { width:min(94%,1440px); margin:auto }
+header { border-bottom:1px solid var(--line) }
+.mast,.brand,.meta,.intro,.skyhead,.switch,.flow,.context,.pair,.links,footer { display:flex; align-items:center }
+.mast,.intro,.skyhead,.context,.flow,.pair { justify-content:space-between; gap:20px }
+.mast { min-height:66px }
+.brand { gap:12px; font-size:19px; font-weight:745; letter-spacing:-.6px }
+.mark { width:28px; height:28px; border-radius:50%; border:2px solid var(--green); position:relative; transform:rotate(35deg) }
+.mark:before,.mark:after { content:""; position:absolute; inset:5px -5px; border:1px solid var(--green); border-radius:50% }
+.mark:after { inset:8px; background:var(--green) }
+.meta,.eyebrow,time,.small,.state,.badge,footer { font:600 11px/1.5 ui-monospace,monospace; text-transform:uppercase; letter-spacing:.065em }
+.meta { gap:10px; color:var(--muted) }
+.eyebrow,time { color:var(--green); letter-spacing:.1em }
+.intro { margin:31px 0 20px }
+h1,h2,h3,p { margin:0 }
+h1 { font:normal clamp(30px,3.35vw,52px)/1.14 Georgia,serif; letter-spacing:-.045em; margin-top:5px }
+h2 { font-size:19px; letter-spacing:-.5px }
+button { cursor:pointer; background:transparent; color:inherit; font:inherit; border:0; padding:0 }
+button:focus-visible,input:focus-visible { outline:3px solid #4598f7; outline-offset:4px }
+#steps { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; background:#e6eae4; padding:4px; border-radius:10px }
+#steps button { padding:9px 15px; font-size:13px; font-weight:640; line-height:1.3; text-align:left; border-radius:7px }
+#steps span { display:block; font:12px ui-monospace,monospace; margin-bottom:4px; opacity:.8 }
+#steps button:hover { background:#d8e1dc }
+#steps button[aria-current=true] { background:var(--green); color:white }
+.context { margin-bottom:22px; border-top:1px solid var(--line); padding-top:17px }
+.context p { max-width:750px; margin-top:3px; font-size:16px }
+.headline { flex-shrink:0; text-align:right }
+.headline strong,.headline span { display:block }
+.headline span { color:var(--muted); font-size:13px }
+.workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(335px,29%); align-items:start; gap:20px }
+.sky,.desk,aside { border-radius:15px; overflow:hidden }
+.sky { background:var(--navy); color:white }
+.skyhead { padding:20px 24px 0 }
+.skyhead h2 { font-weight:600 }
+.switch { cursor:pointer; font-size:13px; gap:9px; color:#e0ecea }
+.switch input { appearance:none; margin:0; width:33px; padding:3px; border-radius:20px; background:#496067; cursor:pointer }
+.switch input:before { display:block; content:""; width:14px; height:14px; background:white; border-radius:50%; transition:transform .12s }
+.switch input:checked { background:#d7623e }
+.switch input:checked:before { transform:translateX(13px) }
+.graph { position:relative; padding:21px 24px 25px }
+canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+#nodes { position:relative; display:grid; gap:clamp(24px,3.2vw,56px) }
+.rank { display:flex; flex-direction:column; align-items:stretch; justify-content:space-evenly; gap:17px }
+.node { padding:13px 12px; min-height:83px; background:#183840; color:white; text-align:left; border-radius:9px;
+  border:1px solid #486269; font-weight:590; letter-spacing:-.2px; font-size:14px; line-height:1.27 }
+.node:hover { background:#25464b }
+.node[aria-pressed=true] { border-color:var(--status); box-shadow:0 0 0 3px color-mix(in srgb,var(--status) 19%,transparent); background:#26464a }
+.state { color:var(--status); display:flex; align-items:center; gap:6px; margin-bottom:7px; font-size:10px }
+.state:before { flex-shrink:0; content:""; width:6px; height:6px; background:currentColor; border-radius:50% }
+.Verified { --status:#81dfbb; --solid:#08634e; --tint:#def5e9 }
+.Ready { --status:#ffcf78; --solid:#80510d; --tint:#fff0cd }
+.Waiting { --status:#b8cbd5; --solid:#465a6b; --tint:#e8edf0 }
+.Uncovered { --status:#ff967b; --solid:#962e16; --tint:#ffded2 }
+.flow { padding:14px 24px; border-top:1px solid #314c52; color:#d5e3e3; font:13px ui-monospace,monospace }
+#flow-label { font:550 14px system-ui,sans-serif; color:white }
+aside,.desk { background:#fff; border:1px solid var(--line) }
+aside { padding:23px; font-size:14px; overflow-wrap:anywhere }
+aside h2 { font:normal 29px/1.12 Georgia,serif; letter-spacing:-.8px; margin:15px 0 12px }
+aside h3 { font-size:14px; margin-bottom:8px }
+aside section { border-top:1px solid var(--line); margin-top:18px; padding-top:16px }
+aside section p { color:#30494b }
+.badge { color:var(--solid); background:var(--tint); display:inline-block; padding:3px 7px; border-radius:5px; text-transform:none; letter-spacing:0; font-size:12px }
+.small { color:var(--muted); font-size:11px }
+.sub { color:var(--muted); font-size:13px; margin-top:4px }
+.callout { margin:12px 0 0; padding:12px; background:#f4f6f3; border-radius:8px }
+.links { flex-wrap:wrap; gap:4px 10px; margin-top:4px }
+.links button,.jump { color:var(--green); text-decoration:underline; text-underline-offset:3px; font-size:13px; text-align:left }
+.links button:hover,.jump:hover { color:#082f2a }
+.receipt + .receipt { margin-top:16px }
+.receipt p { margin-top:5px }
+.details { font:13px/1.6 ui-monospace,monospace; padding:12px; margin-top:9px; background:#eef2ee; border-radius:8px }
+details { margin-top:8px; font-size:12px; color:var(--muted) }
+summary { cursor:pointer }
+code { display:block; overflow-wrap:anywhere; margin:8px 0 }
+.desk { margin-top:18px }
+#tabs { padding:0 20px; display:flex; gap:25px; border-bottom:1px solid var(--line) }
+#tabs button { padding:14px 0 11px; color:var(--muted); font-weight:600; border-bottom:3px solid transparent; font-size:14px }
+#tabs button[aria-pressed=true] { color:var(--green); border-color:var(--green) }
+#rows > * { padding:14px 21px; margin:0; font-size:14px; overflow-wrap:anywhere }
+#rows > * + * { border-top:1px solid #e3e9e6 }
+.entry { display:grid; grid-template-columns:1.4fr 1fr .9fr auto; width:100%; align-items:center; text-align:left; gap:12px }
+.entry:hover,.entry[aria-pressed=true] { background:#f0f6f2 }
+.entry .sub { margin:0 }
+footer { margin:24px 0 40px; color:var(--muted) }
+@media (max-width:1080px) {
+  .workspace { grid-template-columns:minmax(0,1fr) 310px; gap:14px }
+  .intro { align-items:stretch; flex-direction:column }
+  .graph { padding:20px 14px }
+  .node { padding:11px 8px; font-size:13px }
+  #nodes { gap:22px }
+  aside { padding:18px }
+}
+@media (max-width:920px) {
+  .workspace { display:contents }
+  main.shell { display:flex; flex-direction:column }
+  .primary { display:contents }
+  aside { margin:14px 0 0; order:1 }
+  .desk { order:2 }
+  footer { order:3 }
+}
+@media (max-width:660px) {
+  .shell { width:92% }
+  .mast { min-height:54px }
+  .brand { font-size:16px }
+  .meta { font-size:9px; letter-spacing:0; gap:5px }
+  .intro { margin:20px 0 16px; gap:14px }
+  #steps { grid-template-columns:1fr 1fr; grid-auto-flow:row }
+  #steps button { padding:9px; font-size:13px }
+  #steps span { display:inline; margin-right:8px; font-size:10px }
+  .context { display:block; padding-top:12px; margin-bottom:15px }
+  .headline { text-align:left; margin-top:12px; display:flex; align-items:center; gap:12px }
+  .context p { font-size:14px }
+  .skyhead { padding:16px 15px 0; gap:5px }
+  .skyhead h2 { font-size:16px }
+  .switch { font-size:12px }
+  #nodes { grid-template-columns:1fr !important; gap:24px }
+  .rank { flex-direction:row; gap:7px; justify-content:center }
+  .node { padding:9px 7px; width:44%; min-height:65px; flex-shrink:1; text-align:center }
+  .state { font-size:9px; justify-content:center; letter-spacing:0; gap:4px }
+  .flow { padding:12px 14px; gap:8px; font-size:11px; flex-wrap:wrap }
+  .entry { grid-template-columns:1fr auto }
+  .entry span.sub { display:none }
+  #rows > * { padding:14px }
+}
+
+@media (max-width:380px) {
+  .state:before { display:none }
+  .node { font-size:12px; padding-inline:4px; overflow-wrap:anywhere }
+  .meta { max-width:104px; text-align:right }
+  .meta span { display:none }
+}
+
+[hidden] { display:none !important }
+.shell { max-width:1220px }
+.intro { margin:25px 0 }
+h1 { max-width:1040px; font-size:clamp(31px,3.4vw,47px) }
+h1:focus { outline:none }
+#situation { margin-top:10px; color:var(--muted); font-size:16px }
+.columns { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start }
+.paper,#past details { background:white; border:1px solid var(--line); border-radius:14px; overflow-wrap:anywhere }
+.paper { padding:22px 25px }
+#count { margin:7px 0 13px; font-size:14px; color:var(--muted) }
+#receipts { overflow:auto; max-height:370px; margin:0 -10px; padding:0 10px }
+#receipts label { display:flex; gap:12px; padding:12px 8px; border-top:1px solid var(--line); cursor:pointer }
+#receipts label:has(input:checked) { background:#ecf5f1 }
+#receipts input { width:18px; height:18px; flex-shrink:0; margin:2px 0; accent-color:var(--green) }
+#receipts span { display:block }
+.summary { font-size:14px; margin-top:4px }
+.fact { font-size:14px; font-weight:630; color:var(--green); margin-top:4px }
+#choice { border-top:4px solid var(--green) }
+form label, #review label { font-weight:620; display:block; margin:15px 0; font-size:14px }
+textarea,form input,form select { font:15px/1.4 system-ui,sans-serif; display:block; width:100%; background:#fbfcfa; border-radius:7px; border:1px solid #b5c7bf; margin-top:6px; padding:9px 11px; color:var(--ink); resize:vertical }
+textarea:focus-visible { outline:3px solid #4598f7; outline-offset:2px }
+#choice button,#supplement button { border-radius:8px; padding:13px 17px; font-weight:650 }
+#commit { background:var(--green); color:white }
+#save { margin-top:12px; background:#e1f0eb; color:var(--green) }
+#choice .sub { margin-top:15px }
+#error { color:#943314; margin-bottom:8px }
+#past details { padding:13px 18px; margin:0 0 16px }
+#past summary { font-size:15px; font-weight:650 }
+#past p,#review p { margin:10px 0; white-space:pre-wrap }
+#past blockquote { color:var(--green); padding:10px 14px; margin:14px 0 2px; background:#eff6f2; border-radius:8px }
+@media (max-width:850px) {
+  .columns { grid-template-columns:1fr }
+  #receipts { max-height:365px }
+  .paper { padding:17px }
+  .pair { flex-wrap:wrap; gap:5px }
+  .mast { gap:8px }
+  .meta { text-align:right }
+}
+
+.evidence-stack { min-width:0 }
+#supplement { margin-top:16px }
+.secondary { margin-top:6px; background:#eaf0ef; color:var(--green) }
+#supplement .sub { margin-top:6px }
+#guide,#notes p { padding:8px 12px; color:var(--ink); font-size:14px; background:#f4f5f0; border-left:3px solid var(--green); margin:8px 0 }
+#notes p { white-space:pre-wrap }
+#notes button { text-decoration:underline; color:var(--green); font-size:13px; padding:4px 0 }
+#status:not(:empty) { margin-bottom:18px; background:#fff0ce; padding:12px; border-radius:8px }
+#receipts label:has(input[disabled]) { cursor:default }
+#receipts:focus-visible,select:focus-visible { outline:3px solid #4598f7; outline-offset:2px }
+#choice #review p { font-size:15px }
+@media (max-width:850px) { .evidence-stack { display:contents } #supplement { margin:0; grid-row:3 } }
+
+#related { margin-top:15px; background:#eff6f2; padding:12px 15px; border-radius:9px }
+#related p { font-size:14px; margin:5px 0 }
+#related button { text-align:left; font-size:13px; color:var(--green); margin-top:8px; display:block; text-decoration:underline }
+#related h3,#past h3 { margin:5px 0 }
+</style>
+</head>
+<body>
+  <header>
+    <div class="shell mast">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
+      <div><button id="resume" class="jump">Open handoff</button><input type="file" id="file" accept=".json" hidden></div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <div class="eyebrow" id="phase"></div>
+        <h1 tabindex="-1"></h1>
+        <p id="situation"></p>
+      </div>
+    </section>
+    <p id="status" role="status"></p>
+    <section id="past"></section>
+    <div class="columns">
+      <div class="evidence-stack"><section class="paper">
+        <div class="pair">
+          <h2>Shift record</h2>
+          <time id="cutoff"></time>
+        </div>
+        <p id="count"></p>
+        <div id="receipts"></div>
+        <section id="related" aria-live="polite" hidden></section>
+      </section>
+      <section class="paper" id="supplement">
+        <h2>What else changes the call?</h2>
+        <p class="sub">Add something the shift record missed, even if it challenges a previous decision.</p>
+        <div id="notes"></div>
+        <form id="context-form" autocomplete="off">
+          <label>Kind of information
+            <select name="kind" id="kind">
+              <option>New information</option>
+              <option>Different account</option>
+              <option>Expected but missing</option>
+              <option>Could not check</option>
+              <option>Assumption to test</option>
+            </select>
+          </label>
+          <p id="guide"></p>
+          <label>What did you learn or expect?<textarea name="detail" rows="2" required maxlength="800"></textarea></label>
+          <label>Where and when did you look? What couldn’t you check?<textarea name="coverage" rows="2" required maxlength="800"></textarea></label>
+          <label>How does that affect the risk or your next step?<textarea name="effect" rows="2" required maxlength="800"></textarea></label>
+          <button class="secondary">Add to this decision</button>
+        </form>
+      </section></div>
+      <section class="paper" id="choice">
+        <div class="pair"><h2>Your call</h2><span class="small" id="selection"></span></div>
+        <form id="call-form" autocomplete="off">
+          <label>Your name or role<input name="actor" required maxlength="80" placeholder="Use a fictional handle"></label>
+          <label>What would you do now, and why?<textarea name="call" rows="3" required maxlength="1200"></textarea></label>
+          <label>What’s the best argument against your choice?<textarea name="objection" rows="2" required maxlength="900"></textarea></label>
+          <label>Who can accept the risk?<input name="owner" required maxlength="200" placeholder="Who can decide, or who do we need to ask?"></label>
+          <label>What would change your mind? When will you check?<textarea name="trigger" rows="2" required maxlength="900"></textarea></label>
+          <p id="error" role="alert"></p>
+          <button id="commit" value="advance">Save and see what happens next →</button>
+          <button class="secondary" id="stay" value="stay">Save for someone else to review first</button>
+        </form>
+        <section id="review" hidden>
+          <p>Give the record to a colleague. Could they tell when to change course? Were they allowed to make that change?</p>
+          <p>Compare your reasons with the later observations. A good outcome can follow a poor decision. A prudent call can still be expensive.</p>
+          <label>With hindsight, what would you keep or change?<textarea id="reflection" rows="5" maxlength="1400"></textarea></label>
+        </section>
+        <button id="save" type="button" hidden>Download handoff</button>
+        <div class="sub">Fictional exercise. Entries stay in this page until you close or reload it. Download after recording a call. Another operator can open it here. Use fictional data only. No release decision is changed.</div>
+      </section>
+    </div>
+    <footer>Offline exercise · Scenario times in UTC</footer>
+  </main>
+  <script type="application/json" id="scenario">{"name":"Aster Vale Observatory","rounds":[{"at":"2032-04-08T22:00Z","events":[{"id":"e01","at":"2032-04-08T20:30Z","kind":"ticket","ticket":"S-18","state":"open","source":"Service desk","note":"The relay has stopped acknowledging new frames.","links":["relay","drain"]},{"id":"e02","at":"2032-04-08T20:35Z","kind":"queue","action":"drain","arrived":4,"cleared":0,"source":"Exception counter","note":"Four observations were diverted for review.","links":["drain"]},{"id":"e03","at":"2032-04-08T20:40Z","kind":"signal","action":"relay","source":"Repeater","note":"The same relay alarm repeated. It belongs to the existing incident.","links":["relay"]},{"id":"e04","at":"2032-04-08T20:48Z","kind":"check","action":"seal","result":"pass","by":"Archivist","files":["instrument.csv","first_read.csv"],"source":"Custody log","note":"Saved both initial exports before replay. Recorded their byte digests.","links":["seal"],"digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e05","at":"2032-04-08T20:54Z","kind":"check","action":"relay","result":"fail","by":"Duty engineer","source":"Probe log","note":"A test frame reached the relay but the destination returned no receipt.","links":["relay"]},{"id":"e06","at":"2032-04-08T21:10Z","kind":"check","action":"relay","result":"pass","by":"Duty engineer","source":"Probe log","note":"A new frame arrived and the destination returned its acknowledgement.","links":["relay"]},{"id":"e07","at":"2032-04-08T21:13Z","kind":"ticket","ticket":"S-18","state":"closed","source":"Service desk","note":"Intake is serving new observations again.","links":["relay","drain"]},{"id":"e08","at":"2032-04-08T21:20Z","kind":"queue","action":"drain","arrived":1,"cleared":2,"source":"Exception counter","note":"One older frame arrived late. Two exceptions cleared.","links":["drain"]},{"id":"e09","at":"2032-04-08T21:28Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","first_read.csv"],"source":"Manifest check","note":"The first catalogue read and the instrument export have equal row counts.","links":["compare"],"differences":{"missing":["A04"],"repeated":["A02"],"changed":["A05"],"unexpected":[]},"sizes":[6,6],"result":"fail","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e10","at":"2032-04-08T21:32Z","kind":"ticket","ticket":"R-03","state":"open","source":"Archive desk","note":"Trace the discrepancies before switching the search index.","links":["compare","lookup"]},{"id":"e11","at":"2032-04-08T21:46Z","kind":"check","action":"lookup","result":"unknown","by":"Night lead","source":"Review log","note":"The retrieval log is unavailable. A successful historical lookup remains unconfirmed.","links":["lookup"]}],"queue":{"start":4,"arrived":1,"cleared":2,"end":3},"decision":{"question":"Should the team keep taking images tonight?","context":"An observatory is changing the system it uses to find telescope images. One new image arrived safely, but three records still need attention. Each image is called a frame. You have limited time before daylight.","challenge":"One successful delivery tells you about one image. How would you check whether the problem affects new images too? What would the team lose by waiting?"}},{"at":"2032-04-08T23:00Z","events":[{"id":"e01","at":"2032-04-08T20:30Z","kind":"ticket","ticket":"S-18","state":"open","source":"Service desk","note":"The relay has stopped acknowledging new frames.","links":["relay","drain"]},{"id":"e02","at":"2032-04-08T20:35Z","kind":"queue","action":"drain","arrived":4,"cleared":0,"source":"Exception counter","note":"Four observations were diverted for review.","links":["drain"]},{"id":"e03","at":"2032-04-08T20:40Z","kind":"signal","action":"relay","source":"Repeater","note":"The same relay alarm repeated. It belongs to the existing incident.","links":["relay"]},{"id":"e04","at":"2032-04-08T20:48Z","kind":"check","action":"seal","result":"pass","by":"Archivist","files":["instrument.csv","first_read.csv"],"source":"Custody log","note":"Saved both initial exports before replay. Recorded their byte digests.","links":["seal"],"digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e05","at":"2032-04-08T20:54Z","kind":"check","action":"relay","result":"fail","by":"Duty engineer","source":"Probe log","note":"A test frame reached the relay but the destination returned no receipt.","links":["relay"]},{"id":"e06","at":"2032-04-08T21:10Z","kind":"check","action":"relay","result":"pass","by":"Duty engineer","source":"Probe log","note":"A new frame arrived and the destination returned its acknowledgement.","links":["relay"]},{"id":"e07","at":"2032-04-08T21:13Z","kind":"ticket","ticket":"S-18","state":"closed","source":"Service desk","note":"Intake is serving new observations again.","links":["relay","drain"]},{"id":"e08","at":"2032-04-08T21:20Z","kind":"queue","action":"drain","arrived":1,"cleared":2,"source":"Exception counter","note":"One older frame arrived late. Two exceptions cleared.","links":["drain"]},{"id":"e09","at":"2032-04-08T21:28Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","first_read.csv"],"source":"Manifest check","note":"The first catalogue read and the instrument export have equal row counts.","links":["compare"],"differences":{"missing":["A04"],"repeated":["A02"],"changed":["A05"],"unexpected":[]},"sizes":[6,6],"result":"fail","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e10","at":"2032-04-08T21:32Z","kind":"ticket","ticket":"R-03","state":"open","source":"Archive desk","note":"Trace the discrepancies before switching the search index.","links":["compare","lookup"]},{"id":"e11","at":"2032-04-08T21:46Z","kind":"check","action":"lookup","result":"unknown","by":"Night lead","source":"Review log","note":"The retrieval log is unavailable. A successful historical lookup remains unconfirmed.","links":["lookup"]},{"id":"e12","at":"2032-04-08T22:08Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","replay.csv"],"source":"Manifest check","note":"Rebuilt the copy from the preserved frames and compared the replay.","links":["compare"],"differences":{"missing":[],"repeated":[],"changed":[],"unexpected":[]},"sizes":[6,6],"result":"pass","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","replay.csv":"f7da8ee9454a8587a47cc217b53a331f78bba6b93b84aa68d1ff30fdf980c723"}},{"id":"e13","at":"2032-04-08T22:20Z","kind":"queue","action":"drain","arrived":0,"cleared":3,"source":"Exception counter","note":"The remaining queued frames were processed.","links":["drain"]},{"id":"e14","at":"2032-04-08T22:25Z","kind":"check","action":"drain","result":"pass","by":"Duty engineer","source":"Probe log","note":"The next live observation appeared in search. No new exceptions arrived.","links":["drain"]},{"id":"e15","at":"2032-04-08T22:42Z","kind":"handoff","action":"lookup","by":"Shift deputy","source":"Access drill","note":"The deputy independently located a calibration frame with their own account.","links":["lookup"]}],"queue":{"start":3,"arrived":0,"cleared":3,"end":0},"decision":{"question":"The night lead has to leave. Can the deputy work alone?","context":"Set the limits of the handoff. Which decisions would you leave to the deputy and which require someone on call?","challenge":"Signing in, finding the right image and restarting the service are three different skills. Who can switch back to the old system if a check fails? Would you revise your earlier call?"}},{"at":"2032-04-09T00:00Z","events":[{"id":"e01","at":"2032-04-08T20:30Z","kind":"ticket","ticket":"S-18","state":"open","source":"Service desk","note":"The relay has stopped acknowledging new frames.","links":["relay","drain"]},{"id":"e02","at":"2032-04-08T20:35Z","kind":"queue","action":"drain","arrived":4,"cleared":0,"source":"Exception counter","note":"Four observations were diverted for review.","links":["drain"]},{"id":"e03","at":"2032-04-08T20:40Z","kind":"signal","action":"relay","source":"Repeater","note":"The same relay alarm repeated. It belongs to the existing incident.","links":["relay"]},{"id":"e04","at":"2032-04-08T20:48Z","kind":"check","action":"seal","result":"pass","by":"Archivist","files":["instrument.csv","first_read.csv"],"source":"Custody log","note":"Saved both initial exports before replay. Recorded their byte digests.","links":["seal"],"digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e05","at":"2032-04-08T20:54Z","kind":"check","action":"relay","result":"fail","by":"Duty engineer","source":"Probe log","note":"A test frame reached the relay but the destination returned no receipt.","links":["relay"]},{"id":"e06","at":"2032-04-08T21:10Z","kind":"check","action":"relay","result":"pass","by":"Duty engineer","source":"Probe log","note":"A new frame arrived and the destination returned its acknowledgement.","links":["relay"]},{"id":"e07","at":"2032-04-08T21:13Z","kind":"ticket","ticket":"S-18","state":"closed","source":"Service desk","note":"Intake is serving new observations again.","links":["relay","drain"]},{"id":"e08","at":"2032-04-08T21:20Z","kind":"queue","action":"drain","arrived":1,"cleared":2,"source":"Exception counter","note":"One older frame arrived late. Two exceptions cleared.","links":["drain"]},{"id":"e09","at":"2032-04-08T21:28Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","first_read.csv"],"source":"Manifest check","note":"The first catalogue read and the instrument export have equal row counts.","links":["compare"],"differences":{"missing":["A04"],"repeated":["A02"],"changed":["A05"],"unexpected":[]},"sizes":[6,6],"result":"fail","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e10","at":"2032-04-08T21:32Z","kind":"ticket","ticket":"R-03","state":"open","source":"Archive desk","note":"Trace the discrepancies before switching the search index.","links":["compare","lookup"]},{"id":"e11","at":"2032-04-08T21:46Z","kind":"check","action":"lookup","result":"unknown","by":"Night lead","source":"Review log","note":"The retrieval log is unavailable. A successful historical lookup remains unconfirmed.","links":["lookup"]},{"id":"e12","at":"2032-04-08T22:08Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","replay.csv"],"source":"Manifest check","note":"Rebuilt the copy from the preserved frames and compared the replay.","links":["compare"],"differences":{"missing":[],"repeated":[],"changed":[],"unexpected":[]},"sizes":[6,6],"result":"pass","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","replay.csv":"f7da8ee9454a8587a47cc217b53a331f78bba6b93b84aa68d1ff30fdf980c723"}},{"id":"e13","at":"2032-04-08T22:20Z","kind":"queue","action":"drain","arrived":0,"cleared":3,"source":"Exception counter","note":"The remaining queued frames were processed.","links":["drain"]},{"id":"e14","at":"2032-04-08T22:25Z","kind":"check","action":"drain","result":"pass","by":"Duty engineer","source":"Probe log","note":"The next live observation appeared in search. No new exceptions arrived.","links":["drain"]},{"id":"e15","at":"2032-04-08T22:42Z","kind":"handoff","action":"lookup","by":"Shift deputy","source":"Access drill","note":"The deputy independently located a calibration frame with their own account.","links":["lookup"]},{"id":"e16","at":"2032-04-08T23:08Z","kind":"check","action":"lookup","result":"pass","by":"Shift deputy","source":"Retrieval receipt","note":"The corrected catalogue returned frame A05 with the source value of 220.","links":["lookup"]},{"id":"e17","at":"2032-04-08T23:15Z","kind":"ticket","ticket":"R-03","state":"closed","source":"Archive desk","note":"The discrepancy review and retrieval test were recorded.","links":["compare","lookup"]},{"id":"e18","at":"2032-04-08T23:28Z","kind":"check","action":"drill","result":"pass","by":"Shift deputy","source":"Drill log","note":"The deputy restarted a test feed independently and verified delivery.","links":["drill"]},{"id":"e19","at":"2032-04-08T23:50Z","kind":"check","action":"switch","result":"pass","by":"Change chair","source":"Change record","note":"Reviewed the three results, confirmed the rollback snapshot and released the old index.","links":["switch"]}],"queue":{"start":0,"arrived":0,"cleared":0,"end":0}}],"work":{"relay":{"name":"Receive images","requires":[]},"seal":{"name":"Preserve originals","requires":[]},"compare":{"name":"Compare records","requires":["relay","seal"]},"drain":{"name":"Check held images","requires":["compare"]},"lookup":{"name":"Find an old image","requires":["compare"]},"drill":{"name":"Test a restart","requires":["compare"]},"switch":{"name":"End old search","requires":["drain","lookup","drill"]}},"edition":"a91e4bab5641c4d1da9e282be21d519187f79ab78b930e18a7d6ba8feaa20825"}</script>
+  <script>"use strict";
+const find = s => document.querySelector(s);
+const {rounds, work, name: site, edition} = JSON.parse(find("#scenario").textContent);
+const form = find("#call-form");
+const context = find("#context-form");
+const file = find("#file");
+const statusLine = find("#status");
+const review = find("#reflection");
+const hints = {
+  "New information": "What changed? Name the source and say whether anyone else verified it.",
+  "Different account": "Which earlier claim does this challenge? What would distinguish the two accounts?",
+  "Expected but missing": "What should have been present? Why would this particular check have detected it? Limit your claim to the scope you checked.",
+  "Could not check": "An unavailable log leaves the result unknown. What other signal could test it?",
+  "Assumption to test": "What are you assuming for now? Which observation would disprove it?"
+};
+const questions = {actor: "Operator", call: "Decision", objection: "Counterargument",
+  owner: "Authority", trigger: "Revisit when"};
+let index = 0;
+let entries = [];
+let notes = [];
+
+function node(tag, text, style) {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  if (style) item.className = style;
+  return item;
+}
+
+function describe(event) {
+  const details = [event.note];
+  if (event.result) details.push("Result · " + event.result);
+  if (event.ticket) details.push(event.ticket + " · " + event.state);
+  if (event.differences) {
+    for (const [kind, keys] of Object.entries(event.differences)) {
+      if (keys.length) details.push(kind + " " + keys.join(", "));
+    }
+  }
+  return details.join(" · ");
+}
+
+function refs() {
+  return [...document.querySelectorAll("#receipts input:checked")].map(box => box.value);
+}
+
+function related() {
+  const panel = find("#related");
+  const events = rounds[index].events;
+  const selected = new Set(refs());
+  panel.replaceChildren();
+  panel.hidden = !selected.size;
+  const keys = new Set(events.filter(e => selected.has(e.id)).flatMap(e => e.links));
+  const names = set => [...set].map(key => work[key].name).join(", ");
+  const before = new Set([...keys].flatMap(key => work[key].requires));
+  const after = new Set(Object.keys(work).filter(key => work[key].requires.some(k => keys.has(k))));
+  for (const key of keys) { before.delete(key); after.delete(key); }
+  panel.append(node("h3", "What else does this touch?"));
+  for (const [title, group] of [["What must happen first", before], ["Your selection", keys], ["What depends on this", after]]) {
+    if (group.size) panel.append(node("p", title + " · " + names(group)));
+  }
+  const linked = events.filter(e => !selected.has(e.id) && e.links.some(k => keys.has(k)));
+  for (const event of linked) {
+    const row = node("button", event.id + " · " + describe(event));
+    row.type = "button";
+    row.onclick = () => {
+      const target = [...find("#receipts").querySelectorAll("input")].find(x => x.value === event.id);
+      target.focus();
+      target.scrollIntoView({block: "nearest"});
+    };
+    panel.append(row);
+  }
+}
+
+function count() {
+  find("#error").textContent = "";
+  related();
+  find("#selection").textContent = refs().length + " cited · " + notes.length + " added";
+}
+
+function noteText(note) {
+  return [note.kind + " · operator supplied", note.detail, "Scope · " + note.coverage,
+    "Implication · " + note.effect].join("\n");
+}
+
+function renderNotes() {
+  const list = find("#notes");
+  list.replaceChildren();
+  notes.forEach((note, i) => {
+    const remove = node("button", "Remove this context");
+    remove.onclick = () => { notes.splice(i, 1); renderNotes(); };
+    list.append(node("p", noteText(note)), remove);
+  });
+  count();
+}
+
+function showEntry(entry, last) {
+  const info = rounds[entry.round];
+  const card = node("details", "");
+  card.open = last;
+  card.append(node("summary", info.at.slice(11,16) + " · " + entry.actor + " · " + info.decision.question));
+  card.append(node("p", "A participant’s account. Check it before relying on it.", "small"));
+  for (const [field, label] of Object.entries(questions)) {
+    if (field !== "actor") card.append(node("p", label + " · " + entry[field]));
+  }
+  for (const id of entry.refs) {
+    const event = info.events.find(e => e.id === id);
+    card.append(node("p", id + " · " + event.source + " · " + describe(event), "sub"));
+  }
+  for (const note of entry.context) card.append(node("p", noteText(note)));
+  if (entry.round < index) {
+    card.append(node("blockquote", info.decision.challenge));
+    const selected = new Set(entry.refs);
+    const scope = new Set(info.events.filter(e => selected.has(e.id)).flatMap(e => e.links));
+    const later = rounds[index].events.slice(info.events.length).filter(e => e.links.some(k => scope.has(k)));
+    if (later.length) {
+      card.append(node("h3", "What happened next on the same work"));
+      for (const event of later) card.append(node("p", event.id + " · " + describe(event), "sub"));
+    }
+  }
+  find("#past").append(card);
+}
+
+function render() {
+  const current = rounds[index];
+  const done = !current.decision;
+  const previous = entries.at(-1);
+  const newCount = current.events.length - (previous ? rounds[previous.round].events.length : 0);
+  find("#phase").textContent = [site, "Decision practice", done ? "Debrief" : "Call " + (index + 1)].join(" · ");
+  find("h1").textContent = done ? "What was reasonable at the time?" : current.decision.question;
+  find("#situation").textContent = done
+    ? "Review the later evidence against each call. The recorded outcome is one path through the problem."
+    : current.decision.context;
+  find("#cutoff").textContent = current.at.slice(0, 16).replace("T", " ") + " UTC";
+  const left = current.queue.end;
+  find("#count").textContent = (left === null ? "Queue unmeasured" : left + " records need review")
+    + " · " + (previous ? newCount + " new observations" : current.events.length + " observations")
+    + (done ? "" : " · Check the items you used.");
+  const list = find("#receipts");
+  list.replaceChildren();
+  list.tabIndex = 0;
+  for (const event of [...current.events].reverse()) {
+    const row = node("label", "");
+    if (!done) {
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.value = event.id;
+      check.onchange = count;
+      row.append(check);
+    }
+    const text = node("span", "");
+    const parts = [event.at.slice(11,16), event.id, event.source];
+    if (event.by) parts.push(event.by);
+    text.append(node("span", parts.join(" · "), "small"), node("span", describe(event), "summary"));
+    row.append(text);
+    list.append(row);
+  }
+  list.scrollTop = 0;
+  find("#past").replaceChildren();
+  entries.forEach((entry, i) => showEntry(entry, i === entries.length - 1));
+  find("#choice h2").textContent = done ? "Review the reasoning" : "Your call";
+  find("#supplement").hidden = form.hidden = find("#selection").hidden = done;
+  find("#review").hidden = !done;
+  find("#save").hidden = entries.length === 0;
+  find("#resume").hidden = entries.length !== 0;
+  find("#error").textContent = "";
+  renderNotes();
+  find("h1").focus();
+  window.scrollTo(0, 0);
+}
+
+function guidance() { find("#guide").textContent = hints[find("#kind").value]; }
+function fields(source) {
+  return Object.fromEntries([...new FormData(source)].map(([key, value]) => [key, value.trim()]));
+}
+function filled(source) {
+  for (const field of source.querySelectorAll("[required]")) {
+    if (!field.value.trim()) {
+      field.value = "";
+      field.reportValidity();
+      return false;
+    }
+  }
+  return true;
+}
+
+find("#kind").onchange = guidance;
+context.onsubmit = event => {
+  event.preventDefault();
+  if (!filled(context)) return;
+  notes.push(fields(context));
+  context.reset();
+  guidance();
+  renderNotes();
+};
+form.onsubmit = event => {
+  event.preventDefault();
+  if (!filled(form)) return;
+  if ([...context.querySelectorAll("textarea")].some(el => el.value.trim())) {
+    find("#error").textContent = "Add the unfinished context to this call or clear its fields first.";
+    return;
+  }
+  if (!refs().length && !notes.length) {
+    find("#error").textContent = "Cite a shift observation or add context about what you cannot observe.";
+    return;
+  }
+  const advance = event.submitter?.value !== "stay";
+  entries.push({...fields(form), round: index, advance, refs: refs(), context: notes});
+  if (advance) index++;
+  notes = [];
+  form.reset();
+  statusLine.textContent = advance ? "Decision saved for this session. See what changed below."
+    : "Same checkpoint. Another operator can add a competing account or download the record to continue later.";
+  render();
+};
+
+// Imported entries are statements by the participant. Reattach evidence from this edition only.
+function exact(value, keys) {
+  return value && typeof value === "object" && !Array.isArray(value)
+    && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+}
+
+function validate(data) {
+  if (!exact(data, ["edition", "entries", "index", "reflection"]) || data.edition !== edition || !Array.isArray(data.entries) || !data.entries.length
+      || typeof data.reflection !== "string" || data.reflection.length > 1400) return false;
+  let expected = 0;
+  const valid = (item, key, max) => typeof item[key] === "string" && item[key].trim() && item[key].length <= max;
+  for (const entry of data.entries) {
+    const round = rounds[expected];
+    if (!exact(entry, [...Object.keys(questions), "round", "advance", "refs", "context"])
+        || !round?.decision || entry.round !== expected || typeof entry.advance !== "boolean"
+        || !Object.keys(questions).every(k => valid(entry, k, form.elements[k].maxLength))
+        || !Array.isArray(entry.refs) || !entry.refs.every(id => round.events.some(e => e.id === id))
+        || new Set(entry.refs).size !== entry.refs.length || !Array.isArray(entry.context)
+        || !(entry.refs.length || entry.context.length)) return false;
+    for (const item of entry.context) {
+      if (!exact(item, ["kind", "detail", "coverage", "effect"])
+          || typeof item.kind !== "string" || !Object.hasOwn(hints, item.kind)
+          || !["detail","coverage","effect"].every(k => valid(item, k, 800))) return false;
+    }
+    if (entry.advance) expected++;
+  }
+  return expected === data.index && expected < rounds.length && (!rounds[expected].decision || !data.reflection);
+}
+
+find("#resume").onclick = () => file.click();
+file.onchange = async () => {
+  const selected = file.files[0];
+  if (!selected) return;
+  try {
+    if (selected.size > 2_000_000) throw Error();
+    const data = JSON.parse(await selected.text());
+    if (!validate(data)) throw Error();
+    if (entries.length || refs().length || notes.length ||
+        [...document.querySelectorAll("textarea,input[type=text],input[name]")].some(el => el.value.trim())) {
+      statusLine.textContent = "Open a blank copy of the exercise to import a handoff without losing your draft.";
+      return;
+    }
+    entries = data.entries;
+    index = data.index;
+    review.value = data.reflection;
+    statusLine.textContent = "Handoff loaded. Check each person’s account against the dated records.";
+    render();
+  } catch {
+    statusLine.textContent = "Unable to open this handoff. Use a valid record from this exercise edition under 2 MB.";
+  } finally {
+    file.value = "";
+  }
+};
+find("#save").onclick = () => {
+  const record = {edition, entries, index, reflection: review.value};
+  const blob = new Blob([JSON.stringify(record, null, 2)], {type:"application/json"});
+  if (!validate(record) || blob.size > 2_000_000) {
+    statusLine.textContent = "Record could not be validated within the 2 MB limit. Keep this page open and save a print copy.";
+    return;
+  }
+  const link = node("a", "");
+  link.href = URL.createObjectURL(blob);
+  link.download = "judgment-handoff-" + entries.length + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  statusLine.textContent = "Exported recorded calls and reflection. Add a new call to include draft notes.";
+};
+guidance();
+render();
+</script>
+</body>
+</html>

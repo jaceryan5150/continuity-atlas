@@ -7,7 +7,8 @@ import shutil
 import tempfile
 import unittest
 
-from run import ROOT, build
+from run import ROOT, build, judgment_frames
+from atlas import Case
 
 
 class OutputTests(unittest.TestCase):
@@ -16,6 +17,12 @@ class OutputTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.case = shutil.copytree(ROOT / "case", Path(temporary.name) / "case")
         self.output = Path(temporary.name) / "output"
+
+    def test_downloadable_examples_are_the_current_build(self):
+        build(self.case, self.output, 2, False)
+        for name in ("index.html", "judgment.html"):
+            expected = (self.output / name).read_text(encoding="utf-8")
+            self.assertEqual((ROOT / "demo" / name).read_text(encoding="utf-8"), expected)
 
     def test_handoff_stops_at_the_selected_checkpoint(self):
         build(self.case, self.output, 2, True)
@@ -57,6 +64,30 @@ class OutputTests(unittest.TestCase):
         build(self.case, self.output, 2, False)
         self.assertEqual(json.loads((self.output / "bulletin.json").read_text(encoding="utf-8")), [])
 
+    def test_rehearsal_separates_evidence_available_at_each_call(self):
+        first, next_call, debrief = judgment_frames(Case(self.case))
+        for cut in (first, next_call, debrief):
+            self.assertNotIn("released", cut)
+            self.assertNotIn("frontier", cut)
+            self.assertNotIn("brief", cut)
+            self.assertTrue(all(e["at"] <= cut["at"] for e in cut["events"]))
+        self.assertEqual(first["events"][-1]["result"], "unknown")
+        self.assertEqual(next_call["events"][-1]["kind"], "handoff")
+        self.assertEqual(debrief["events"][-1]["id"], "e19")
+        self.assertNotIn("decision", debrief)
+
+    def test_prior_calls_cannot_silently_follow_a_modified_exercise(self):
+        def edition():
+            build(self.case, self.output, 2, False)
+            page = (self.output / "judgment.html").read_text(encoding="utf-8")
+            payload = page.split('id="scenario">')[1].split("</script>")[0]
+            return json.loads(payload)["edition"]
+        original = edition()
+        ledger = self.case / "events.jsonl"
+        ledger.write_text(ledger.read_text(encoding="utf-8").replace("Four observations", "Several observations"),
+                          encoding="utf-8")
+        self.assertNotEqual(edition(), original)
+
     def test_refused_build_keeps_previous_files(self):
         build(self.case, self.output, 2, False)
         before = {p.name: p.read_bytes() for p in self.output.iterdir()}
@@ -70,4 +101,5 @@ class OutputTests(unittest.TestCase):
         value = "</script><script>test()</script>"
         ledger.write_text(ledger.read_text(encoding="utf-8").replace("Service desk", value), encoding="utf-8")
         build(self.case, self.output, 2, False)
-        self.assertNotIn(value, (self.output / "index.html").read_text(encoding="utf-8"))
+        for name in ("index.html", "judgment.html"):
+            self.assertNotIn(value, (self.output / name).read_text(encoding="utf-8"))

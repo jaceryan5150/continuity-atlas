@@ -51,8 +51,8 @@ function initialize({project, lanes: names}) {
   lane = demo ? "migration" : lanes[0];
   find("#project").textContent = demo ? "Aster Vale Observatory" : project;
   if (demo) {
-    find("#scope").textContent = "Trusted local demo · Use fictional data only";
-    find("footer").textContent = "Local exercise · Participants choose their own handles · All times UTC";
+    find("#scope").textContent = "One-person demo on this computer · Use fictional details only";
+    find("footer").textContent = "Operator = person · Agent = program · Names are examples · Times in UTC";
     find("#desk").href = "/desk#" + key;
     find("#desk").hidden = false;
     find("#example").addEventListener("click", loadExample);
@@ -63,7 +63,7 @@ function initialize({project, lanes: names}) {
     find("#example").remove();
     find("#tools").remove();
     document.title = "Continuity Atlas · " + project;
-    find(".flow").textContent = "Choose a lane and send a question. Switch to the receiving lane to reply, then return to the original lane to record the decision and resolve the thread.";
+    find(".flow").textContent = "Each tab represents one part of your work. Send a question, then switch to the tab that received it to reply. Return to the first tab to record your decision and choose Resolve.";
   }
   const nav = find("#lanes");
   for (const name of lanes) {
@@ -129,9 +129,9 @@ function render() {
   const open = current?.status === "open";
   const first = current?.events[0];
   const origin = first?.sender === lane;
-  find("#title").textContent = current ? "Thread #" + selected + " · " + current.status : "No threads in this lane";
+  find("#title").textContent = current ? "Thread #" + selected + " · " + current.status : "No threads in this tab yet";
   find("#rows").replaceChildren(...(current ? current.events.map(message)
-    : [element("p", "Send a question above to start a conversation. Both lanes can follow the replies here.", "sub")]));
+    : [element("p", "Send a question above. Both tabs will show the question, replies and final decision together in one thread.", "sub")]));
   const jump = find("#switch");
   jump.hidden = !current;
   if (current) {
@@ -141,8 +141,8 @@ function render() {
   if (demo) find("#tools").hidden = !(open && lane === "investigation" && first.destination === lane);
   find("#respond").hidden = !open;
   find("#resolve").hidden = !origin;
-  find("#prompt").textContent = origin ? "Write a reply or record your decision to resolve" :
-    "Reply to " + label(first?.sender || lane) + " · Only the originating operator can resolve";
+  find("#prompt").textContent = origin ? "Type a reply, or enter your decision and choose Resolve to close this thread." :
+    "Reply to " + label(first?.sender || lane) + " · Close this thread in the tab where the question started.";
   body.value = drafts.get(lane + "/" + selected) || "";
 }
 
@@ -175,9 +175,9 @@ async function sync(target = lane, action = "history", fields = {}) {
     configure(changed);
     render();
     board.hidden = false;
-    notice.textContent = action === "admit" ? "Simulated reply imported. Run the source check again to share the updated finding." : "";
+    notice.textContent = action === "admit" ? "Sample email imported. Choose Run source check again to post the updated answer." : "";
   } catch (error) {
-    notice.textContent = (saved ? "Saved. Refresh to see the latest history. " : "") + error.message;
+    notice.textContent = (saved ? "Saved. Choose Refresh to see the latest messages. " : "") + error.message;
     notice.scrollIntoView({block: "nearest"});
   } finally {
     board.inert = false;
@@ -187,7 +187,7 @@ async function sync(target = lane, action = "history", fields = {}) {
 }
 
 if (!key) {
-  notice.textContent = "Open the workspace URL printed in your terminal.";
+  notice.textContent = "Open the workspace link in the window where you started Continuity Atlas.";
   find("#refresh").hidden = true;
 } else {
   find("#lanes").addEventListener("click", event => {

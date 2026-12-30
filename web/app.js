@@ -64,7 +64,7 @@ function evidence(event) {
   }
   if (event.files) {
     const detail = element("details");
-    detail.append(element("summary", "Source files and SHA-256"));
+    detail.append(element("summary", "Files and their checksums (SHA-256)"));
     for (const file of event.files) {
       detail.append(element("code", file + " · " + model.sources[file]));
     }
@@ -78,12 +78,12 @@ function renderInspector() {
   const inspector = find("#inspector");
   const head = element("div", "", "pair");
   head.append(element("div", item.lane, "eyebrow"), element("span", item.state, "badge " + item.state));
-  let assignment = "No demonstrated cover";
+  let assignment = "No trained backup confirmed";
   if (item.proof) assignment = "Verified by " + item.verified_by;
   else if (item.assigned) assignment = "Assigned to " + item.assigned;
   inspector.replaceChildren(head, element("h2", item.name), element("strong", assignment));
   if (item.backup && item.assigned === item.owner && !item.proof) {
-    inspector.append(element("div", "Demonstrated cover · " + item.backup, "sub"));
+    inspector.append(element("div", "Backup confirmed · " + item.backup, "sub"));
   } else if (item.owner !== (item.verified_by || item.assigned)) {
     inspector.append(element("div", "Owner · " + item.owner, "sub"));
   } else if (!item.proof) {
@@ -92,12 +92,12 @@ function renderInspector() {
   const test = element("section");
   test.append(element("h3", item.proof ? "Acceptance test" : "Proof needed"), element("p", item.test));
   if (!item.proof && !item.assigned) {
-    test.append(element("div", "The lead is away. Qualify a second operator for this check.", "callout"));
+    test.append(element("div", "The lead is away. Ask a second person to show they can do this check.", "callout"));
   }
   if (item.pending.length) {
     test.append(element("div", "Waiting for", "sub"), actionLinks(item.pending));
   } else if (item.downstream.length) {
-    test.append(element("div", "Downstream actions · " + item.downstream.length, "sub"),
+    test.append(element("div", "Work that depends on this · " + item.downstream.length, "sub"),
                 actionLinks(item.downstream));
   }
   inspector.append(test);
@@ -228,9 +228,9 @@ function loadCheckpoint(step, away) {
   find("#release").textContent = frame.released ? "Release approved" : "Release pending";
   find("#progress").textContent = frame.verified + " of " + Object.keys(frame.work).length + " verified";
   const q = frame.queue;
-  find("#flow-label").textContent = "Exception queue";
+  find("#flow-label").textContent = "Images waiting for review";
   find("#balance").textContent = q.end === null ? "Unmeasured" :
-    q.start + " prior + " + q.arrived + " in − " + q.cleared + " out = " + q.end + " left";
+    q.start + " waiting + " + q.arrived + " added − " + q.cleared + " cleared = " + q.end + " left";
   renderNodes();
   renderDesk();
   selectAction(resetFocus ? frame.frontier[0] || model.goal : selected, false);

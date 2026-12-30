@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Continuity Atlas · Judgment rehearsal</title>
+  <style>/* STYLE */</style>
+</head>
+<body>
+  <header>
+    <div class="shell mast">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
+      <div><button id="resume" class="jump">Open handoff</button><input type="file" id="file" accept=".json" hidden></div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <div class="eyebrow" id="phase"></div>
+        <h1 tabindex="-1"></h1>
+        <p id="situation"></p>
+      </div>
+    </section>
+    <p id="status" role="status"></p>
+    <section id="past"></section>
+    <div class="columns">
+      <div class="evidence-stack"><section class="paper">
+        <div class="pair">
+          <h2>Shift record</h2>
+          <time id="cutoff"></time>
+        </div>
+        <p id="count"></p>
+        <div id="receipts"></div>
+        <section id="related" aria-live="polite" hidden></section>
+      </section>
+      <section class="paper" id="supplement">
+        <h2>What else changes the call?</h2>
+        <p class="sub">Add something the shift record missed, even if it challenges a previous decision.</p>
+        <div id="notes"></div>
+        <form id="context-form" autocomplete="off">
+          <label>Kind of information
+            <select name="kind" id="kind">
+              <option>New information</option>
+              <option>Different account</option>
+              <option>Expected but missing</option>
+              <option>Could not check</option>
+              <option>Assumption to test</option>
+            </select>
+          </label>
+          <p id="guide"></p>
+          <label>What did you learn or expect?<textarea name="detail" rows="2" required maxlength="800"></textarea></label>
+          <label>Where and when did you look? What couldn’t you check?<textarea name="coverage" rows="2" required maxlength="800"></textarea></label>
+          <label>How does that affect the risk or your next step?<textarea name="effect" rows="2" required maxlength="800"></textarea></label>
+          <button class="secondary">Add to this decision</button>
+        </form>
+      </section></div>
+      <section class="paper" id="choice">
+        <div class="pair"><h2>Your call</h2><span class="small" id="selection"></span></div>
+        <form id="call-form" autocomplete="off">
+          <label>Your name or role<input name="actor" required maxlength="80" placeholder="Use a fictional handle"></label>
+          <label>What would you do now, and why?<textarea name="call" rows="3" required maxlength="1200"></textarea></label>
+          <label>What’s the best argument against your choice?<textarea name="objection" rows="2" required maxlength="900"></textarea></label>
+          <label>Who can accept the risk?<input name="owner" required maxlength="200" placeholder="Who can decide, or who do we need to ask?"></label>
+          <label>What would change your mind? When will you check?<textarea name="trigger" rows="2" required maxlength="900"></textarea></label>
+          <p id="error" role="alert"></p>
+          <button id="commit" value="advance">Save and see what happens next →</button>
+          <button class="secondary" id="stay" value="stay">Save for someone else to review first</button>
+        </form>
+        <section id="review" hidden>
+          <p>Give the record to a colleague. Could they tell when to change course? Were they allowed to make that change?</p>
+          <p>Compare your reasons with the later observations. A good outcome can follow a poor decision. A prudent call can still be expensive.</p>
+          <label>With hindsight, what would you keep or change?<textarea id="reflection" rows="5" maxlength="1400"></textarea></label>
+        </section>
+        <button id="save" type="button" hidden>Download handoff</button>
+        <div class="sub">Fictional exercise. Entries stay in this page until you close or reload it. Download after recording a call. Another operator can open it here. Use fictional data only. No release decision is changed.</div>
+      </section>
+    </div>
+    <footer>Offline exercise · Scenario times in UTC</footer>
+  </main>
+  <script type="application/json" id="scenario">/* CASE */</script>
+  <script>/* APP */</script>
+</body>
+</html>

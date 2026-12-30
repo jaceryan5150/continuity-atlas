@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 
 from atlas import Case, timestamp
+import validate
 
 
 ROOT = Path(__file__).resolve().parent
@@ -41,6 +42,31 @@ def render(case, step, away):
     return (template.replace("/* STYLE */", (ROOT / "web/style.css").read_text(encoding="utf-8"))
             .replace("/* APP */", (ROOT / "web/app.js").read_text(encoding="utf-8"))
             .replace("/* CASE */", data))
+
+
+def judgment_frames(case):
+    """Expose only observations through each checkpoint and the authored exercise prompt."""
+    rounds = []
+    for step, checkpoint in enumerate(case.steps, start=1):
+        snapshot = case.snapshot(step)
+        if "decision" in checkpoint or step == len(case.steps):
+            rounds.append({key: snapshot[key] for key in ("at", "events", "queue", "decision")
+                           if key in snapshot})
+    return rounds
+
+
+def render_judgment(case):
+    screen = (ROOT / "web/judgment.html").read_text(encoding="utf-8")
+    css = "\n".join((ROOT / "web" / name).read_text(encoding="utf-8")
+                    for name in ("style.css", "judgment.css"))
+    context = {key: {"name": task["name"], "requires": task["requires"]}
+               for key, task in case.actions.items()}
+    content = {"name": case.name, "rounds": judgment_frames(case), "work": context}
+    content["edition"] = hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+    encoded = json.dumps(content, separators=(",", ":")).replace("<", r"\u003c")
+    return (screen.replace("/* STYLE */", css)
+            .replace("/* APP */", (ROOT / "web/judgment.js").read_text(encoding="utf-8"))
+            .replace("/* CASE */", encoded))
 
 
 def write_plan(snapshot, path):
@@ -112,9 +138,11 @@ def build(folder, destination, step, away):
     with tempfile.TemporaryDirectory(dir=destination) as temp:
         staging = Path(temp)
         (staging / "index.html").write_text(html, encoding="utf-8")
+        (staging / "judgment.html").write_text(render_judgment(case), encoding="utf-8")
         write_plan(snapshot, staging / "shift.csv")
         (staging / "handoff.md").write_text(handoff(snapshot), encoding="utf-8")
         (staging / "bulletin.json").write_text(json.dumps(approved, indent=2) + "\n", encoding="utf-8")
+        validate.check(staging, case, snapshot, approved)
         for artifact in staging.iterdir():
             artifact.replace(destination / artifact.name)
     return snapshot
@@ -137,6 +165,7 @@ def main():
         item = data["work"][key]
         print(f"{item['name']} · {item['assigned'] or 'Uncovered'} · {item['test']}")
     scenario = "away" if args.away else "staffed"
+    print(f"Rehearse {(args.out / 'judgment.html').resolve().as_uri()}")
     print(f"Open {(args.out / 'index.html').resolve().as_uri()}#{args.step}/{scenario}")
 
 

@@ -49,7 +49,7 @@ The integrity tests change isolated copies of the fictional case. Run them with 
 | Record another relay failure after sign-off | Only preservation remains valid. The release returns to pending. |
 | Change a supporting observation after wording was reviewed | The old bulletin is withheld even when the release state is the same. |
 
-The build checks the entire exercise up front, including files needed by later checkpoints. Checkpoint views limit the time horizon of the displayed events. The rendered HTML holds the full exercise, so only the separate bulletin is designed for a narrower audience. Output files are staged and individually replaced after validation. Use separate output directories for concurrent runs.
+The build checks the entire exercise up front, including files needed by later checkpoints. Checkpoint views limit the time horizon of the displayed events. The rendered HTML holds the full exercise, so only the separate bulletin is designed for a narrower audience. The [readback check](../validate.py) inspects staged files before replacing any prior output. Files are replaced individually after validation. The [decision rehearsal](judgment.md) uses dated evidence and leaves acceptance unchanged. Use separate output directories for concurrent runs.
 
 ## The workspace and the exercise
 
