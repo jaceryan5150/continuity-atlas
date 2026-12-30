@@ -1,4 +1,5 @@
 [hidden] { display:none !important }
+#project { overflow-wrap:anywhere }
 #desk { font-weight:650; white-space:nowrap }
 #lanes,.compose,.choices { display:flex; gap:9px }
 #lanes { padding:4px; gap:4px; background:#e6eae4; border-radius:11px; flex-wrap:wrap }

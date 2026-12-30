@@ -51,6 +51,12 @@ The integrity tests change isolated copies of the fictional case. Run them with 
 
 The build checks the entire exercise up front, including files needed by later checkpoints. Checkpoint views limit the time horizon of the displayed events. The rendered HTML holds the full exercise, so only the separate bulletin is designed for a narrower audience. Output files are staged and individually replaced after validation. Use separate output directories for concurrent runs.
 
+## The workspace and the exercise
+
+The [launcher](../start.py) selects the example or a named project. It renders native tabs from the same names used by the browser and command line. The browser passes typed actions through [the dispatcher](../workspace.py) into [the console](../console.py). Both paths append to the same local conversation journal for the selected project. The source desk maintains a separate history of questions, citations and revisions for the exercise. A worker can reference a source record or post an independently calculated result. A reply has no effect on recorded acceptance, even if the author labels it successful.
+
+The [handoff test](workshop.md) demonstrates how an operator launches the comparison worker and recovers both readings. A new deployment could use the same operator interface with its own checkers, each returning an observation, a reference and an explicit limit on the conclusion.
+
 ## Implementation plan
 
 **Working today.** A single command validates the three synthetic manifests, replays the event log, derives the graph for two staffing scenarios, and emits the operator and bulletin files. The reference exercise has one release goal. It models prerequisites and demonstrated cover at the level of a single action.

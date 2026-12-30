@@ -21,6 +21,15 @@ The terminal and browser use the same local journals by default. Add tabs in [la
 
 Use fictional material only. This is a single-user exercise. Labels are self-declared. Iris runs local rules on reviewed sources. A person triggers each check and records each decision. No cloud model runs, no real messages are sent and nothing is approved automatically.
 
+## Build a workspace of your own
+
+```sh
+python3 start.py --init studio --lanes delivery discovery review
+python3 start.py --project studio --zellij
+```
+
+Omit `--zellij` for the browser. Each project starts with an empty conversation history and its own lane list. Give Discovery a question, run a local worker against two exports and check the operator's decision after a restart. [Follow the five-minute handoff test](docs/workshop.md).
+
 ## Explore a migration decision
 
 At 22:00, an observatory's intake service is back up. A migration engineer has two exports, each with six rows. The service desk has closed its incident. **Is it safe to retire the old catalogue?**

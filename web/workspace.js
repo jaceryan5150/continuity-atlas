@@ -10,7 +10,9 @@ const body = find("#body");
 const notice = find("#notice");
 const drafts = new Map();
 const example = "Who can approve a retry?";
-let lane = "migration";
+let lane;
+let demo = false;
+let lanes;
 let selected;
 let threads = [];
 let busy = false;
@@ -22,11 +24,11 @@ function element(tag, text = "", classes = "") {
   return node;
 }
 
-async function post(target, action, fields = {}) {
+async function post(payload) {
   const response = await fetch("/lane", {
     method: "POST", redirect: "error",
     headers: {"Content-Type": "application/json", Authorization: "Bearer " + key},
-    body: JSON.stringify({lane: target, action, ...fields})
+    body: JSON.stringify(payload)
   });
   const data = await response.json();
   if (!response.ok || data.error) throw new Error(data.error || "Could not load the workspace.");
@@ -43,27 +45,48 @@ function loadExample() {
   updateDestination();
 }
 
-function configure(lanes, changed) {
+function initialize({project, lanes: names}) {
+  lanes = names;
+  demo = project === null;
+  lane = demo ? "migration" : lanes[0];
+  find("#project").textContent = demo ? "Aster Vale Observatory" : project;
+  if (demo) {
+    find("#scope").textContent = "Trusted local demo · Use fictional data only";
+    find("footer").textContent = "Local exercise · Participants choose their own handles · All times UTC";
+    find("#desk").href = "/desk#" + key;
+    find("#desk").hidden = false;
+    find("#example").addEventListener("click", loadExample);
+    find("#check").addEventListener("click", () => sync(lane, "check", {thread: selected}));
+    find("#admit").addEventListener("click", () => sync(lane, "admit"));
+  } else {
+    find("#desk").remove();
+    find("#example").remove();
+    find("#tools").remove();
+    document.title = "Continuity Atlas · " + project;
+    find(".flow").textContent = "Choose a lane and send a question. Switch to the receiving lane to reply, then return to the original lane to record the decision and resolve the thread.";
+  }
   const nav = find("#lanes");
   for (const name of lanes) {
-    if (![...nav.children].some(button => button.value === name)) {
-      const button = element("button", label(name));
-      button.value = name;
-      nav.append(button);
-    }
+    const button = element("button", label(name));
+    button.value = name;
+    nav.append(button);
   }
-  for (const button of nav.children) {
+  nav.hidden = false;
+}
+
+function configure(changed) {
+  for (const button of find("#lanes").children) {
     button.setAttribute("aria-current", String(button.value === lane));
   }
   const previous = changed ? drafts.get(lane) : {to: destination.value, text: question.value};
   destination.replaceChildren(...lanes.filter(name => name !== lane).map(name => new Option(label(name), name)));
-  find("#example").hidden = lane !== "migration";
+  if (demo) find("#example").hidden = lane !== "migration";
   if (previous) {
     destination.value = previous.to;
     question.value = previous.text;
   } else {
     question.value = "";
-    if (lane === "migration") loadExample();
+    if (demo && lane === "migration") loadExample();
   }
   updateDestination();
 }
@@ -115,7 +138,7 @@ function render() {
     jump.value = origin ? first.destination : first.sender;
     jump.textContent = "Open " + label(jump.value);
   }
-  find("#tools").hidden = !(open && lane === "investigation" && first.destination === lane);
+  if (demo) find("#tools").hidden = !(open && lane === "investigation" && first.destination === lane);
   find("#respond").hidden = !open;
   find("#resolve").hidden = !origin;
   find("#prompt").textContent = origin ? "Write a reply or record your decision to resolve" :
@@ -132,8 +155,12 @@ async function sync(target = lane, action = "history", fields = {}) {
   if (!board.hidden) drafts.set(lane, {to: destination.value, text: question.value});
   let saved = false;
   try {
+    if (!lane) {
+      initialize(await post({action: "config"}));
+      target = lane;
+    }
     if (action !== "history") {
-      const result = await post(target, action, fields);
+      const result = await post({lane: target, action, ...fields});
       saved = true;
       if (action === "ask") {
         selected = result.threads?.[0]?.thread;
@@ -141,11 +168,11 @@ async function sync(target = lane, action = "history", fields = {}) {
       }
       if (action === "resolve" || action === "reply") drafts.delete(lane + "/" + selected);
     }
-    const data = await post(target, "history");
+    const data = await post({lane: target, action: "history"});
     lane = target;
     threads = data.threads.reverse();
     find("#identity").textContent = data.identity;
-    configure(data.lanes, changed);
+    configure(changed);
     render();
     board.hidden = false;
     notice.textContent = action === "admit" ? "Simulated reply imported. Run the source check again to share the updated finding." : "";
@@ -163,15 +190,12 @@ if (!key) {
   notice.textContent = "Open the workspace URL printed in your terminal.";
   find("#refresh").hidden = true;
 } else {
-  find("#desk").href = "/desk#" + key;
-  find("#desk").hidden = false;
   find("#lanes").addEventListener("click", event => {
     if (event.target.value) sync(event.target.value);
   });
   find("#switch").addEventListener("click", event => sync(event.target.value));
   find("#refresh").addEventListener("click", () => sync());
   window.addEventListener("focus", () => sync());
-  find("#example").addEventListener("click", loadExample);
   destination.addEventListener("change", updateDestination);
   find("#ask").addEventListener("submit", event => {
     event.preventDefault();
@@ -182,7 +206,5 @@ if (!key) {
     event.preventDefault();
     sync(lane, event.submitter?.value || "reply", {thread: selected, body: body.value.trim()});
   });
-  find("#check").addEventListener("click", () => sync(lane, "check", {thread: selected}));
-  find("#admit").addEventListener("click", () => sync(lane, "admit"));
   sync();
 }

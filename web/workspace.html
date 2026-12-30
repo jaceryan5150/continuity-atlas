@@ -16,15 +16,11 @@
   </div></header>
   <main class="shell">
     <div class="intro">
-      <div><div class="eyebrow">Aster Vale Observatory</div><h1>Lane workspace</h1></div>
-      <nav id="lanes" aria-label="Workspace lanes">
-        <button value="operations">Operations</button>
-        <button value="investigation">Investigation</button>
-        <button value="migration" aria-current="true">Migration</button>
-      </nav>
+      <div><div class="eyebrow" id="project"></div><h1>Lane workspace</h1></div>
+      <nav id="lanes" aria-label="Workspace lanes" hidden></nav>
     </div>
     <div class="pair context">
-      <div class="meta">Trusted local demo · Use fictional data only</div>
+      <div class="meta" id="scope">Trusted single-user workspace · No sensitive data</div>
       <div class="pair"><span id="identity"></span><button class="jump" id="refresh">Refresh</button></div>
     </div>
     <noscript>Enable JavaScript to use the workspace.</noscript>
@@ -73,7 +69,7 @@
         </section>
       </div>
     </div>
-    <footer>Local exercise · Participants choose their own handles · All times UTC</footer>
+    <footer>Local workspace · Participants choose their own handles · All times UTC</footer>
   </main>
 </body>
 </html>

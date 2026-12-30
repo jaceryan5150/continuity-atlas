@@ -10,6 +10,7 @@ import tempfile
 
 import console
 from desk import serve
+from projects import project
 from workspace import dispatch
 
 
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 STATE = ROOT / ".state"
 
 
-def layout(executable, script, lanes):
+def layout(executable, script, lanes, profile=None):
     """KDL arguments are quoted separately. No shell or command strings."""
     header = """layout {
     default_tab_template {
@@ -31,24 +32,29 @@ def layout(executable, script, lanes):
     }"""
     python = json.dumps(str(executable), ensure_ascii=False)
     target = json.dumps(str(script), ensure_ascii=False)
+    prefix = profile.name + "/" if profile else ""
+    if profile:
+        target += ' "--project" ' + json.dumps(profile.name)
     tabs = []
     for lane in lanes:
-        focus = " focus=true" if lane == "operations" else ""
+        focus = " focus=true" if lane == lanes[0] else ""
         tabs.append(f'''    tab name="{lane.capitalize()}"{focus} {{
-        pane name="{lane}/operator" command={python} {{
+        pane name="{prefix}{lane}/operator" command={python} {{
             args "-X" "utf8" {target} "{lane}"
         }}
     }}''')
     return "\n".join([header, *tabs, "}", ""])
 
 
-def open_zellij():
+def open_zellij(profile=None):
     binary = shutil.which("zellij")
     if not binary:
         raise ValueError("Zellij was not found on PATH. Run start.py without --zellij for browser tabs.")
-    STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
-    path = STATE / "workspace.kdl"
-    path.write_text(layout(sys.executable, ROOT / "console.py", console.LANES), encoding="utf-8")
+    folder = profile.directory if profile else STATE
+    lanes = profile.lanes if profile else console.LANES
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = folder / "workspace.kdl"
+    path.write_text(layout(sys.executable, ROOT / "console.py", lanes, profile), encoding="utf-8")
     return subprocess.run([binary, "--new-session-with-layout", str(path)], cwd=ROOT).returncode
 
 
@@ -75,10 +81,26 @@ def main():
     mode.add_argument("--zellij", action="store_true", help="launch the native terminal tabs")
     mode.add_argument("--tour", action="store_true", help="run the complete offline example and exit")
     mode.add_argument("--fresh", action="store_true", help="use disposable state for the browser session")
+    mode.add_argument("--init", metavar="NAME", help="create a blank local project and exit")
+    parser.add_argument("--lanes", nargs="+", help="two or more labels for --init")
+    parser.add_argument("--project", metavar="NAME", help="open an existing local project")
     args = parser.parse_args()
+    if (args.init is None) != (args.lanes is None):
+        parser.error("Use --init NAME with --lanes one two")
+    if args.project is not None and (args.fresh or args.tour or args.init is not None):
+        parser.error("Use --project NAME on its own or with --zellij")
     try:
+        if args.init is not None:
+            created = project(args.init, create=args.lanes)
+            print("Created", created.name, "with lanes", ", ".join(created.lanes))
+            print(f"Open with start.py --project {created.name} or add --zellij for terminal tabs.")
+            return 0
+        profile = project(args.project) if args.project is not None else None
         if args.zellij:
-            return open_zellij()
+            return open_zellij(profile)
+        if profile:
+            serve(profile.directory / "console.sqlite3", "lanes", profile=profile)
+            return 0
         if args.tour or args.fresh:
             with tempfile.TemporaryDirectory() as tmp:
                 if args.tour:

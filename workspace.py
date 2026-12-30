@@ -17,12 +17,18 @@ FIELDS = {
 }
 
 
-def dispatch(database: Path, data: dict) -> dict:
+def dispatch(database: Path, data: dict, *, profile=None) -> dict:
     """Accept only operator actions. Keep both journals in the selected state directory."""
     if not isinstance(data, dict):
         raise ValueError("Expected a lane action.")
+    lanes = profile.lanes if profile else console.LANES
+    if data == {"action": "config"}:
+        return {"project": profile.name if profile else None, "lanes": list(lanes)}
+    if profile and (database != profile.directory / "console.sqlite3"
+                    or data.get("action") in ("admit", "check")):
+        raise ValueError("No evidence desk in a blank project.")
     lane, action = data.get("lane"), data.get("action")
-    if not isinstance(lane, str) or lane not in console.LANES:
+    if not isinstance(lane, str) or lane not in lanes:
         raise ValueError("Unknown lane.")
     if not isinstance(action, str) or action not in FIELDS:
         raise ValueError("Unknown action.")
@@ -32,7 +38,7 @@ def dispatch(database: Path, data: dict) -> dict:
         raise ValueError("Only the investigation lane can check or admit evidence.")
     if action == "ask":
         dest = data["destination"]
-        if not isinstance(dest, str) or dest not in console.LANES or dest == lane:
+        if not isinstance(dest, str) or dest not in lanes or dest == lane:
             raise ValueError("Choose a different destination lane.")
     if "thread" in data:
         number = data["thread"]
@@ -48,4 +54,4 @@ def dispatch(database: Path, data: dict) -> dict:
     with closing(console.connect(database.with_name("console.sqlite3"))) as db:
         result = console.execute(db, lane, None, cmd, desk_path=database)
     field = "evidence" if isinstance(result, dict) else "threads"
-    return {"identity": console.identity(lane, None), "lanes": list(console.LANES), field: result}
+    return {"identity": console.identity(lane, None), "lanes": list(lanes), field: result}

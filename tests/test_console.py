@@ -15,7 +15,7 @@ class ConsoleTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         source = Path(__file__).resolve().parents[1]
-        for name in ("console.py", "research.py", "desk.py", "atlas.py"):
+        for name in ("console.py", "projects.py", "research.py", "desk.py", "atlas.py"):
             shutil.copyfile(source / name, self.root / name)
         shutil.copytree(source / "archive", self.root / "archive")
 

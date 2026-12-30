@@ -9,6 +9,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+from projects import project, valid_label
 from research import MAX_QUESTION
 
 
@@ -20,8 +21,7 @@ def lane_names(path):
         return BASE
     extra = json.loads(path.read_text(encoding="utf-8-sig"))
     if (not isinstance(extra, list) or len(extra) > 20
-            or any(not isinstance(n, str) or not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", n)
-                   for n in extra)
+            or not all(map(valid_label, extra))
             or len(set((*BASE, *extra))) != len(BASE) + len(extra)):
         raise ValueError("Use up to 20 extra, unique lowercase lane labels in lanes.json.")
     return (*BASE, *extra)
@@ -146,23 +146,26 @@ def execute(db, lane, agent, cmd, *, desk_path=None):
         return timeline(db, lane, parent or event.lastrowid)
 
 
-def commands(interactive=False):
+def commands(interactive=False, profile=None):
+    lanes = profile.lanes if profile else LANES
     parser = argparse.ArgumentParser(prog="" if interactive else "console.py")
     if not interactive:
-        parser.add_argument("lane", choices=LANES)
+        parser.epilog = "For a named project, put --project NAME before the lane."
+        parser.add_argument("lane", choices=lanes)
         parser.add_argument("--agent", help="self-declared handle, scoped to this lane")
     actions = parser.add_subparsers(dest="kind", required=interactive)
-    actions.add_parser("check", help="run a source check on an incoming question").add_argument("thread", type=int)
-    actions.add_parser("lookup", help="investigation only, check the archive").add_argument("question")
-    actions.add_parser("packet", help="investigation only, recall a cited answer").add_argument("record", type=int)
-    actions.add_parser("admit", help="investigation operator only, import simulated reply")
+    if profile is None:
+        actions.add_parser("check", help="run a source check on an incoming question").add_argument("thread", type=int)
+        actions.add_parser("lookup", help="investigation only, check the archive").add_argument("question")
+        actions.add_parser("packet", help="investigation only, recall a cited answer").add_argument("record", type=int)
+        actions.add_parser("admit", help="investigation operator only, import simulated reply")
     actions.add_parser("inbox", help="open conversations involving this lane")
     actions.add_parser("history", help="include resolved conversations").add_argument(
         "thread", type=int, nargs="?")
     for kind in ("ask", "reply", "resolve"):
         sub = actions.add_parser(kind)
         if kind == "ask":
-            sub.add_argument("destination", choices=LANES)
+            sub.add_argument("destination", choices=lanes)
         else:
             sub.add_argument("thread", type=int)
         sub.add_argument("body", help="quote the message")
@@ -192,22 +195,25 @@ def show(threads):
             print(f"    {event['body']}")
 
 
-HELP = "  /  ".join(LANES) + """     ·     local exercise
+HELP = """
 ask LANE "question" [--ref ID]    reply N "answer"    resolve N "decision"
 inbox (or Enter)    history [N]    help    quit
-Handles are self-declared. Use synthetic exercise data only."""
+Handles are self-declared. Keep sensitive data out of this workspace."""
 
 
-def interact(db, lane, agent):
-    parser = commands(interactive=True)
-    instructions = HELP
-    if lane == "investigation":
+def interact(db, lane, agent, profile=None):
+    parser = commands(interactive=True, profile=profile)
+    lanes = profile.lanes if profile else LANES
+    scope = profile.name if profile else "local exercise"
+    prefix = profile.name + "/" if profile else ""
+    instructions = "  /  ".join(lanes) + "     ·     " + scope + HELP
+    if not profile and lane == "investigation":
         instructions += '\nlookup "question"    packet N    check N (Iris reply)    admit (simulated reply)'
     print(instructions)
     show(execute(db, lane, agent, parser.parse_args(["inbox"])))
     while True:
         try:
-            words = shlex.split(input(f"\n{identity(lane, agent)} > ")) or ["inbox"]
+            words = shlex.split(input(f"\n{prefix}{identity(lane, agent)} > ")) or ["inbox"]
             if words == ["quit"]:
                 return
             if words == ["help"]:
@@ -224,17 +230,28 @@ def interact(db, lane, agent):
 
 
 def main(argv=None, path=DATABASE):
-    args = commands().parse_args(argv)
+    words = list(sys.argv[1:] if argv is None else argv)
     try:
-        if args.agent is not None and not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", args.agent):
+        profile = None
+        if words[:1] == ["--project"]:
+            if len(words) < 2:
+                raise ValueError("Provide a project name before the lane.")
+            profile = project(words[1])
+            words = words[2:]
+            path = profile.directory / "console.sqlite3"
+        args = commands(profile=profile).parse_args(words)
+        if args.agent is not None and not valid_label(args.agent):
             raise ValueError("Use a lowercase handle starting with a letter (max 31).")
         with closing(connect(path)) as db:
             if args.kind:
                 result = execute(db, args.lane, args.agent, args)
                 field = "evidence" if isinstance(result, dict) else "threads"
-                print(json.dumps({"identity": identity(args.lane, args.agent), field: result}))
+                response = {"identity": identity(args.lane, args.agent), field: result}
+                if profile:
+                    response["project"] = profile.name
+                print(json.dumps(response))
             else:
-                interact(db, args.lane, args.agent)
+                interact(db, args.lane, args.agent, profile)
     except (ValueError, OSError, sqlite3.Error, KeyError, TypeError, OverflowError) as exc:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)
         return 1

@@ -12,12 +12,13 @@ from unittest.mock import patch
 
 import console
 from desk import server
+from projects import project
 import start
 
 
 @contextmanager
-def running_server(path):
-    httpd, key = server(path)
+def running_server(path, profile=None):
+    httpd, key = server(path, profile=profile)
     with httpd:
         worker = Thread(target=httpd.serve_forever, kwargs={"poll_interval": .02})
         worker.start()
@@ -65,6 +66,34 @@ class LauncherTests(unittest.TestCase):
         self.assertIn("Open question", thread["events"][1]["body"])
         self.assertIn("duty superintendent", thread["events"][2]["body"])
         self.assertIn("hold", thread["events"][3]["body"])
+
+    def test_blank_workspace_does_not_serve_the_example_desk(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = project("studio", root=Path(tmp), create=["migration", "investigation"])
+            path = profile.directory / "console.sqlite3"
+            kdl = start.layout("python", "console.py", profile.lanes, profile)
+            self.assertIn('"--project" "studio" "migration"', kdl)
+            self.assertIn('name="studio/investigation/operator"', kdl)
+            with running_server(path, profile) as (address, key):
+                for route, fields, expected in [
+                    ("/lane", {"action": "config"}, 200),
+                    ("/lane", {"action": "admit", "lane": "investigation"}, 400),
+                    ("/lane", {"action": "check", "lane": "investigation", "thread": 1}, 400),
+                    ("/lane", {"action": "history", "lane": "operations"}, 400),
+                    ("/reply", {}, 404), ("/ask", {"question": "Who?"}, 404), ("/desk", None, 404),
+                ]:
+                    conn = http.client.HTTPConnection(*address, timeout=4)
+                    try:
+                        conn.request("GET" if fields is None else "POST", route, json.dumps(fields),
+                                     {"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+                        response = conn.getresponse()
+                        self.assertEqual(response.status, expected)
+                        payload = json.loads(response.read())
+                        if expected == 200:
+                            self.assertEqual(payload, {"project": "studio", "lanes": list(profile.lanes)})
+                    finally:
+                        conn.close()
+            self.assertFalse((profile.directory / "desk.sqlite3").exists())
 
     def test_browser_actions_require_a_session_and_survive_restart(self):
         with tempfile.TemporaryDirectory() as tmp:

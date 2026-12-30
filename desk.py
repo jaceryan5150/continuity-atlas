@@ -46,7 +46,8 @@ def recall(path, query_id):
 
 
 class Handler(BaseHTTPRequestHandler):
-    def __init__(self, *args, database, key, **kwargs):
+    def __init__(self, *args, database, key, profile, **kwargs):
+        self.profile = profile
         self.database = database
         self.key = key
         super().__init__(*args, **kwargs)
@@ -70,6 +71,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.profile and self.path not in {"/lanes", "/workspace.js", "/workspace.css", "/style.css"}:
+            return self.respond(404, {"error": "Unknown route"})
         if self.path not in ROUTES:
             return self.respond(404, {"error": "Unknown route"})
         name, mime = ROUTES[self.path]
@@ -82,6 +85,8 @@ class Handler(BaseHTTPRequestHandler):
                 or self.headers.get("Origin", "http://" + origin) != "http://" + origin
                 or not secrets.compare_digest(auth, ("Bearer " + self.key).encode())):
             return self.respond(403, {"error": "Use the current desk link from the terminal."})
+        if self.profile and self.path != "/lane":
+            return self.respond(404, {"error": "Unknown route"})
         if self.path not in {"/ask", "/reply", "/lane"}:
             return self.respond(404, {"error": "Unknown route"})
         try:
@@ -91,7 +96,7 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size))
             if self.path == "/lane":
                 from workspace import dispatch
-                result = dispatch(self.database, data)
+                result = dispatch(self.database, data, profile=self.profile)
             elif self.path == "/reply" and data == {}:
                 result = request(self.database, admit_reply=True)
             elif (self.path == "/ask" and isinstance(data, dict) and set(data) == {"question"}
@@ -104,18 +109,19 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(200, result)
 
 
-def server(database):
-    request(database)
+def server(database, *, profile=None):
+    if profile is None:
+        request(database)
     key = secrets.token_urlsafe(32)
-    handler = partial(Handler, database=database, key=key)
+    handler = partial(Handler, database=database, key=key, profile=profile)
     return ThreadingHTTPServer(("127.0.0.1", 0), handler), key
 
 
-def serve(path, view=""):
-    httpd, key = server(path)
+def serve(path, view="", *, profile=None):
+    httpd, key = server(path, profile=profile)
     with httpd:
         print(f"Open http://127.0.0.1:{httpd.server_port}/{view}#{key}", flush=True)
-        print("Use fictional data only. Reopen this link after a reload. Press Ctrl+C to stop.")
+        print("Use non-sensitive examples only. Reopen this link after a reload. Press Ctrl+C to stop.")
         httpd.serve_forever()
 
 
