@@ -44,13 +44,13 @@ The [original run](../examples/discovery.json) includes a second reading for eac
 
 ## Run a different fictional collection
 
-Work in a separate folder. Follow the [example list](../corpus/index.json). Copy a few entries with their corresponding files or make your own. Use a unique identifier such as `d21` for each record and the same name for its file, such as `d21.md`. A plain email needs a matching subject and date. A PDF needs a matching text file created with `pdftotext -layout -nopgbrk` and both file fingerprints. Use SHA-256 over the actual bytes. Only include short, reviewed fictional examples that fit in one model request.
+Work in a separate folder. Follow the [example list](../corpus/index.json). Copy a few entries with their corresponding files or make your own. Use a unique identifier such as `d21` for each record and the same name for its file, such as `d21.md`. A plain email needs a matching subject and date. A PDF needs a matching text file created with `pdftotext -raw -enc UTF-8` and both file fingerprints. Use SHA-256 over the actual bytes. Only include short, reviewed fictional examples that fit in one model request.
 
 ```sh
 python3 discovery.py --verify-pdfs
 python3 discovery.py --folder practice --generate --verify-pdfs
 ```
 
-The first command compares all six bundled PDF transcripts with fresh Poppler output, word for word. Differences in whitespace and page breaks are ignored. The file fingerprints still cover the exact bytes. Without `--verify-pdfs`, the reader checks the saved fingerprints only. The second command uses your `practice` folder, performs a fresh model pass and requests one second reading per question. Open `build/discovery.html` and inspect `build/discovery.json`. Running again replaces those outputs. The bundled demo is unchanged.
+The first command compares all six bundled PDF transcripts with fresh Poppler output, in document order. Words, numbers and punctuation must match. Spacing around punctuation and page breaks may differ. The file fingerprints still cover the exact bytes. Without `--verify-pdfs`, the reader checks the saved fingerprints only. The second command uses your `practice` folder, performs a fresh model pass and requests one second reading per question. Open `build/discovery.html` and inspect `build/discovery.json`. Running again replaces those outputs. The bundled demo is unchanged.
 
 The browser and package tests use saved readings and simulated model responses. They test the behavior of the exercise. They do not score the model’s reasoning.

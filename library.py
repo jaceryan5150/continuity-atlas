@@ -49,15 +49,19 @@ def _verify_pdf(data, transcript, name):
         with tempfile.TemporaryDirectory(prefix="atlas pdf ") as tmp:
             source, output = Path(tmp) / "source.pdf", Path(tmp) / "source.txt"
             source.write_bytes(data)
-            subprocess.run(["pdftotext", "-layout", str(source), str(output)],
+            subprocess.run(["pdftotext", "-raw", "-enc", "UTF-8", str(source), str(output)],
                            capture_output=True, check=True, timeout=10)
             actual = _read(output)
     except subprocess.CalledProcessError as exc:
         raise ValueError(f"Cannot verify {name}. pdftotext returned {exc.returncode}. Check Poppler.") from exc
     except (OSError, subprocess.SubprocessError) as exc:
         raise ValueError(f"Cannot verify {name}. Check the PDF and Poppler installation.") from exc
-    # Layout spacing, line breaks and page separators vary. Compare every word in order.
-    require(actual.split() == transcript.split(), f"PDF text differs from the reviewed transcript for {name}")
+    # PDF readers space punctuation differently (e.g. "1 / 1" vs "1/1").
+    # Preserve every word, number, symbol and their order, including word boundaries.
+    def tokens(content):
+        return re.findall(r"\w+|[^\w\s]", content.decode("utf-8-sig"))
+
+    require(tokens(actual) == tokens(transcript), f"PDF text differs from the reviewed transcript for {name}")
 
 
 def load(folder=CORPUS, *, verify_pdfs=False):

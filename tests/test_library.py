@@ -85,22 +85,22 @@ class LibraryTests(unittest.TestCase):
     def test_rehashed_transcript_still_needs_to_match_extracted_text(self):
         pdf = {"id": "d09", "file": "d09.pdf", "title": "Practice", "date": "2032-05-01",
                "sha256": self.save("d09.pdf", b"%PDF-1.7"),
-               "transcript": "d09.txt", "transcript_sha256": self.save("d09.txt", b"First copy\n")}
+               "transcript": "d09.txt", "transcript_sha256": self.save("d09.txt", b"First copy 1/1\n")}
         self.read(pdf)
         with patch("library.subprocess.run") as run:
             def extract(command, **kwargs):
-                program, layout, source, output = command
-                self.assertEqual((program, layout), ("pdftotext", "-layout"))
+                source, output = command[-2:]
+                self.assertEqual(command[:-2], ["pdftotext", "-raw", "-enc", "UTF-8"])
                 self.assertEqual(Path(source).read_bytes(), b"%PDF-1.7")
                 Path(output).write_bytes(text)
 
             run.side_effect = extract
-            text = b"First   copy\r\n\f"
-            self.assertEqual(library.load(self.folder, verify_pdfs=True)[0]["text"], "First copy")
-            self.assertFalse(Path(run.call_args.args[0][2]).exists())
-            text = b"Second copy\n"
-            with self.assertRaisesRegex(ValueError, "differs"):
-                library.load(self.folder, verify_pdfs=True)
+            text = b"\xef\xbb\xbfFirst   copy   1 / 1\r\n\f"
+            self.assertEqual(library.load(self.folder, verify_pdfs=True)[0]["text"], "First copy 1/1")
+            self.assertFalse(Path(run.call_args.args[0][-2]).exists())
+            for text in (b"Second copy 1/1", b"First copy 1/2", b"First copy 1-1", b"Firstcopy 1/1"):
+                with self.subTest(text=text), self.assertRaisesRegex(ValueError, "differs"):
+                    library.load(self.folder, verify_pdfs=True)
 
     def test_example_document_formats_and_shape(self):
         rows = library.load()
