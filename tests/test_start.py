@@ -4,7 +4,7 @@ from contextlib import contextmanager, redirect_stdout
 import http.client
 import io
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import tempfile
 from threading import Thread
 import unittest
@@ -43,10 +43,10 @@ class LauncherTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     console.lane_names(cfg)
             exe = r"C:\Program Files\Python\python.exe"
-            script = r"C:\Space Lab\console.py"
+            script = PureWindowsPath(r"C:\Space Lab\console.py")
             layout = start.layout(exe, script, lanes)
             self.assertIn('command=' + json.dumps(exe), layout)
-            self.assertIn(json.dumps(script) + ' "triage"', layout)
+            self.assertIn(json.dumps("C:/Space Lab/console.py") + ' "triage"', layout)
             self.assertIn('name="triage/operator"', layout)
 
     def test_zellij_launch_arguments(self):
@@ -55,7 +55,7 @@ class LauncherTests(unittest.TestCase):
             start.open_zellij()
             file = Path(tmp) / "workspace.kdl"
             run.assert_called_once_with(["zellij", "--new-session-with-layout", str(file)], cwd=start.ROOT)
-            self.assertIn(json.dumps(str(start.ROOT / "console.py"), ensure_ascii=False),
+            self.assertIn(json.dumps((start.ROOT / "console.py").as_posix(), ensure_ascii=False),
                           file.read_text(encoding="utf-8"))
 
     def test_tour_preserves_uncertainty(self):

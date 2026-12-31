@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from pathlib import Path
+from pathlib import Path, PurePath
 import shutil
 import subprocess
 import sys
@@ -31,7 +31,10 @@ def layout(executable, script, lanes, profile=None):
         }
     }"""
     python = json.dumps(str(executable), ensure_ascii=False)
-    target = json.dumps(str(script), ensure_ascii=False)
+    # Keep the executable native. Zellij 0.44.3 can drop backslashes in quoted
+    # script arguments on Windows, e.g. after extracting into a folder with spaces.
+    path = script if isinstance(script, PurePath) else Path(script)
+    target = json.dumps(path.as_posix(), ensure_ascii=False)
     prefix = profile.name + "/" if profile else ""
     if profile:
         target += ' "--project" ' + json.dumps(profile.name)
