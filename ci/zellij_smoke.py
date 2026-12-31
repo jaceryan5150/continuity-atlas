@@ -15,6 +15,38 @@ SOURCE = Path(__file__).resolve().parents[1]
 LANES = ("delivery", "discovery", "review")
 
 
+def wait_for_tabs(action, timeout=20):
+    """The background server can accept a request before it returns a pane list."""
+    expected = [(lane.capitalize(), f"studio/{lane}/operator") for lane in LANES]
+    deadline = time.monotonic() + timeout
+    attempts = 0
+    while True:
+        attempts += 1
+        result = action("list-panes", "--json", "--tab", "--state", check=False)
+        issue = "command failed"
+        if result.returncode == 0:
+            try:
+                listing = json.loads(result.stdout)
+                if not isinstance(listing, list):
+                    raise ValueError("expected a JSON array")
+                tabs = sorted((p for p in listing if not p["is_plugin"]),
+                              key=lambda p: p["tab_position"])
+                labels = [(p["tab_name"], p["title"]) for p in tabs]
+                if labels == expected and all("id" in p for p in tabs):
+                    return tabs
+                issue = f"unexpected tabs {labels!r}"
+            except (ValueError, KeyError, TypeError) as error:
+                issue = f"invalid pane listing ({type(error).__name__}: {error})"
+        detail = (f"Zellij list-panes attempt {attempts}: {issue}. "
+                  f"Exit {result.returncode}, stdout={result.stdout[:500]!r}, "
+                  f"stderr={result.stderr[:500]!r}")
+        if time.monotonic() >= deadline:
+            raise RuntimeError(detail)
+        if attempts == 1:
+            print(f"Waiting for startup. {detail}", flush=True)
+        time.sleep(0.15)
+
+
 def exercise(root: Path, binary: str) -> None:
     app = root / "project with spaces"
     app.mkdir()
@@ -43,21 +75,21 @@ def exercise(root: Path, binary: str) -> None:
     if os.name != "nt":
         env.setdefault("SHELL", "/bin/sh")
 
-    def zellij(*args, capture=True):
+    def zellij(*args, capture=True, check=True):
         result = subprocess.run([binary, *args], cwd=app, env=env, timeout=20,
                                 stdin=subprocess.DEVNULL, capture_output=capture, encoding="utf-8")
-        if result.returncode:
+        if check and result.returncode:
             raise RuntimeError(f"Zellij {args} exited {result.returncode}. "
                                f"{result.stderr or result.stdout or 'See startup output above.'}")
-        return result.stdout
+        return result
 
-    def action(*args):
-        return zellij("--session", session, "action", *args)
+    def action(*args, check=True):
+        return zellij("--session", session, "action", *args, check=check)
 
     def wait_for(lane, *markers):
         deadline = time.monotonic() + 20
         while True:
-            screen = action("dump-screen", "--pane-id", panes[lane], "--full")
+            screen = action("dump-screen", "--pane-id", panes[lane], "--full").stdout
             # dump-screen can omit whitespace at soft line wraps.
             compact = "".join(screen.split())
             if all("".join(marker.split()) in compact for marker in markers):
@@ -74,21 +106,11 @@ def exercise(root: Path, binary: str) -> None:
     zellij("--new-session-with-layout", str(layout), "attach", "--create-background",
            session, capture=False)
     try:
-        # A background session can answer CLI requests before its tabs finish loading.
-        deadline = time.monotonic() + 20
-        while True:
-            listing = json.loads(action("list-panes", "--json", "--tab", "--state"))
-            tabs = sorted((p for p in listing if not p["is_plugin"]), key=lambda p: p["tab_position"])
-            labels = [(p["tab_name"], p["title"]) for p in tabs]
-            if labels == [(lane.capitalize(), f"studio/{lane}/operator") for lane in LANES]:
-                break
-            if time.monotonic() >= deadline:
-                raise RuntimeError(f"Unexpected tabs: {labels}")
-            time.sleep(0.15)
+        tabs = wait_for_tabs(action)
         panes = {lane: f"terminal_{p['id']}" for lane, p in zip(LANES, tabs)}
         for lane in LANES:
             wait_for(lane, f"studio/{lane}/operator >")
-        print("Verified tabs and prompts", labels)
+        print("Verified tabs and prompts", [p["title"] for p in tabs])
         send("delivery", 'ask discovery "Ready for review?"')
         wait_for("delivery", "delivery/operator -> discovery", "#1")
         send("discovery", "inbox")
