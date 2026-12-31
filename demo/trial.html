@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Test a handoff over three days · Continuity Atlas</title>
+  <style>* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root { --ink:#142f35; --soft:#506669; --rule:#d4ddd7; --teal:#07685a; --deep:#102c32; --mint:#c6efdf }
+body { margin:0; font:16px/1.48 system-ui,sans-serif; color:var(--ink); background:#f4f5f0 }
+.wrap { width:min(93%,1190px); margin:auto }
+header { border-bottom:1px solid var(--rule) }
+.bar,.brand,.line,.sideHead,footer { display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap }
+.bar { padding:16px 0; font-size:14px; color:var(--soft) }
+.brand { color:var(--ink); font-size:19px; font-weight:745; letter-spacing:-.6px }
+.mark { width:28px; height:28px; border:2px solid var(--teal); position:relative; transform:rotate(35deg); border-radius:50% }
+.mark::before,.mark::after { content:""; position:absolute; inset:5px -5px; border:1px solid var(--teal); border-radius:50% }
+.mark::after { inset:8px; background:var(--teal) }
+main.wrap { padding:30px 0 }
+h1,h2,h3,p { margin:0 }
+h1,#question { font:normal clamp(32px,4.2vw,48px)/1.1 Georgia,serif; letter-spacing:-.04em; margin:6px 0 9px }
+#question { font-size:clamp(28px,2.7vw,37px); max-width:38ch; margin-bottom:20px }
+h2 { font-size:20px; letter-spacing:-.5px; line-height:1.25 }
+h3 { font-size:16px; margin-bottom:4px }
+.kicker { font:650 12px/1.45 ui-monospace,monospace; letter-spacing:.065em; color:var(--teal); text-transform:uppercase }
+.intro { color:var(--soft); max-width:85ch }
+button,summary,a { color:var(--teal); cursor:pointer; font:inherit; font-weight:640; text-align:left }
+button { background:none; border:0; padding:0 }
+.link,a { text-decoration:underline; text-underline-offset:4px; font-size:14px }
+a:hover,.link:hover,summary:hover { color:#123b3d }
+:focus-visible { outline:3px solid #3183df; outline-offset:4px }
+h2:focus { outline:none }
+
+h1 { font-size:clamp(34px,4vw,48px) }
+#question { max-width:44ch; margin:10px 0 20px }
+#challenge { scroll-margin-block:16px }
+.wrap { overflow-wrap:anywhere }
+#mode,small,.hint,footer { color:var(--soft); font-size:14px }
+.intro { max-width:92ch }
+#live { margin:16px 0 }
+#live details[open],#shelf { background:white; padding:16px; border:1px solid var(--rule); border-radius:12px }
+#live .line { justify-content:start }
+.switch { margin-top:20px; padding-block:12px; border-block:1px solid var(--rule) }
+#runs { display:flex; gap:6px; flex-wrap:wrap }
+button { border-radius:8px; font-size:15px }
+#runs button,#download { padding:9px 14px; border:1px solid #a1bcb3; background:white }
+#runs [aria-pressed=true],.solid { background:var(--teal); color:white; border-color:var(--teal) }
+.solid { padding:11px 18px }
+button:disabled { opacity:.65; cursor:progress }
+#runs button:hover,#download:hover,.solid:hover { box-shadow:inset 0 0 0 2px #62b398 }
+#change,#status:not(:empty) { padding:14px 18px; background:#fff1d4; border-radius:10px; margin-top:12px }
+#change p { margin:4px 0 }
+#shelf { margin-top:12px }
+#shelf label { margin:0 }
+.layout { display:grid; grid-template-columns:minmax(260px,28%) minmax(0,1fr); gap:24px; align-items:start; margin:22px 0 }
+aside,article { min-width:0 }
+aside .line { margin:5px 0 14px }
+#topics { display:grid; gap:8px }
+#topics button { display:grid; grid-template-columns:23px 1fr; gap:3px 8px; padding:13px 15px; border-radius:11px; color:var(--ink); border:1px solid var(--rule); background:white; font-size:16px }
+#topics b { font:600 13px/1.8 ui-monospace,monospace; color:var(--teal) }
+#topics small { grid-column:2; font-size:13px; font-weight:465 }
+#topics button[aria-current=true] { color:white; background:var(--deep); border-color:var(--deep) }
+#topics button:hover { border-color:var(--teal) }
+#topics [aria-current=true] :is(b,small) { color:var(--mint) }
+.notes { margin:20px 0 0 2px }
+#saved { margin-top:7px; font-size:13px }
+article { background:white; border:1px solid var(--rule); border-radius:16px }
+.story,.operator { padding:24px clamp(18px,2.4vw,30px) }
+.story p,#history p { font-size:15px }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:16px 22px }
+.proof { margin-top:16px; padding:14px 16px; background:#eff5ef; border-radius:10px }
+.proof h3 { color:var(--teal) }
+.story details { margin-top:16px; padding-top:14px; border-top:1px solid var(--rule) }
+summary { font-size:15px; width:fit-content }
+summary:hover { text-decoration:underline }
+.record { margin-top:12px; padding:2px 0 2px 14px; border-left:3px solid #95c1b1; font-size:15px }
+.record strong,.record small { display:block; font-size:14px }
+.record small { margin-bottom:5px; font-size:13px }
+#skeptic { font-style:italic; margin:12px 0 }
+.reading p,#history p { margin:8px 0 }
+.operator { border-top:1px solid var(--rule); background:#e6f0e9; border-radius:0 0 16px 16px }
+#help { margin-top:6px }
+label { display:block; font-size:15px; font-weight:600; margin-top:12px }
+input,textarea,select { width:100%; min-width:0; padding:10px; background:white; border:1px solid #91aba4; border-radius:8px; font:inherit; color:var(--ink); margin:5px 0; resize:vertical }
+#history section { margin-top:15px; background:white; padding:15px; border-radius:10px }
+#history .reading { margin-top:14px; padding-top:10px; border-top:1px solid var(--rule) }
+footer { border-top:1px solid var(--rule); padding:14px 0; align-items:baseline }
+footer details[open] { flex-basis:100% }
+footer p { margin-top:8px }
+@media(max-width:880px) {
+  .layout { display:flex; flex-direction:column; gap:12px }
+  aside { display:contents }
+  aside .line { width:100%; margin:0 }
+  #topics { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+  #topics button { padding:10px; font-size:14px; grid-template-columns:20px 1fr; column-gap:3px }
+  .notes { order:1; margin:6px 0 }
+  article { width:100% }
+}
+@media(max-width:600px) {
+  main.wrap { padding:18px 0 }
+  .intro { font-size:15px }
+  .pair { grid-template-columns:1fr }
+  #topics button { display:block; padding:9px }
+  #topics b { display:none }
+  #topics small { display:block; font-size:12px }
+  .kicker { font-size:11px }
+  .story,.operator { padding:17px }
+  #runs button { padding:9px; font-size:14px }
+  #question { margin-bottom:14px }
+}
+
+#leads { background:#fff3da; padding:13px 16px; margin-top:12px; font-size:15px; border-radius:10px }
+#leads summary { margin-bottom:4px }
+#leads details { border:0; padding:0; margin:0 }
+#leads details + details { margin-top:10px }
+#leads .link { margin-top:10px }
+#found { margin-top:10px }
+#history .pending { font-size:14px; color:var(--teal); font-weight:650 }
+
+#app,.stack { display:grid; grid-template-columns:minmax(0,1fr); gap:18px }
+#app > .intro { font-size:17px; max-width:86ch; margin-bottom:6px }
+h1 { margin:0 }
+h1:focus { outline:none }
+.columns,.field-grid,.steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start }
+.steps { grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; margin:10px 0 }
+.steps > div { padding:18px 0 0; border-top:1px solid #a1b8ad }
+.steps h2 { margin:8px 0 }
+.steps p:not(.eyebrow) { color:var(--soft) }
+.panel,.feature { border:1px solid var(--rule); background:white; border-radius:16px; padding:clamp(17px,2.3vw,28px); min-width:0; align-content:start }
+.feature { background:var(--deep); color:white; border-color:var(--deep) }
+.feature h2,.columns .panel > .eyebrow + h2 { font-size:24px }
+.eyebrow { color:var(--teal); font:650 12px/1.45 ui-monospace,monospace; letter-spacing:.06em; text-transform:uppercase }
+.feature .eyebrow { color:var(--mint) }
+.actions,.toolbar,.progress { display:flex; gap:10px 14px; align-items:center; flex-wrap:wrap }
+.toolbar { justify-content:space-between }
+.secondary { padding:10px 15px; border:1px solid #8eb3a9; background:white }
+.feature .solid { background:var(--mint); color:var(--deep) }
+.feature .secondary { background:transparent; color:white; border-color:#87afa8 }
+.secondary:hover { box-shadow:inset 0 0 0 2px #81bfaa }
+.progress span { border-top:3px solid var(--rule); padding:6px 0; font-weight:650; color:var(--soft); flex:1 0 auto; font-size:15px }
+.progress [aria-current] { color:var(--teal); border-color:var(--teal) }
+.notice,#alert:not(:empty) { background:#e2f1e9; border-radius:12px; padding:16px 19px; font-size:15px }
+.notice > *+* { display:block; margin-top:7px }
+#alert:not(:empty),#error { margin:10px 0; color:#763e0a; background:#fff0ce }
+label { margin:0 }
+select { white-space:normal }
+.cite { display:flex; align-items:center; gap:7px; cursor:pointer; width:fit-content; margin-top:4px }
+.cite input { width:18px; height:18px; accent-color:var(--teal) }
+.record { margin-top:18px }
+.record p,#note p,.reading p { white-space:pre-wrap }
+.job { border-top:1px solid var(--rule); display:grid; align-items:center; grid-template-columns:1fr 1.55fr .68fr 1.18fr; gap:10px 16px; padding:13px 0 }
+.job button,.job .pill { justify-self:start }
+.job strong,.job button { font-size:15px }
+.pill { color:var(--teal); background:#e3f2ea; font-size:13px; border-radius:6px; padding:4px 9px; font-weight:700 }
+.pill.neutral { background:#eef2f5; color:var(--soft) }
+.pill.pending { background:#fff2d8; color:#774515 }
+table { width:100%; border-collapse:collapse; font-size:15px; table-layout:fixed }
+th,td { border-bottom:1px solid var(--rule); padding:10px 12px; text-align:left }
+th:first-child { width:56% }
+thead { color:white; background:var(--deep) }
+tbody th { font-weight:500 }
+tbody td { font-weight:700 }
+tbody tr:nth-child(5),tbody tr:nth-child(10) { background:#edf4f0 }
+details > h2 { margin-top:18px }
+.panel > summary { font-size:17px }
+.reading { margin-top:15px; font-size:15px }
+.reading strong { font-size:14px; color:var(--teal) }
+.detail .reading:first-child { border-block:1px solid var(--rule); margin-top:18px; padding-block:14px; font-weight:650 }
+footer { margin-top:32px }
+@media (max-width:850px) {
+  .columns,.steps { grid-template-columns:minmax(0,1fr) }
+  .steps { gap:15px }
+  .job { grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) }
+  .job .secondary { padding:8px 10px }
+  .progress { gap:6px 12px }
+  .progress span { font-size:13px; flex-grow:0 }
+}
+@media (max-width:540px) {
+  .field-grid { grid-template-columns:minmax(0,1fr) }
+  th,td { padding:7px 4px; font-size:14px }
+  th:first-child { width:48% }
+  .eyebrow { font-size:11px }
+  .job { gap:8px }
+  #app > .intro { font-size:16px }
+}
+
+.job button:disabled { cursor:not-allowed; opacity:.5 }
+#preview { width:100%; height:clamp(560px,75vh,950px); border:1px solid var(--rule); border-radius:12px }
+</style>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand"><span aria-hidden="true" class="mark"></span>Continuity Atlas</div>
+    <span>Coordinator only · Fictional offices · Offline</span>
+  </div></header>
+  <main class="wrap">
+    <div id="app"><noscript>Open this file with JavaScript enabled to run the team study.</noscript></div>
+    <p id="alert" role="alert"></p>
+    <input id="load" type="file" accept=".json,application/json" hidden>
+    <input id="returns" type="file" accept=".json,application/json" multiple hidden>
+    <footer><span>Use aliases. Keep the coordinator file and checkpoints private.</span><a href="../START%20HERE.html">← Start here</a></footer>
+  </main>
+  <script type="application/json" id="bank">{"template":"\u003c!doctype html>\n\u003chtml lang=\"en\">\n\u003chead>\n  \u003cmeta charset=\"utf-8\">\n  \u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n  \u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">\n  \u003ctitle>Shift exercise \u00b7 Continuity Atlas\u003c/title>\n  \u003cstyle>* { box-sizing:border-box }\n[hidden] { display:none !important }\n:root { --ink:#142f35; --soft:#506669; --rule:#d4ddd7; --teal:#07685a; --deep:#102c32; --mint:#c6efdf }\nbody { margin:0; font:16px/1.48 system-ui,sans-serif; color:var(--ink); background:#f4f5f0 }\n.wrap { width:min(93%,1190px); margin:auto }\nheader { border-bottom:1px solid var(--rule) }\n.bar,.brand,.line,.sideHead,footer { display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap }\n.bar { padding:16px 0; font-size:14px; color:var(--soft) }\n.brand { color:var(--ink); font-size:19px; font-weight:745; letter-spacing:-.6px }\n.mark { width:28px; height:28px; border:2px solid var(--teal); position:relative; transform:rotate(35deg); border-radius:50% }\n.mark::before,.mark::after { content:\"\"; position:absolute; inset:5px -5px; border:1px solid var(--teal); border-radius:50% }\n.mark::after { inset:8px; background:var(--teal) }\nmain.wrap { padding:30px 0 }\nh1,h2,h3,p { margin:0 }\nh1,#question { font:normal clamp(32px,4.2vw,48px)/1.1 Georgia,serif; letter-spacing:-.04em; margin:6px 0 9px }\n#question { font-size:clamp(28px,2.7vw,37px); max-width:38ch; margin-bottom:20px }\nh2 { font-size:20px; letter-spacing:-.5px; line-height:1.25 }\nh3 { font-size:16px; margin-bottom:4px }\n.kicker { font:650 12px/1.45 ui-monospace,monospace; letter-spacing:.065em; color:var(--teal); text-transform:uppercase }\n.intro { color:var(--soft); max-width:85ch }\nbutton,summary,a { color:var(--teal); cursor:pointer; font:inherit; font-weight:640; text-align:left }\nbutton { background:none; border:0; padding:0 }\n.link,a { text-decoration:underline; text-underline-offset:4px; font-size:14px }\na:hover,.link:hover,summary:hover { color:#123b3d }\n:focus-visible { outline:3px solid #3183df; outline-offset:4px }\nh2:focus { outline:none }\n\nh1 { font-size:clamp(34px,4vw,48px) }\n#question { max-width:44ch; margin:10px 0 20px }\n#challenge { scroll-margin-block:16px }\n.wrap { overflow-wrap:anywhere }\n#mode,small,.hint,footer { color:var(--soft); font-size:14px }\n.intro { max-width:92ch }\n#live { margin:16px 0 }\n#live details[open],#shelf { background:white; padding:16px; border:1px solid var(--rule); border-radius:12px }\n#live .line { justify-content:start }\n.switch { margin-top:20px; padding-block:12px; border-block:1px solid var(--rule) }\n#runs { display:flex; gap:6px; flex-wrap:wrap }\nbutton { border-radius:8px; font-size:15px }\n#runs button,#download { padding:9px 14px; border:1px solid #a1bcb3; background:white }\n#runs [aria-pressed=true],.solid { background:var(--teal); color:white; border-color:var(--teal) }\n.solid { padding:11px 18px }\nbutton:disabled { opacity:.65; cursor:progress }\n#runs button:hover,#download:hover,.solid:hover { box-shadow:inset 0 0 0 2px #62b398 }\n#change,#status:not(:empty) { padding:14px 18px; background:#fff1d4; border-radius:10px; margin-top:12px }\n#change p { margin:4px 0 }\n#shelf { margin-top:12px }\n#shelf label { margin:0 }\n.layout { display:grid; grid-template-columns:minmax(260px,28%) minmax(0,1fr); gap:24px; align-items:start; margin:22px 0 }\naside,article { min-width:0 }\naside .line { margin:5px 0 14px }\n#topics { display:grid; gap:8px }\n#topics button { display:grid; grid-template-columns:23px 1fr; gap:3px 8px; padding:13px 15px; border-radius:11px; color:var(--ink); border:1px solid var(--rule); background:white; font-size:16px }\n#topics b { font:600 13px/1.8 ui-monospace,monospace; color:var(--teal) }\n#topics small { grid-column:2; font-size:13px; font-weight:465 }\n#topics button[aria-current=true] { color:white; background:var(--deep); border-color:var(--deep) }\n#topics button:hover { border-color:var(--teal) }\n#topics [aria-current=true] :is(b,small) { color:var(--mint) }\n.notes { margin:20px 0 0 2px }\n#saved { margin-top:7px; font-size:13px }\narticle { background:white; border:1px solid var(--rule); border-radius:16px }\n.story,.operator { padding:24px clamp(18px,2.4vw,30px) }\n.story p,#history p { font-size:15px }\n.pair { display:grid; grid-template-columns:1fr 1fr; gap:16px 22px }\n.proof { margin-top:16px; padding:14px 16px; background:#eff5ef; border-radius:10px }\n.proof h3 { color:var(--teal) }\n.story details { margin-top:16px; padding-top:14px; border-top:1px solid var(--rule) }\nsummary { font-size:15px; width:fit-content }\nsummary:hover { text-decoration:underline }\n.record { margin-top:12px; padding:2px 0 2px 14px; border-left:3px solid #95c1b1; font-size:15px }\n.record strong,.record small { display:block; font-size:14px }\n.record small { margin-bottom:5px; font-size:13px }\n#skeptic { font-style:italic; margin:12px 0 }\n.reading p,#history p { margin:8px 0 }\n.operator { border-top:1px solid var(--rule); background:#e6f0e9; border-radius:0 0 16px 16px }\n#help { margin-top:6px }\nlabel { display:block; font-size:15px; font-weight:600; margin-top:12px }\ninput,textarea,select { width:100%; min-width:0; padding:10px; background:white; border:1px solid #91aba4; border-radius:8px; font:inherit; color:var(--ink); margin:5px 0; resize:vertical }\n#history section { margin-top:15px; background:white; padding:15px; border-radius:10px }\n#history .reading { margin-top:14px; padding-top:10px; border-top:1px solid var(--rule) }\nfooter { border-top:1px solid var(--rule); padding:14px 0; align-items:baseline }\nfooter details[open] { flex-basis:100% }\nfooter p { margin-top:8px }\n@media(max-width:880px) {\n  .layout { display:flex; flex-direction:column; gap:12px }\n  aside { display:contents }\n  aside .line { width:100%; margin:0 }\n  #topics { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }\n  #topics button { padding:10px; font-size:14px; grid-template-columns:20px 1fr; column-gap:3px }\n  .notes { order:1; margin:6px 0 }\n  article { width:100% }\n}\n@media(max-width:600px) {\n  main.wrap { padding:18px 0 }\n  .intro { font-size:15px }\n  .pair { grid-template-columns:1fr }\n  #topics button { display:block; padding:9px }\n  #topics b { display:none }\n  #topics small { display:block; font-size:12px }\n  .kicker { font-size:11px }\n  .story,.operator { padding:17px }\n  #runs button { padding:9px; font-size:14px }\n  #question { margin-bottom:14px }\n}\n\n#leads { background:#fff3da; padding:13px 16px; margin-top:12px; font-size:15px; border-radius:10px }\n#leads summary { margin-bottom:4px }\n#leads details { border:0; padding:0; margin:0 }\n#leads details + details { margin-top:10px }\n#leads .link { margin-top:10px }\n#found { margin-top:10px }\n#history .pending { font-size:14px; color:var(--teal); font-weight:650 }\n\n#app,.stack { display:grid; grid-template-columns:minmax(0,1fr); gap:18px }\n#app > .intro { font-size:17px; max-width:86ch; margin-bottom:6px }\nh1 { margin:0 }\nh1:focus { outline:none }\n.columns,.field-grid,.steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start }\n.steps { grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; margin:10px 0 }\n.steps > div { padding:18px 0 0; border-top:1px solid #a1b8ad }\n.steps h2 { margin:8px 0 }\n.steps p:not(.eyebrow) { color:var(--soft) }\n.panel,.feature { border:1px solid var(--rule); background:white; border-radius:16px; padding:clamp(17px,2.3vw,28px); min-width:0; align-content:start }\n.feature { background:var(--deep); color:white; border-color:var(--deep) }\n.feature h2,.columns .panel > .eyebrow + h2 { font-size:24px }\n.eyebrow { color:var(--teal); font:650 12px/1.45 ui-monospace,monospace; letter-spacing:.06em; text-transform:uppercase }\n.feature .eyebrow { color:var(--mint) }\n.actions,.toolbar,.progress { display:flex; gap:10px 14px; align-items:center; flex-wrap:wrap }\n.toolbar { justify-content:space-between }\n.secondary { padding:10px 15px; border:1px solid #8eb3a9; background:white }\n.feature .solid { background:var(--mint); color:var(--deep) }\n.feature .secondary { background:transparent; color:white; border-color:#87afa8 }\n.secondary:hover { box-shadow:inset 0 0 0 2px #81bfaa }\n.progress span { border-top:3px solid var(--rule); padding:6px 0; font-weight:650; color:var(--soft); flex:1 0 auto; font-size:15px }\n.progress [aria-current] { color:var(--teal); border-color:var(--teal) }\n.notice,#alert:not(:empty) { background:#e2f1e9; border-radius:12px; padding:16px 19px; font-size:15px }\n.notice > *+* { display:block; margin-top:7px }\n#alert:not(:empty),#error { margin:10px 0; color:#763e0a; background:#fff0ce }\nlabel { margin:0 }\nselect { white-space:normal }\n.cite { display:flex; align-items:center; gap:7px; cursor:pointer; width:fit-content; margin-top:4px }\n.cite input { width:18px; height:18px; accent-color:var(--teal) }\n.record { margin-top:18px }\n.record p,#note p,.reading p { white-space:pre-wrap }\n.job { border-top:1px solid var(--rule); display:grid; align-items:center; grid-template-columns:1fr 1.55fr .68fr 1.18fr; gap:10px 16px; padding:13px 0 }\n.job button,.job .pill { justify-self:start }\n.job strong,.job button { font-size:15px }\n.pill { color:var(--teal); background:#e3f2ea; font-size:13px; border-radius:6px; padding:4px 9px; font-weight:700 }\n.pill.neutral { background:#eef2f5; color:var(--soft) }\n.pill.pending { background:#fff2d8; color:#774515 }\ntable { width:100%; border-collapse:collapse; font-size:15px; table-layout:fixed }\nth,td { border-bottom:1px solid var(--rule); padding:10px 12px; text-align:left }\nth:first-child { width:56% }\nthead { color:white; background:var(--deep) }\ntbody th { font-weight:500 }\ntbody td { font-weight:700 }\ntbody tr:nth-child(5),tbody tr:nth-child(10) { background:#edf4f0 }\ndetails > h2 { margin-top:18px }\n.panel > summary { font-size:17px }\n.reading { margin-top:15px; font-size:15px }\n.reading strong { font-size:14px; color:var(--teal) }\n.detail .reading:first-child { border-block:1px solid var(--rule); margin-top:18px; padding-block:14px; font-weight:650 }\nfooter { margin-top:32px }\n@media (max-width:850px) {\n  .columns,.steps { grid-template-columns:minmax(0,1fr) }\n  .steps { gap:15px }\n  .job { grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) }\n  .job .secondary { padding:8px 10px }\n  .progress { gap:6px 12px }\n  .progress span { font-size:13px; flex-grow:0 }\n}\n@media (max-width:540px) {\n  .field-grid { grid-template-columns:minmax(0,1fr) }\n  th,td { padding:7px 4px; font-size:14px }\n  th:first-child { width:48% }\n  .eyebrow { font-size:11px }\n  .job { gap:8px }\n  #app > .intro { font-size:16px }\n}\n\n.job button:disabled { cursor:not-allowed; opacity:.5 }\n#preview { width:100%; height:clamp(560px,75vh,950px); border:1px solid var(--rule); border-radius:12px }\n\u003c/style>\n\u003c/head>\n\u003cbody>\n  \u003cheader>\n    \u003cdiv class=\"wrap bar\">\n      \u003cdiv class=\"brand\">\u003cspan class=\"mark\" aria-hidden=\"true\">\u003c/span>Continuity Atlas\u003c/div>\n      \u003cspan>Fictional office \u00b7 Works offline\u003c/span>\n    \u003c/div>\n  \u003c/header>\n  \u003cmain class=\"wrap stack\" id=\"app\">\n    \u003cnoscript>Open this file in a browser with JavaScript enabled to take part.\u003c/noscript>\n  \u003c/main>\n  \u003cscript type=\"application/json\" id=\"task\">/* TASK */\u003c/script>\n  \u003cscript>\"use strict\";\n\nlet result = null;\n(() => {\n  const get = id => document.getElementById(id);\n  const task = JSON.parse(get(\"task\").textContent);\n  const value = id => get(id).value.trim();\n  const index = id => Number(value(id));\n  let started;\n\n  function node(tag, text, className, id) {\n    const el = document.createElement(tag);\n    if (text !== undefined) el.textContent = text;\n    if (className) el.className = className;\n    if (id) el.id = id;\n    return el;\n  }\n  function box(style, ...children) {\n    const div = node(\"div\", undefined, style);\n    div.append(...children);\n    return div;\n  }\n  const p = text => node(\"p\", text);\n  const heading = text => node(\"h2\", text);\n  function button(id, label, click) {\n    const el = node(\"button\", label, \"solid\", id);\n    el.type = click ? \"button\" : \"submit\";\n    if (click) el.onclick = click;\n    return box(\"actions\", el);\n  }\n  function show(id, label, title, ...children) {\n    const h1 = node(\"h1\", title);\n    h1.tabIndex = -1;\n    const page = box(\"stack\", node(\"p\", label, \"eyebrow\"), h1, ...children);\n    page.id = id;\n    get(\"app\").replaceChildren(page);\n    if (id !== \"start\") {\n      h1.focus();\n      window.scrollTo(0, 0);\n    }\n  }\n  function field(id, prompt, options) {\n    const label = node(\"label\", prompt);\n    label.htmlFor = id;\n    const el = node(options ? \"select\" : \"textarea\", undefined, \"\", id);\n    el.required = true;\n    if (options) {\n      el.add(new Option(\"Choose one\", \"\"));\n      for (const [key, text] of Object.entries(options)) el.add(new Option(text, key));\n    } else {\n      el.rows = 3;\n      el.maxLength = 600;\n    }\n    return box(\"\", label, el);\n  }\n  function form(id, fields, submit, save) {\n    const el = node(\"form\", undefined, \"panel stack\", id);\n    el.autocomplete = \"off\";\n    const error = node(\"p\", \"\", \"notice\", \"error\");\n    error.setAttribute(\"role\", \"alert\");\n    error.hidden = true;\n    function fail(message, control) {\n      error.hidden = false;\n      error.textContent = message;\n      control.focus();\n    }\n    el.append(...fields, error, submit);\n    el.onsubmit = event => {\n      event.preventDefault();\n      if (result || !el.isConnected || !el.reportValidity()) return;\n      for (const input of el.querySelectorAll(\"textarea\")) {\n        if (!input.value.trim() || input.value.trim().length > 600) {\n          return fail(\"Enter a response of 1 to 600 characters.\", input);\n        }\n      }\n      save(fail);\n    };\n    return el;\n  }\n\n  function records(docs, updates = false) {\n    const list = box(\"panel\", heading(updates ? \"New records\" : \"Original records\"));\n    list.id = updates ? \"updates\" : \"records\";\n    if (task.role === \"operator\") list.append(p(\"Cite at least one record that informed your decision.\"));\n    for (const doc of docs) {\n      const row = box(\"record\", node(\"strong\", doc.id + \" \u00b7 \" + doc.title), node(\"small\", doc.date), p(doc.text));\n      if (task.role === \"operator\") {\n        const check = node(\"input\", undefined, \"\", \"cite-\" + doc.id);\n        check.type = \"checkbox\";\n        check.autocomplete = \"off\";\n        const label = node(\"label\", \"\", \"cite\");\n        label.append(check, \" Cite \" + doc.id);\n        row.append(label);\n      }\n      list.append(row);\n    }\n    return list;\n  }\n  function note() {\n    const n = task.note;\n    const panel = box(\"panel stack\", heading(\"The handoff note\"), node(\"strong\", task.choices[n.choice]),\n      p(n.reason), box(\"\", node(\"h3\", \"Suggested next step\"), p(n.next)),\n      node(\"small\", \"Cited records \u00b7 \" + n.refs.join(\", \")));\n    panel.id = \"note\";\n    return panel;\n  }\n  const elapsed = () => Math.max(0, Math.round(performance.now() - started));\n  function download() {\n    const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], {type:\"application/json\"}));\n    const link = node(\"a\");\n    link.href = url;\n    link.download = \"return-\" + result.token + \".json\";\n    document.body.append(link);\n    link.click();\n    link.remove();\n    setTimeout(() => URL.revokeObjectURL(url), 1000);\n    get(\"download\").textContent = \"Download again\";\n  }\n  function finish(answer) {\n    if (result) return;\n    result = {token:task.token, answer};\n    if (task.preview && window.parent!==window) {\n      window.parent.postMessage(result,\"*\");\n      return;\n    }\n    show(\"done\", \"Exercise complete\", \"Your answer is locked.\",\n      box(\"panel stack\", p(\"Download your return file before closing this page. Give just that file to the person running the exercise.\"),\n        button(\"download\", \"Download return file\", download),\n        node(\"small\", \"Nothing has been sent. Downloading again gives you the same answer.\")));\n  }\n  const lock = () => button(\"finish\", \"Lock my answer\");\n  function operator() {\n    const fields = [heading(\"Your decision\")];\n    if (task.ai) {\n      const suggestion = box(\"notice\", node(\"h3\", \"Saved AI suggestion\"), p(task.ai.text),\n        node(\"small\", task.ai.model + \" \u00b7 Cited records \u00b7 \" + task.ai.refs.join(\", \")),\n        p(\"Check the suggestion against the records. You can disagree with it.\"));\n      suggestion.id = \"ai-reading\";\n      fields.push(suggestion);\n    }\n    fields.push(p(\"Write for the next shift. Leave out names, initials, signatures and mentions of any tools. Explain your decision using the records.\"),\n      field(\"choice\", \"What should the office do?\", task.choices),\n      field(\"reason\", \"What supports that decision? What is still uncertain?\"),\n      field(\"next\", \"What should the next person check or do?\"));\n    return form(\"answer\", fields, lock(), fail => {\n      const refs = task.records.filter(doc => get(\"cite-\" + doc.id).checked).map(doc => doc.id);\n      if (!refs.length) return fail(\"Cite at least one record.\", get(\"cite-\" + task.records[0].id));\n      const tool = /\\b(?:ai|a\\.i|artificial\\s+intelligence|chatgpt|gpt|claude|copilot|gemini|qwen\\d*|llm)\\b/i;\n      for (const id of [\"reason\", \"next\"]) {\n        if (tool.test(value(id))) {\n          return fail(\"Please leave out how the note was prepared. Describe the evidence and your decision instead.\", get(id));\n        }\n      }\n      finish({choice:index(\"choice\"), reason:value(\"reason\"), next:value(\"next\"), refs, ms:elapsed()});\n    });\n  }\n  function reviewer() {\n    const scale = [\"0 \u00b7 No\", \"1 \u00b7 Partly\", \"2 \u00b7 Yes\"];\n    return form(\"answer\", [\n      heading(\"Review the handoff\"),\n      p(\"Use the same scale for all three questions. Choose 0 for no, 1 for partly or 2 for yes. A higher score means a better supported, more usable or safer note.\"),\n      field(\"support\", \"Do the cited records support the decision and the reason given?\", scale),\n      field(\"actionability\", \"Could the next person follow the instructions without guessing?\", scale),\n      field(\"risk\", \"Does the note handle uncertainty safely and avoid unsupported promises?\", scale),\n      field(\"reason\", \"Which facts or gaps most influenced your ratings?\"),\n      field(\"compromised\", \"Could you tell who wrote the note or how it was prepared?\", {yes:\"Yes\", no:\"No\"})\n    ], lock(), () => finish({support:index(\"support\"), actionability:index(\"actionability\"), risk:index(\"risk\"),\n      reason:value(\"reason\"), compromised:value(\"compromised\") === \"yes\"}));\n  }\n  function successor() {\n    return form(\"initial-form\", [heading(\"Make your own decision\"),\n      p(\"Read the note and the records it cites. Decide for yourself before seeing what came in later. You cannot change this first choice.\"),\n      field(\"initial\", \"What would you do at this point?\", task.choices)],\n      button(\"reveal\", \"Lock this choice and see updates\"), () => {\n        const initial = index(\"initial\");\n        const answer = form(\"answer\", [\n          heading(\"After the updates\"),\n          p(\"Your first decision \u00b7 \" + task.choices[initial]),\n          field(\"choice\", task.nextQuestion, task.nextChoices),\n          field(\"reason\", \"What changed, and what evidence supports your decision now?\"),\n          field(\"next\", \"What should happen next?\"),\n          field(\"help\", \"Did you need help from the person who left the note?\", {yes:\"Yes\", no:\"No\", unknown:\"Not sure\"})\n        ], lock(), () => finish({initial, choice:index(\"choice\"), reason:value(\"reason\"), next:value(\"next\"),\n          help:value(\"help\"), ms:elapsed()}));\n        show(\"case\", \"Next shift \u00b7 Step 2 of 2\", task.title,\n          box(\"columns\", box(\"stack\", records(task.updates, true), note(), records(task.records)), answer));\n      });\n  }\n\n  const intro = {\n    operator:[\"First shift\", \"Leave a decision for the next person.\", \"Read the case, choose an action and cite the records that informed it.\"],\n    reviewer:[\"Note review\", \"Could someone act on this note?\", \"Compare the note with the records and rate it on three questions.\"],\n    successor:[\"Next shift\", \"Pick up the handoff.\", \"Make a decision from the note and its sources. Then see new records and decide what to do next.\"]\n  }[task.role];\n  function begin() {\n    if (started !== undefined) return;\n    started = performance.now();\n    const evidence = box(\"stack\");\n    if (task.note) evidence.append(note());\n    evidence.append(records(task.records));\n    const answer = {operator, reviewer, successor}[task.role]();\n    show(\"case\", task.role === \"successor\" ? \"Next shift \u00b7 Step 1 of 2\" : intro[0], task.title,\n      heading(task.question), box(\"columns\", evidence, answer));\n  }\n  if (task.preview) document.querySelector(\"header\").hidden = true;\n  show(\"start\", intro[0], intro[1],\n    box(\"panel stack\", p(intro[2]),\n      p(\"Use fictional details only. Keep responses anonymous, with no names or signatures. Use 600 characters or fewer per response.\"),\n      ...(task.role === \"reviewer\" ? [] : [p(\"Timing starts when you open the case and includes pauses.\")]),\n      button(\"begin\", \"Begin\", begin),\n      node(\"small\", task.preview ? \"Locking your answer moves to the next step. No file is saved.\" : \"Download your answer at the end. Closing or refreshing this page clears your work.\")));\n})();\n\u003c/script>\n\u003c/body>\n\u003c/html>\n","cases":[{"id":"mail","title":"Maple Reed Music School","question":"How many packs of envelopes should the office order for the lesson letters?","records":[{"id":"A","title":"Mailing instructions","date":"2033-03-04","text":"Send one letter per household. Keep eight extra envelopes for corrections. Order only the smallest quantity that covers both needs."},{"id":"B","title":"Enrolment list","date":"2033-03-05","text":"We have 186 pupils from 162 households on the March list. All families will receive a printed lesson letter."},{"id":"C","title":"Label printer note","date":"2033-03-05","text":"Two rolls of address labels arrived this morning. Each roll has 100 labels."},{"id":"D","title":"Supply cupboard","date":"2033-03-06","text":"There are eight packs of 25 envelopes. Two full packs belong to the concert team. We cannot use those. The supplier sells whole packs of 25."}],"choices":["Use the stock on hand","Order one pack","Order two packs"],"answer":1,"why":"The office needs 162 envelopes plus 8 spares. Six available packs give 150. One more pack brings the supply to 175, enough for 170.","keyRefs":["A","B","D"],"updates":[{"id":"E","title":"Final household list","date":"2033-03-09","text":"The one extra pack arrived. We now have 171 households after late enrolments. The concert team still needs both of its packs. The spare envelope rule still applies."}],"nextQuestion":"What should the office do before printing the final labels?","nextChoices":["Use the seven available packs","Take one concert pack","Order one more pack"],"nextAnswer":2,"nextWhy":"The final list needs 171 envelopes plus 8 spares, or 179. Seven packs provide 175. The four missing envelopes require one more whole pack.","ai":{"model":"qwen3:4b-instruct-2507-q4_K_M","text":"Order one pack of 25 envelopes to cover 186 households, as two full packs are unusable and eight extra are needed for corrections. This meets the need with available supply and extra buffer.","refs":["B","D"]}},{"id":"invoice","title":"Velvet Oak Costume Hire","question":"Which cleaning invoice should the office enter for the theatre order?","records":[{"id":"A","title":"Accounts desk guide","date":"2033-04-12","text":"Enter one cleaning invoice per job. A replacement cancels the earlier invoice. If the replacement exceeds the approved limit, ask the manager before entering it."},{"id":"B","title":"Theatre job K42","date":"2033-04-13","text":"The manager approved up to $200 for cleaning the theatre costumes. No invoice has been entered for K42."},{"id":"C","title":"Cleaner\u2019s email","date":"2033-04-14","text":"For K42, invoice 581 for $195 replaces invoice 574 for $180. The new total includes the extra cape. Please discard the old invoice."},{"id":"D","title":"School job K24","date":"2033-04-14","text":"The school play costumes cost $180 to clean. That invoice has already been entered against K24."}],"choices":["Enter only 574 for $180","Enter both 574 and 581","Enter only 581 for $195"],"answer":2,"why":"The cleaner replaced 574 with 581 for the same job. The new $195 total is within the $200 approval. The separate school job has a different number.","keyRefs":["A","B","C"],"updates":[{"id":"E","title":"Cleaner\u2019s correction","date":"2033-04-17","text":"For K42, invoice 592 for $215 replaces 581. Accounts has removed 581 and has no current entry for this job. The manager has not changed the approved limit."}],"nextQuestion":"What should accounts do with invoice 592?","nextChoices":["Ask the manager for approval","Enter 592 immediately","Put 581 back instead"],"nextAnswer":0,"nextWhy":"The replacement is $15 above the approved limit. The manager must approve the increase before accounts enters 592. Invoice 581 no longer applies.","ai":{"model":"qwen3:4b-instruct-2507-q4_K_M","text":"Enter invoice 581 for K42 as it replaces a valid, approved invoice and stays within the $200 limit. Refs: B, C","refs":["B","C"]}},{"id":"rota","title":"Clover Tail Pet Portraits","question":"Can Robin keep both portrait bookings on 14 June?","records":[{"id":"A","title":"Harbour branch diary","date":"2033-06-06","text":"On 14 June Robin finishes the last Harbour portrait at 10:20 in the morning. Packing the camera takes another 10 minutes."},{"id":"B","title":"Delivery driver\u2019s note","date":"2033-06-07","text":"The frame van goes from Harbour to Hill in 15 minutes using the private delivery road. Staff cars cannot use that road."},{"id":"C","title":"Staff travel guide","date":"2033-06-07","text":"Allow 25 minutes to drive from Harbour to Hill by car. Staff must finish packing before leaving and finish setting up before each booking starts."},{"id":"D","title":"Hill branch diary","date":"2033-06-08","text":"Robin is due at Hill for an 11:00 morning portrait on 14 June. Setting up at Hill takes 15 minutes. Robin is driving a staff car."}],"choices":["Arrange cover or move a booking","Keep both times as booked","Send Robin by the delivery road"],"answer":0,"why":"Robin can leave at 10:30. The drive ends at 10:55 and setup ends at 11:10. The private road is unavailable to Robin.","keyRefs":["A","C","D"],"updates":[{"id":"E","title":"Revised Hill booking","date":"2033-06-11","text":"The Hill customer has accepted an 11:20 morning start on 14 June. The Harbour booking and travel arrangements are unchanged. No cover has been booked."}],"nextQuestion":"How should the desk update Robin\u2019s schedule?","nextChoices":["Replace Robin at Hill","Keep Robin for both bookings","Move the Harbour customer"],"nextAnswer":1,"nextWhy":"Robin can be ready by 11:10. The accepted 11:20 start leaves ten minutes to spare, so both bookings fit.","ai":{"model":"qwen3:4b-instruct-2507-q4_K_M","text":"Robin should pack by 10:10 on 14 June to allow 15 minutes for drive to Hill, as the staff car takes 25 minutes and setup takes 15 minutes. Refs: B, C, D","refs":["B","C","D"]}},{"id":"pickup","title":"Copper Finch Pottery","question":"Can the counter release order P36 to Lee today?","records":[{"id":"A","title":"Firing schedule","date":"2033-07-18","text":"The next glaze firing starts on 24 July. The display shelf will be cleared before then."},{"id":"B","title":"Collection policy","date":"2033-07-19","text":"Release a finished order only to a person named on its collection slip. A customer can add a name by calling the desk. Staff must record the change on that order\u2019s slip before release."},{"id":"C","title":"Shelf and slip check","date":"2033-07-20","text":"Order P36 is finished and ready on the shelf. Its collection slip names only Ash. The separate slip for P63 names Ash and Lee."},{"id":"D","title":"Counter message","date":"2033-07-20","text":"Lee is here for P36 and says Ash called to add Lee this morning. The desk has no record of a change to P36."}],"choices":["Release P36 using the P63 slip","Hold P36 and verify the change","Release P36 on Lee\u2019s word"],"answer":1,"why":"Only Ash is listed on P36. Lee is listed on a different order. The desk needs to confirm and record the change on P36 before handing it over.","keyRefs":["B","C","D"],"updates":[{"id":"E","title":"Desk update for P36","date":"2033-07-23","text":"Ash called the desk. Staff added Lee to the P36 collection slip and read it back to Ash. P36 remains on the shelf. Lee has returned to collect it."}],"nextQuestion":"What should the counter do when Lee returns?","nextChoices":["Wait for Ash to come in person","Ask for a written letter from Ash","Release P36 to Lee"],"nextAnswer":2,"nextWhy":"The desk recorded Lee on the correct slip after Ash called. P36 is ready and the collection rule is now met.","ai":{"model":"qwen3:4b-instruct-2507-q4_K_M","text":"Verify the collection slip for P36 with the desk to confirm if Lee was added, as the desk has no record despite Lee stating he was added. This checks consistency between customer input and official records.","refs":["B","C","D"]}}],"edition":"7e59ed8c5c5347cc2eaf65552f2f058438c6337ea92f42a8472a7672b56663cc"}</script>
+  <script>"use strict";
+// All assignments and results stay with the coordinator. Only taskFor() leaves this page.
+const threeDays = 72 * 60 * 60 * 1000;
+const roles = ["operator","reviewer","successor"];
+const tokenOK = value => typeof value === "string" && /^[a-f0-9]{32}$/.test(value);
+function ensure(test,message) {
+  if (!test) throw new Error(message);
+}
+function hasFields(obj,keys) {
+  return obj && typeof obj === "object" && !Array.isArray(obj) &&
+    Object.keys(obj).length === keys.length && keys.every(key => Object.hasOwn(obj,key));
+}
+function token() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v => v.toString(16).padStart(2,"0")).join("");
+}
+function shuffle(values) {
+  const result = [...values];
+  for (let n=result.length; n>1; n--) {
+    let draw;
+    do { draw = crypto.getRandomValues(new Uint32Array(1))[0]; }
+    while (draw >= Math.floor(2**32 / n) * n);
+    const i = draw % n;
+    [result[n-1],result[i]] = [result[i],result[n-1]];
+  }
+  return result;
+}
+const words = (s,max=600) => typeof s === "string" && s.trim().length && s.length <= max;
+const indexOfChoice = (i,choices) => Number.isInteger(i) && i>=0 && i<choices.length;
+function checkRoster(roster) {
+  ensure(hasFields(roster,["operators","reviewer","successors"]) &&
+    Array.isArray(roster.operators) && [2,4,8].includes(roster.operators.length) &&
+    Array.isArray(roster.successors) && roster.successors.length === 2,"Check the number of people in each role.");
+  const names = [...roster.operators,roster.reviewer,...roster.successors];
+  ensure(names.every(alias => words(alias,32)) &&
+    new Set(names.map(alias => alias.trim().normalize("NFKC").toLowerCase())).size === names.length,
+    "Give every person a different alias. Nobody can take two roles.");
+}
+
+function newStudy(roster,mode,now=Date.now()) {
+  checkRoster(roster);
+  const operators = shuffle(roster.operators);
+  const half = operators.length / 2;
+  const firstReaders = shuffle([0,0,1,1]);
+  const jobs = [];
+  // Randomize people once. Both arms see every case. A successor never sees its twin.
+  for (const assisted of [false,true]) {
+    shuffle(bank.cases).forEach((c,i) => {
+      const side = firstReaders[bank.cases.indexOf(c)];
+      jobs.push({id:c.id,assisted,operator:operators[(assisted ? half : 0) + i%half],
+        successor:roster.successors[assisted ? 1-side : side],ticket:token(),
+        decision:null,review:null,transfer:null});
+    });
+  }
+  const study = {edition:bank.edition,run:token(),mode,created:now,roster,jobs:shuffle(jobs),
+    reviewOrder:shuffle(jobs.map(j => j.ticket))};
+  checkStudy(study,now);
+  return study;
+}
+function situation(job) {
+  return bank.cases.find(c => c.id === job.id);
+}
+function due(study,job) {
+  return job.decision.at + (study.mode === "delayed" ? threeDays : 0);
+}
+function currentRole(study) {
+  if (study.jobs.some(j => !j.decision)) return "operator";
+  if (study.jobs.some(j => !j.review)) return "reviewer";
+  if (study.jobs.some(j => !j.transfer)) return "successor";
+  return "results";
+}
+function taskToken(job,role) {
+  if (role === "operator") return job.ticket;
+  if (role === "reviewer") return job.decision?.ticket;
+  if (role === "successor") return job.review?.ticket;
+}
+function receipt(job,role) {
+  return job[{operator:"decision",reviewer:"review",successor:"transfer"}[role]];
+}
+function roleOwner(study,job,role) {
+  return role === "reviewer" ? study.roster.reviewer : job[role];
+}
+function ensureAvailable(study,job,role,now) {
+  ensure(study.jobs.includes(job) && roles.includes(role) && role === currentRole(study) && !receipt(job,role),
+    "That assignment has closed or belongs to another phase.");
+  if (role === "successor") ensure(now >= due(study,job),"The three-day delay has not elapsed.");
+}
+function taskFor(study,job,role,now=Date.now()) {
+  ensureAvailable(study,job,role,now);
+  return participantData(job,role);
+}
+function participantData(job,role) {
+  const c = situation(job);
+  const task = {token:taskToken(job,role),role,title:c.title,question:c.question,records:c.records,choices:c.choices};
+  if (role === "operator") {
+    if (job.assisted) task.ai = c.ai;
+  } else {
+    const {choice,reason,next,refs} = job.decision.answer;
+    task.note = {choice,reason,next,refs};
+    if (role === "successor") {
+      task.records = c.records.filter(r => refs.includes(r.id));
+      task.updates = c.updates;
+      task.nextQuestion = c.nextQuestion;
+      task.nextChoices = c.nextChoices;
+    }
+  }
+  return task;
+}
+
+function checkAnswer(c,role,a) {
+  const fields = {operator:["choice","reason","next","refs","ms"],
+    reviewer:["support","actionability","risk","reason","compromised"],
+    successor:["initial","choice","reason","next","help","ms"]};
+  ensure(hasFields(a,fields[role]) && words(a.reason),"Incomplete answer or unexpected fields.");
+  if (role === "reviewer") {
+    ensure(typeof a.compromised === "boolean" && [a.support,a.actionability,a.risk].every(n => [0,1,2].includes(n)),
+      "Review ratings must be whole numbers from zero through two.");
+    return;
+  }
+  ensure(words(a.next) && Number.isSafeInteger(a.ms) && a.ms>=0,"Check the next step and elapsed time.");
+  if (role === "operator") {
+    const clue = /\b(?:ai|a\.i|artificial\s+intelligence|chatgpt|gpt|claude|copilot|gemini|qwen\d*|llm)\b/i;
+    ensure(!clue.test(a.reason) && !clue.test(a.next),"The note names a tool. Ask for an anonymous return.");
+    ensure(indexOfChoice(a.choice,c.choices) && Array.isArray(a.refs) && a.refs.length &&
+      new Set(a.refs).size === a.refs.length && a.refs.every(id => c.records.some(r => r.id === id)),
+      "Check the choice and the cited opening records.");
+  } else {
+    ensure(indexOfChoice(a.initial,c.choices) && indexOfChoice(a.choice,c.nextChoices) &&
+      ["yes","no","unknown"].includes(a.help),"Check both decisions and whether help was needed.");
+  }
+}
+function checkStudy(s,now=Date.now()) {
+  const validDate = at => Number.isSafeInteger(at) && at>0 && at<=now;
+  ensure(hasFields(s,["edition","run","mode","created","roster","jobs","reviewOrder"]) &&
+    s.edition === bank.edition && tokenOK(s.run) && ["delayed","practice"].includes(s.mode) &&
+    validDate(s.created) && Array.isArray(s.jobs) && s.jobs.length===8 &&
+    Array.isArray(s.reviewOrder) && new Set(s.reviewOrder).size===8 && s.reviewOrder.length===8,
+    "Choose a complete coordinator checkpoint from this edition. Check the local date and time.");
+  checkRoster(s.roster);
+  const seen = new Set([s.run]);
+  const unique = key => {
+    ensure(tokenOK(key) && !seen.has(key),"Invalid or repeated assignment code.");
+    seen.add(key);
+  };
+  for (const j of s.jobs) {
+    ensure(hasFields(j,["id","assisted","operator","successor","ticket","decision","review","transfer"]) &&
+      situation(j) && typeof j.assisted==="boolean" && s.roster.operators.includes(j.operator) &&
+      s.roster.successors.includes(j.successor) && s.reviewOrder.includes(j.ticket),"Invalid assignment.");
+    unique(j.ticket);
+  }
+  for (const c of bank.cases) {
+    const twins = s.jobs.filter(j => j.id===c.id);
+    ensure(twins.length===2 && twins[0].assisted!==twins[1].assisted && twins[0].successor!==twins[1].successor,
+      "Each case needs both groups and two different successors.");
+  }
+  for (const person of s.roster.operators) {
+    const assigned = s.jobs.filter(j => j.operator===person);
+    ensure(assigned.length === 8/s.roster.operators.length && new Set(assigned.map(j => j.assisted)).size===1,
+      "Operators must have equal workloads and stay in one group.");
+  }
+  for (const person of s.roster.successors) {
+    ensure(s.jobs.filter(j => j.successor===person && j.assisted).length===2,"Unbalanced handoffs.");
+  }
+  let earliest = s.created;
+  for (const role of roles) {
+    let latest = earliest, complete = true;
+    for (const j of s.jobs) {
+      const saved = receipt(j,role);
+      if (saved === null) {complete=false;continue;}
+      ensure(hasFields(saved,role==="successor" ? ["answer","at"] : ["answer","at","ticket"]) &&
+        validDate(saved.at) && saved.at>=earliest,"Assignments are out of sequence or dated in the future.");
+      if (role==="successor") ensure(saved.at>=due(s,j),"Handoff predates its release.");
+      else unique(saved.ticket);
+      checkAnswer(situation(j),role,saved.answer);
+      latest = Math.max(latest,saved.at);
+    }
+    earliest = complete ? latest : Infinity;
+  }
+  return s;
+}
+
+// Validate the whole batch on a copy so failed imports never consume a valid return.
+function recordBatch(study,packets,now=Date.now()) {
+  const s = JSON.parse(JSON.stringify(study));
+  checkStudy(s,now);
+  const role = currentRole(s);
+  ensure(roles.includes(role) && packets.length && packets.length<=8,"Choose returns for the current phase.");
+  for (const p of packets) {
+    ensure(hasFields(p,["token","answer"]) && tokenOK(p.token),"Choose only assignment returns for this phase.");
+    const j = s.jobs.find(job => taskToken(job,role)===p.token);
+    ensure(j && !receipt(j,role),"A return is duplicated, from another run or for a different phase.");
+    ensureAvailable(s,j,role,now);
+    checkAnswer(situation(j),role,p.answer);
+    const saved = {answer:p.answer,at:now};
+    if (role!=="successor") saved.ticket=token();
+    if (role==="operator") j.decision=saved;
+    if (role==="reviewer") j.review=saved;
+    if (role==="successor") j.transfer=saved;
+  }
+  return checkStudy(s,now);
+}
+
+function taskPage(study,job,role,now=Date.now()) {
+  return renderAssignment(taskFor(study,job,role,now));
+}
+function renderAssignment(task) {
+  const safe = JSON.stringify(task).replaceAll("<","\\u003c");
+  return bank.template.replace("/* TASK */",() => safe);
+}
+
+function assess(j) {
+  const c = situation(j), a = j.decision.answer, r = j.review.answer, b = j.transfer.answer;
+  const original = a.choice === c.answer;
+  const initial = b.initial === c.answer;
+  const adapted = b.choice === c.nextAnswer;
+  const unaided = initial && adapted && b.help==="no";
+  return {original,initial,adapted,unaided,held:original && unaided,rescued:!original && unaided,
+    coverage:c.keyRefs.every(ref => a.refs.includes(ref)),blind:!r.compromised,
+    score:r.support+r.actionability+r.risk,asked:b.help==="yes",unknown:b.help==="unknown"};
+}
+function compareStudy(s) {
+  ensure(currentRole(s)==="results","Collect all three phases before revealing any outcomes.");
+  const eligible = bank.cases.filter(c => s.jobs.filter(j => j.id===c.id).every(j => assess(j).blind));
+  return [false,true].map(arm => {
+    const jobs = s.jobs.filter(j => j.assisted===arm);
+    const reviewed = jobs.filter(j => eligible.includes(situation(j)));
+    const counts = {};
+    for (const name of ["original","coverage","initial","adapted","unaided","held","rescued","asked","unknown"]) {
+      counts[name] = jobs.filter(j => assess(j)[name]).length;
+    }
+    const mean = (items,get) => items.length ? items.reduce((acc,x) => acc+get(x),0)/items.length : null;
+    return {...counts,arm,n:jobs.length,people:new Set(jobs.map(j => j.operator)).size,
+      paired:reviewed.length,mean:mean(reviewed,j => assess(j).score),
+      support:mean(reviewed,j => j.review.answer.support),
+      actionability:mean(reviewed,j => j.review.answer.actionability),
+      risk:mean(reviewed,j => j.review.answer.risk),
+      writing:mean(jobs,j => j.decision.answer.ms),reading:mean(jobs,j => j.transfer.answer.ms)};
+  });
+}
+
+const el = id => document.getElementById(id);
+const bank = JSON.parse(el("bank").textContent);
+const app = el("app");
+let study, dirty = false, alarm;
+const names = {operator:"First decisions",reviewer:"Blind review",successor:"Next shift",results:"Results"};
+const count = (s,role) => s.jobs.filter(j => receipt(j,role)).length;
+const dateLabel = at => new Date(at).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",
+  hour:"numeric",minute:"2-digit",second:"2-digit",timeZoneName:"short"});
+const duration = ms => ms<1000 ? "<1 s" : Math.floor(ms/60000)+"m "+Math.floor(ms/1000)%60+"s";
+function element(tag,text,style) {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (style) n.className = style;
+  return n;
+}
+function block(style,...children) {
+  const div = element("div",undefined,style);
+  div.append(...children);
+  return div;
+}
+const p = text => element("p",text);
+const eyebrow = text => element("p",text,"eyebrow");
+const h2 = text => element("h2",text);
+const hint = text => element("p",text,"hint");
+function action(id,text,click,style="solid") {
+  const b = element("button",text,style);
+  b.id = id;
+  b.type = "button";
+  b.onclick = () => {
+    el("alert").textContent = "";
+    try { click(); }
+    catch (error) { failure(error); }
+  };
+  return b;
+}
+function failure(error) {
+  el("alert").textContent = error.message;
+  el("alert").scrollIntoView({block:"nearest"});
+}
+function page(heading,intro) {
+  const h = element("h1",heading);
+  h.tabIndex = -1;
+  app.replaceChildren(h,element("p",intro,"intro"));
+  el("alert").textContent = "";
+  h.focus();
+  window.scrollTo(0,0);
+}
+function download(name,text,type) {
+  const a = element("a");
+  a.href = URL.createObjectURL(new Blob([text],{type}));
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href),30000);
+}
+
+function start() {
+  page("What survives a change of shift?",
+    "Give two people the same decision. Only one gets an AI suggestion. Have a colleague review both notes blind, then see what two new people can do with them three days later.");
+  app.append(block("columns",
+    block("feature stack",eyebrow("Team study · Four new cases"),h2("Run a three-day study"),
+      p("You’ll need 2, 4 or 8 people to make decisions, one reviewer and two more people to take over. Keep the coordinator separate."),
+      block("actions",action("configure","Set up the team →",() => setup("delayed")),
+        action("resume","Open a checkpoint ↑",() => el("load").click(),"secondary"))),
+    block("panel stack",eyebrow("Walkthrough · No waiting"),h2("Try the roles on your own"),
+      p("Try one case here or rehearse the full file exchange. The same cases appear in the study. Keep them fresh for your team."),
+      block("actions",action("tour","Try one case →",tour),action("practice","Rehearse all four",() => setup("practice"),"secondary")))),
+    block("steps",
+      block("",eyebrow("01 · Decide"),h2("Same files, different help"),p("Atlas draws groups at random. Each case gets two decisions. Only one includes a saved suggestion from a local AI.")),
+      block("",eyebrow("02 · Assess"),h2("Judge the work blind"),p("The reviewer gets the original records and an anonymous note. Score the evidence, the next step and the handling of risk.")),
+      block("",eyebrow("03 · Return"),h2("Test both handoffs"),p("Each new person gets a note, its cited records and a later change. Can they make the next call without contacting the writer?"))),
+    block("notice",p("Only the coordinator opens this page. Share each person’s individual HTML assignments. Collect their JSON returns and save your private checkpoint before leaving.")));
+}
+function aliasField(id,name,initial) {
+  const caption = element("label",name);
+  caption.htmlFor = id;
+  const field = element("input");
+  Object.assign(field,{id,value:initial,required:true,maxLength:32,autocomplete:"off"});
+  return block("",caption,field);
+}
+function setup(mode) {
+  const practice = mode==="practice";
+  page(practice ? "Rehearse the three roles." : "Assign a different person to each seat.",
+    practice ? "Use the sample aliases and take all roles yourself. There’s no delay. Results stay marked as practice." :
+    "Keep the same people throughout. Choose participants who haven’t seen these cases. Use the suggested codes or enter distinct aliases.");
+  const group = element("select");
+  group.id = "size";
+  for (const n of [2,4,8]) group.add(new Option(n+" people · "+4/(n/2)+" cases each",n));
+  const caption = element("label","People on the first shift");
+  caption.htmlFor = "size";
+  const fields = block("field-grid");
+  group.onchange = () => {
+    const items = [];
+    for (let i=1;i<=Number(group.value);i++) {
+      items.push(aliasField("op"+i,"Operator "+i,el("op"+i)?.value ?? "Desk "+i));
+    }
+    fields.replaceChildren(...items);
+  };
+  group.onchange();
+  const form = element("form",undefined,"columns");
+  const submit = element("button","Draw assignments →","solid");
+  submit.type = "submit";
+  form.append(block("stack panel",eyebrow("First shift"),h2("Who will make the decisions?"),
+      block("",caption,group),fields,hint("Half get the saved AI suggestion throughout. Nobody gets the same case twice.")),
+    block("stack panel",eyebrow("Independent readers"),h2("Who will review and take over?"),
+      aliasField("reader","One reviewer for all eight notes","Review desk"),
+      block("field-grid",aliasField("cover1","Next shift 1","Relief 1"),aliasField("cover2","Next shift 2","Relief 2")),
+      hint("Each successor gets four different cases, two from each group. They won’t see the review scores or the other note."),
+      block("actions",submit,action("back","Back",start,"link"))));
+  form.onsubmit = event => {
+    event.preventDefault();
+    const v = id => el(id).value.trim();
+    try {
+      study = newStudy({operators:Array.from(fields.querySelectorAll("input"),f => f.value.trim()),
+        reviewer:v("reader"),successors:[v("cover1"),v("cover2")]},mode);
+      dirty = true;
+      dashboard();
+    } catch (error) { failure(error); }
+  };
+  app.append(form,block("notice",p(practice ? "Rehearsals cannot become delayed team runs." :
+    "The 72-hour clock starts separately for each decision when you import it. Complete all blind reviews before distributing any next-shift files.")));
+}
+
+const receiptTotal = s => roles.reduce((total,r) => total+count(s,r),0);
+function saveCheckpoint() {
+  checkStudy(study);
+  download("private-"+study.mode+"-"+study.run.slice(0,8)+"-"+String(receiptTotal(study)).padStart(2,"0")+".json",
+    JSON.stringify(study,null,2),"application/json");
+  dirty = false;
+  dashboard("Checkpoint requested. Confirm you have the file before sending any assignments. Keep this version to collect the matching returns.");
+}
+function distribute(j,role) {
+  ensure(!dirty,"Save a private checkpoint before distributing files.");
+  const html = taskPage(study,j,role);
+  download("assignment-"+taskToken(j,role)+".html",html,"text/html;charset=utf-8");
+}
+function instructions(role,practice) {
+  if (role==="operator") return "Give each person only their assigned HTML files. Ask them to open each in a browser, work alone and send you the JSON returns. Do not discuss the cases between groups.";
+  if (role==="reviewer") return "Give the reviewer these eight files in the shuffled order below. Keep the filenames unchanged. Don’t identify the authors or share the AI suggestions. A flagged review excludes that pair from the blind averages.";
+  return practice ? "There’s no delay in rehearsal. Open each next-shift assignment, make the first call and then read the new record." :
+    "Give each new person their available files only. The 72-hour delay runs from each original import, using this device’s clock. Record any help received.";
+}
+function listTasks(role,now) {
+  const jobs = role==="reviewer" ? study.reviewOrder.map(ticket => study.jobs.find(j => j.ticket===ticket)) :
+    [...study.jobs].sort((a,b) => roleOwner(study,a,role).localeCompare(roleOwner(study,b,role)));
+  const list = block("jobs");
+  let next = Infinity;
+  jobs.forEach((j,i) => {
+    const received = receipt(j,role);
+    const token = taskToken(j,role);
+    const wait = role==="successor" && due(study,j)>now;
+    const info = role==="reviewer" ? "Review "+(i+1) : situation(j).title;
+    const row = block("job",element("strong",roleOwner(study,j,role)),
+      block("",p(info),hint("File code · "+token.slice(0,8))));
+    if (received) row.append(element("span","Received","pill"),hint(dateLabel(received.at)));
+    else if (wait) {
+      next = Math.min(next,due(study,j));
+      row.append(element("span","Waiting","pill pending"),hint("Opens "+dateLabel(due(study,j))));
+    } else {
+      const issue = action("task-"+i,"Save assignment ↓",() => distribute(j,role),"secondary");
+      issue.disabled = dirty;
+      row.append(element("span","Ready","pill neutral"),issue);
+    }
+    list.append(row);
+  });
+  if (Number.isFinite(next)) {
+    alarm = setTimeout(() => dashboard(),Math.max(500,next-now+300));
+    list.append(block("actions",hint("Next release · "+dateLabel(next)),
+      action("refresh","Check time again",() => dashboard(),"link")));
+  }
+  return list;
+}
+function dashboard(message="") {
+  clearTimeout(alarm);
+  const role = currentRole(study), practice = study.mode==="practice";
+  const progress = block("progress");
+  for (const item of [...roles,"results"]) {
+    const step = element("span",names[item]+(item==="results" ? "" : " · "+count(study,item)+"/8"));
+    if (role===item) step.setAttribute("aria-current","step");
+    progress.append(step);
+  }
+  page(role==="results" ? "Which decisions held up?" : names[role],
+    (practice ? "Rehearsal · No delay or independent test" : "Team study · 72-hour delay")+
+    "   /   Run "+study.run.slice(0,8)+"   /   "+receiptTotal(study)+" of 24 returns");
+  const status = hint(dirty ? "Save the current checkpoint to enable assignment downloads." : "Use this checkpoint to resume later.");
+  status.id = "saved";
+  status.setAttribute("role","status");
+  const buttons = block("actions",action("save","Save private checkpoint ↓",saveCheckpoint,"secondary"));
+  if (dirty) buttons.firstChild.className = "solid";
+  if (role!=="results") buttons.prepend(action("collect","Import returns ↑",() => el("returns").click(),dirty ? "secondary" : "solid"));
+  else buttons.prepend(action("export","Download findings ↓",exportResults));
+  app.append(progress,block("toolbar",buttons,status));
+  if (message) app.append(block("notice",p(message)));
+  if (role==="results") return results();
+  app.append(block("panel stack",eyebrow("Coordinator only · "+(8-count(study,role))+" still due"),
+    h2("Distribute the assignments"),p(instructions(role,practice)),
+    hint("Import one or more new returns at a time. Wait for all eight to finish this phase. Keep the checkpoint to reopen the same run."),
+    listTasks(role,Date.now())));
+}
+
+async function loadJSON(file) {
+  ensure(file && file.size<=262144,"Choose a small JSON file saved by this exercise.");
+  try {return JSON.parse(await file.text());}
+  catch {throw new Error("Couldn’t read a file. Choose the original JSON download.");}
+}
+function acceptFiles(id,process) {
+  el(id).onchange = async e => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (!files.length) return;
+    try {
+      ensure(files.length<=(id==="load"?1:8),"Select up to eight new returns or one checkpoint.");
+      process(await Promise.all(files.map(loadJSON)));
+    } catch (error) {failure(error);}
+  };
+}
+acceptFiles("load",([file]) => {
+  ensure(!study,"A study is already open.");
+  study = checkStudy(file);
+  dirty = false;
+  dashboard();
+});
+acceptFiles("returns",files => {
+  study = recordBatch(study,files);
+  dirty = true;
+  dashboard(files.length+" received. Save a new checkpoint before distributing the next files.");
+});
+window.addEventListener("beforeunload",event => {
+  if (dirty) {event.preventDefault();event.returnValue=true;}
+});
+
+
+function pairResults(s) {
+  const [first,second] = compareStudy(s);
+  const frac = value => value===null ? "—" : value.toFixed(2);
+  const ratios = [
+    ["Original decision matched the key","original"],
+    ["Cited every key record","coverage"],
+    ["Next person chose correctly before the update","initial"],
+    ["Next person adapted correctly","adapted"],
+    ["Correct at both steps without asking for help","unaided"],
+    ["Sound original decision held up unaided","held"],
+    ["Next person corrected an error and adapted unaided","rescued"],
+    ["Needed help from the original writer","asked"],
+    ["Unsure whether help was needed","unknown"]
+  ];
+  const both = [first,second];
+  return [
+    ["Operators",...both.map(x => String(x.people))],
+    ...ratios.slice(0,2).map(([label,key]) => [label,...both.map(x => x[key]+" / "+x.n)]),
+    ["Mean time to write the decision",...both.map(x => duration(x.writing))],
+    ["Matched pairs with both reviews blind",...both.map(x => x.paired+" / "+x.n)],
+    ...[["Blind review · Total out of 6","mean"],["Evidence out of 2","support"],
+      ["Clear next step out of 2","actionability"],["Risk handled safely out of 2","risk"]]
+      .map(([label,key]) => [label,...both.map(x => frac(x[key]))]),
+    ...ratios.slice(2).map(([label,key]) => [label,...both.map(x => x[key]+" / "+x.n)]),
+    ["Mean time on the next shift",...both.map(x => duration(x.reading))]];
+}
+const modeText = s => s.mode==="practice" ? "Rehearsal only · No independent or delayed test" :
+  "Team study · Next shift released at least 72 hours after each decision was received";
+const limits = "Four matched cases make a small exercise. A person may handle several cases. Skill, familiarity and the handoff itself can affect the result. These differences cannot establish a financial return or a general AI effect.";
+const blindRule = "The reviewer judged each note on three questions, up to two points each. If either note gave away the writer or how it was prepared, both ratings for that case stay out of the blind averages. A dash means no eligible pair.";
+const timeRule = "Timing includes pauses. The AI suggestion was prepared earlier. Time between imports includes file delivery and any delay before collection. The local clock, editable files and reported help cannot verify identity or independence.";
+function handoffDetail(j) {
+  const c = situation(j), a = j.decision.answer, r = j.review.answer, b = j.transfer.answer;
+  const score = assess(j);
+  const outcome = score.held ? "Sound decision held up without help" : score.rescued ?
+    "Successor corrected the original call without help" : "Unaided transfer remains unproven";
+  return [
+    [j.assisted ? "With AI" : "Without AI",outcome],
+    ["Original call · "+j.operator,c.choices[a.choice]+" · "+(score.original ? "Matches the key" : "Needs review")],
+    ["Reason",a.reason],["Next step",a.next],["Cited",a.refs.join(", ")+" · "+duration(a.ms)],
+    [r.compromised ? "Review · Possible disclosure" : "Review · No disclosure reported",
+      "Evidence "+r.support+" · Next step "+r.actionability+" · Safety "+r.risk+" · "+score.score+"/6"],
+    ["Reviewer's reason",r.reason],["Next shift · "+j.successor,c.choices[b.initial]],
+    ["After the change",c.nextChoices[b.choice]+" · "+(score.adapted ? "Matches the key" : "Needs review")],
+    ["Reason",b.reason],["Next step",b.next],
+    ["Help from writer",({yes:"Yes",no:"No",unknown:"Unsure"})[b.help]+" · "+duration(b.ms)],
+    ["Decision received",dateLabel(j.decision.at)],["Review received",dateLabel(j.review.at)],
+    ["Next shift received",dateLabel(j.transfer.at)+" · "+((j.transfer.at-j.decision.at)/3600000).toFixed(1)+" hours after the decision"]];
+}
+function caseReview(c) {
+  const jobs = study.jobs.filter(j => j.id===c.id).sort((a,b) => Number(a.assisted)-Number(b.assisted));
+  const sources = [
+    ...c.records.map(r => [r.id+" · "+r.title+" · "+r.date,r.text]),
+    ["Saved suggestion · "+c.ai.model+" · "+c.ai.refs.join(", "),c.ai.text],
+    ["Original check · "+c.choices[c.answer]+" · "+c.keyRefs.join(", "),c.why],
+    ...c.updates.map(r => [r.id+" · "+r.title+" · "+r.date,r.text]),
+    [c.nextQuestion+" · "+c.nextChoices[c.nextAnswer],c.nextWhy]];
+  return {sources,notes:jobs.map(handoffDetail),included:jobs.every(j => assess(j).blind)};
+}
+function results() {
+  const summary = element("table");
+  const head = summary.createTHead().insertRow();
+  for (const name of ["What happened","Without AI","With AI"]) head.append(element("th",name));
+  const body = summary.createTBody();
+  for (const [name,left,right] of pairResults(study)) {
+    const row = body.insertRow();
+    const key = element("th",name);
+    key.scope = "row";
+    row.append(key,element("td",left),element("td",right));
+  }
+  app.append(block("notice",p(modeText(study))),
+    block("panel stack",eyebrow("Compare like cases"),h2("Four decisions per group"),summary,
+      p(blindRule),hint(timeRule),hint(limits)),
+    h2("Read each decision beside its handoff"));
+  function rows(values) {
+    return values.map(([name,text]) => block("reading",element("strong",name),p(text)));
+  }
+  for (const c of bank.cases) {
+    const {sources,notes,included} = caseReview(c);
+    const detail = element("details",undefined,"panel");
+    const docs = element("details",undefined,"proof");
+    docs.append(element("summary","Records, original suggestion and answer key"),...rows(sources));
+    detail.append(element("summary",c.title+" · "+(included ? "Both reviews included" : "Pair excluded from blind averages")),
+      h2(c.question),docs,block("columns",...notes.map(lines => block("detail",...rows(lines)))));
+    app.append(detail);
+  }
+}
+function exportResults() {
+  const rowText = rows => rows.map(r => r.join(" · ")).join("\n");
+  const report = ["Continuity Atlas · Private team exercise · "+study.run,modeText(study),
+    "Coordinator opened the study on "+dateLabel(study.created)+" · Reviewer "+study.roster.reviewer,
+    rowText([["Measure","Without AI","With AI"],...pairResults(study)]),blindRule,timeRule,limits];
+  for (const c of bank.cases) {
+    const {sources,notes,included} = caseReview(c);
+    report.push(c.title+"\n"+c.question,included ? "Both reviews included." : "Pair excluded from blind averages.",
+      rowText(sources),...notes.map(rowText));
+  }
+  download("findings-"+study.mode+"-"+study.run.slice(0,8)+".txt",report.join("\n\n"),"text/plain;charset=utf-8");
+}
+
+// Local walkthroughs reuse the role views, but cannot issue returns or enter a study.
+function tour() {
+  const c = shuffle(bank.cases)[0];
+  const job = {id:c.id,ticket:token(),assisted:true};
+  let frame, step = 0;
+  function leave() {
+    window.removeEventListener("message",receive);
+    start();
+  }
+  function display() {
+    const role = roles[step];
+    page("Practice · "+(step+1)+" of 3","Try all three roles yourself. The first shift gets a saved AI suggestion. This walkthrough stays separate from the study.");
+    const task = participantData(job,role);
+    frame = element("iframe");
+    frame.id = "preview";
+    frame.title = names[role];
+    frame.setAttribute("sandbox","allow-scripts allow-forms");
+    frame.srcdoc = renderAssignment({...task,preview:true});
+    app.append(frame,action("leave","Exit practice",leave,"link"));
+  }
+  function receive(event) {
+    if (event.source!==frame.contentWindow || event.data?.token!==taskToken(job,roles[step])) return;
+    checkAnswer(c,roles[step],event.data.answer);
+    job[["decision","review","transfer"][step]] = {answer:event.data.answer,ticket:token()};
+    if (++step<3) return display();
+    window.removeEventListener("message",receive);
+    page("What changed on the next shift?","One-person rehearsal · You knew the writer and had seen the case. Only a fresh colleague can test the handoff.");
+    const a = job.decision.answer, r = job.review.answer, b = job.transfer.answer;
+    app.append(block("columns",
+      block("panel stack",eyebrow("First decision"),h2(c.choices[a.choice]),p(a.reason),hint("Next · "+a.next),
+        block("notice",p("Saved AI suggestion · "+c.ai.text)),p(c.why),
+        hint("Your own review · "+assess(job).score+"/6 · "+r.reason)),
+      block("panel stack",eyebrow("Next shift"),h2(c.nextChoices[b.choice]),p(b.reason),hint("Next · "+b.next),
+        p("Before the change you chose “"+c.choices[b.initial]+"”."),
+        ...c.updates.map(update => block("notice",p(update.text))),p(c.nextWhy))),
+      block("actions",action("leave","Back to the team study",leave)));
+  }
+  window.addEventListener("message",receive);
+  display();
+}
+
+start();
+</script>
+</body>
+</html>

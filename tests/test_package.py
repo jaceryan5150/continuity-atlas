@@ -56,13 +56,13 @@ class PackageTests(unittest.TestCase):
                 reviewed.append("corpus/" + entry["transcript"])
         self.assertCountEqual([name for name in package.FILES if name.startswith("corpus/")], reviewed)
 
-    def test_browser_only_bundle_has_just_the_six_examples_and_license(self):
+    def test_browser_only_bundle_has_just_the_seven_examples_and_license(self):
         with redirect_stdout(io.StringIO()), patch.object(package, "smoke") as smoke:
             package.main(["--target", "office"], self.root)
             smoke.assert_not_called()
         with ZipFile(self.root / "build/continuity-atlas-office.zip") as archive:
             names = ("START HERE.html", "demo/index.html", "demo/judgment.html", "demo/questions.html",
-                     "demo/discovery.html", "demo/comparison.html", "LICENSE")
+                     "demo/discovery.html", "demo/comparison.html", "demo/trial.html", "LICENSE")
             self.assertCountEqual(archive.namelist(), ["continuity-atlas/" + name for name in names])
             for name in names:
                 self.assertEqual(archive.read("continuity-atlas/" + name), (self.root / name).read_bytes())

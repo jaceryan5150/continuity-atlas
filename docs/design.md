@@ -12,6 +12,10 @@ The [morning review](morning.md) looks for patterns before someone asks a questi
 
 The [offline page](../demo/discovery.html) shows saved questions and a second look at each one. Challenging a suggestion leaves the original records and release decisions unchanged.
 
+The [team study](trial.md) uses four fresh cases. The facilitator randomly assigns 2, 4 or 8 operators to two groups. One group gets AI suggestions and the other works unaided. Each operator stays in the same group. One person from each group handles each case.
+
+A reviewer sees only the note and its evidence, with the group hidden. After three days, two other people each take over one handoff per case. An immediate rehearsal is available separately.
+
 The [decision exercise](judgment.md) asks what you would do with the records available at two moments. The replay shows the full sequence. Moving to another time restores the recorded staffing. Turning the switch on tests who could cover if the lead left at that point. It keeps earlier results intact. **Worth asking** draws on the current checkpoint’s results, queue and available cover. It can call attention to a missing test without changing a single task or approval.
 
 ## Information flow
@@ -95,4 +99,4 @@ The next increments each test a different operating assumption. They are proposa
 | 4 | A synthetic publisher and a separate read-only viewer | Match a complete release to its manifest. Simulate a sleeping producer, a partial transfer and a restart. Alert on source age, serve the last good edition and rehearse rollback. |
 | 5 | An independent portfolio review | Reproduce the output from a fresh clone, inspect every tracked file and image, confirm all examples are invented, and review the claims and access setting before any public release. |
 
-All six examples work offline. Only a new Discovery reading needs a local model.
+All seven examples work offline. Only a new Discovery reading needs a local model.

@@ -1,0 +1,300 @@
+{
+  "cases": [
+    {
+      "id": "mail",
+      "title": "Maple Reed Music School",
+      "question": "How many packs of envelopes should the office order for the lesson letters?",
+      "records": [
+        {
+          "id": "A",
+          "title": "Mailing instructions",
+          "date": "2033-03-04",
+          "text": "Send one letter per household. Keep eight extra envelopes for corrections. Order only the smallest quantity that covers both needs."
+        },
+        {
+          "id": "B",
+          "title": "Enrolment list",
+          "date": "2033-03-05",
+          "text": "We have 186 pupils from 162 households on the March list. All families will receive a printed lesson letter."
+        },
+        {
+          "id": "C",
+          "title": "Label printer note",
+          "date": "2033-03-05",
+          "text": "Two rolls of address labels arrived this morning. Each roll has 100 labels."
+        },
+        {
+          "id": "D",
+          "title": "Supply cupboard",
+          "date": "2033-03-06",
+          "text": "There are eight packs of 25 envelopes. Two full packs belong to the concert team. We cannot use those. The supplier sells whole packs of 25."
+        }
+      ],
+      "choices": [
+        "Use the stock on hand",
+        "Order one pack",
+        "Order two packs"
+      ],
+      "answer": 1,
+      "why": "The office needs 162 envelopes plus 8 spares. Six available packs give 150. One more pack brings the supply to 175, enough for 170.",
+      "keyRefs": [
+        "A",
+        "B",
+        "D"
+      ],
+      "updates": [
+        {
+          "id": "E",
+          "title": "Final household list",
+          "date": "2033-03-09",
+          "text": "The one extra pack arrived. We now have 171 households after late enrolments. The concert team still needs both of its packs. The spare envelope rule still applies."
+        }
+      ],
+      "nextQuestion": "What should the office do before printing the final labels?",
+      "nextChoices": [
+        "Use the seven available packs",
+        "Take one concert pack",
+        "Order one more pack"
+      ],
+      "nextAnswer": 2,
+      "nextWhy": "The final list needs 171 envelopes plus 8 spares, or 179. Seven packs provide 175. The four missing envelopes require one more whole pack.",
+      "ai": {
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "text": "Order one pack of 25 envelopes to cover 186 households, as two full packs are unusable and eight extra are needed for corrections. This meets the need with available supply and extra buffer.",
+        "refs": [
+          "B",
+          "D"
+        ]
+      }
+    },
+    {
+      "id": "invoice",
+      "title": "Velvet Oak Costume Hire",
+      "question": "Which cleaning invoice should the office enter for the theatre order?",
+      "records": [
+        {
+          "id": "A",
+          "title": "Accounts desk guide",
+          "date": "2033-04-12",
+          "text": "Enter one cleaning invoice per job. A replacement cancels the earlier invoice. If the replacement exceeds the approved limit, ask the manager before entering it."
+        },
+        {
+          "id": "B",
+          "title": "Theatre job K42",
+          "date": "2033-04-13",
+          "text": "The manager approved up to $200 for cleaning the theatre costumes. No invoice has been entered for K42."
+        },
+        {
+          "id": "C",
+          "title": "Cleaner’s email",
+          "date": "2033-04-14",
+          "text": "For K42, invoice 581 for $195 replaces invoice 574 for $180. The new total includes the extra cape. Please discard the old invoice."
+        },
+        {
+          "id": "D",
+          "title": "School job K24",
+          "date": "2033-04-14",
+          "text": "The school play costumes cost $180 to clean. That invoice has already been entered against K24."
+        }
+      ],
+      "choices": [
+        "Enter only 574 for $180",
+        "Enter both 574 and 581",
+        "Enter only 581 for $195"
+      ],
+      "answer": 2,
+      "why": "The cleaner replaced 574 with 581 for the same job. The new $195 total is within the $200 approval. The separate school job has a different number.",
+      "keyRefs": [
+        "A",
+        "B",
+        "C"
+      ],
+      "updates": [
+        {
+          "id": "E",
+          "title": "Cleaner’s correction",
+          "date": "2033-04-17",
+          "text": "For K42, invoice 592 for $215 replaces 581. Accounts has removed 581 and has no current entry for this job. The manager has not changed the approved limit."
+        }
+      ],
+      "nextQuestion": "What should accounts do with invoice 592?",
+      "nextChoices": [
+        "Ask the manager for approval",
+        "Enter 592 immediately",
+        "Put 581 back instead"
+      ],
+      "nextAnswer": 0,
+      "nextWhy": "The replacement is $15 above the approved limit. The manager must approve the increase before accounts enters 592. Invoice 581 no longer applies.",
+      "ai": {
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "text": "Enter invoice 581 for K42 as it replaces a valid, approved invoice and stays within the $200 limit. Refs: B, C",
+        "refs": [
+          "B",
+          "C"
+        ]
+      }
+    },
+    {
+      "id": "rota",
+      "title": "Clover Tail Pet Portraits",
+      "question": "Can Robin keep both portrait bookings on 14 June?",
+      "records": [
+        {
+          "id": "A",
+          "title": "Harbour branch diary",
+          "date": "2033-06-06",
+          "text": "On 14 June Robin finishes the last Harbour portrait at 10:20 in the morning. Packing the camera takes another 10 minutes."
+        },
+        {
+          "id": "B",
+          "title": "Delivery driver’s note",
+          "date": "2033-06-07",
+          "text": "The frame van goes from Harbour to Hill in 15 minutes using the private delivery road. Staff cars cannot use that road."
+        },
+        {
+          "id": "C",
+          "title": "Staff travel guide",
+          "date": "2033-06-07",
+          "text": "Allow 25 minutes to drive from Harbour to Hill by car. Staff must finish packing before leaving and finish setting up before each booking starts."
+        },
+        {
+          "id": "D",
+          "title": "Hill branch diary",
+          "date": "2033-06-08",
+          "text": "Robin is due at Hill for an 11:00 morning portrait on 14 June. Setting up at Hill takes 15 minutes. Robin is driving a staff car."
+        }
+      ],
+      "choices": [
+        "Arrange cover or move a booking",
+        "Keep both times as booked",
+        "Send Robin by the delivery road"
+      ],
+      "answer": 0,
+      "why": "Robin can leave at 10:30. The drive ends at 10:55 and setup ends at 11:10. The private road is unavailable to Robin.",
+      "keyRefs": [
+        "A",
+        "C",
+        "D"
+      ],
+      "updates": [
+        {
+          "id": "E",
+          "title": "Revised Hill booking",
+          "date": "2033-06-11",
+          "text": "The Hill customer has accepted an 11:20 morning start on 14 June. The Harbour booking and travel arrangements are unchanged. No cover has been booked."
+        }
+      ],
+      "nextQuestion": "How should the desk update Robin’s schedule?",
+      "nextChoices": [
+        "Replace Robin at Hill",
+        "Keep Robin for both bookings",
+        "Move the Harbour customer"
+      ],
+      "nextAnswer": 1,
+      "nextWhy": "Robin can be ready by 11:10. The accepted 11:20 start leaves ten minutes to spare, so both bookings fit.",
+      "ai": {
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "text": "Robin should pack by 10:10 on 14 June to allow 15 minutes for drive to Hill, as the staff car takes 25 minutes and setup takes 15 minutes. Refs: B, C, D",
+        "refs": [
+          "B",
+          "C",
+          "D"
+        ]
+      }
+    },
+    {
+      "id": "pickup",
+      "title": "Copper Finch Pottery",
+      "question": "Can the counter release order P36 to Lee today?",
+      "records": [
+        {
+          "id": "A",
+          "title": "Firing schedule",
+          "date": "2033-07-18",
+          "text": "The next glaze firing starts on 24 July. The display shelf will be cleared before then."
+        },
+        {
+          "id": "B",
+          "title": "Collection policy",
+          "date": "2033-07-19",
+          "text": "Release a finished order only to a person named on its collection slip. A customer can add a name by calling the desk. Staff must record the change on that order’s slip before release."
+        },
+        {
+          "id": "C",
+          "title": "Shelf and slip check",
+          "date": "2033-07-20",
+          "text": "Order P36 is finished and ready on the shelf. Its collection slip names only Ash. The separate slip for P63 names Ash and Lee."
+        },
+        {
+          "id": "D",
+          "title": "Counter message",
+          "date": "2033-07-20",
+          "text": "Lee is here for P36 and says Ash called to add Lee this morning. The desk has no record of a change to P36."
+        }
+      ],
+      "choices": [
+        "Release P36 using the P63 slip",
+        "Hold P36 and verify the change",
+        "Release P36 on Lee’s word"
+      ],
+      "answer": 1,
+      "why": "Only Ash is listed on P36. Lee is listed on a different order. The desk needs to confirm and record the change on P36 before handing it over.",
+      "keyRefs": [
+        "B",
+        "C",
+        "D"
+      ],
+      "updates": [
+        {
+          "id": "E",
+          "title": "Desk update for P36",
+          "date": "2033-07-23",
+          "text": "Ash called the desk. Staff added Lee to the P36 collection slip and read it back to Ash. P36 remains on the shelf. Lee has returned to collect it."
+        }
+      ],
+      "nextQuestion": "What should the counter do when Lee returns?",
+      "nextChoices": [
+        "Wait for Ash to come in person",
+        "Ask for a written letter from Ash",
+        "Release P36 to Lee"
+      ],
+      "nextAnswer": 2,
+      "nextWhy": "The desk recorded Lee on the correct slip after Ash called. P36 is ready and the collection rule is now met.",
+      "ai": {
+        "model": "qwen3:4b-instruct-2507-q4_K_M",
+        "text": "Verify the collection slip for P36 with the desk to confirm if Lee was added, as the desk has no record despite Lee stating he was added. This checks consistency between customer input and official records.",
+        "refs": [
+          "B",
+          "C",
+          "D"
+        ]
+      }
+    }
+  ],
+  "provenance": {
+    "mail": {
+      "model_hash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "records": "341f4f8565612dde50f0fb513ab1b04b05a0e75a521926d727d39cc13a039363",
+      "request": "db0d418c56d071fe77b80ec3d316411d7c6ee558cb2746a6a4234886c1aa3bf7",
+      "output": "09d36f010bf946b57487e66b16beb3510ac25d8c6637a8d00a7110a29fc84756"
+    },
+    "invoice": {
+      "model_hash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "records": "ebae6292f5fc38c41afa54d5241937d671909b7d756b0221db95dd3aee276020",
+      "request": "006b9bfbd457cb2399de4565ba3a2497b543c7ed292d55e58582880b67d91060",
+      "output": "190fc87bb28881df8d886f0495b597e880ba25ab9a555daadb202d47a21b710f"
+    },
+    "rota": {
+      "model_hash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "records": "820e13ee3d09eb02123157a28e6f4b83c53baba57bffa9ff42bb22f463b833e9",
+      "request": "4ff49817c6fe9cdb633b5926a7157c7d9543015c0fa002df65915eae476efaa5",
+      "output": "be73c095a096cfdbf5aafd0de2981b94b89b5f0497072fe56ff64811e67478a0"
+    },
+    "pickup": {
+      "model_hash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "records": "55c48e389b83481b8891a54c76404b03dc2a872970db485d474f0c0466634345",
+      "request": "47ba91157cd3a79840772437fa76046023f1d5eabe6ac5e26cafdc594947409b",
+      "output": "f0ecfeb47ef883269d851ba198c8f27eaf186cb36a90568f0ab9f67dea617a4c"
+    }
+  }
+}

@@ -17,7 +17,7 @@ LAUNCHERS = {"windows": "atlas.cmd", "macos": "atlas.command", "linux": "atlas.s
 
 # Never walk the checkout. Local conversations, custom lanes and unrelated files stay private.
 FILES = """
-LICENSE README.md observatory.kdl demo/questions.html demo/index.html demo/judgment.html demo/discovery.html demo/comparison.html
+LICENSE README.md observatory.kdl demo/questions.html demo/index.html demo/judgment.html demo/discovery.html demo/comparison.html demo/trial.html
 atlas.py console.py desk.py discovery.py library.py projects.py questions.py research.py run.py start.py validate.py verify.py workspace.py
 archive/catalogue.json archive/former.eml archive/notebook.md archive/reply.eml
 archive/terms.pdf archive/terms.txt
@@ -33,6 +33,8 @@ office/01-guests.eml office/02-closing.md office/03-costs.md office/04-schedule.
 examples/office.json examples/gate.json office_links.py tests/test_office_links.py web/office.js web/office.css web/proposals.js web/proposals.css web/outcomes.js web/outcomes.css docs/office.png docs/connection.png docs/outcome.png
 evaluation.py tests/test_evaluation.py web/value.js web/comparison.js web/comparison.css web/comparison.html
 docs/comparison.md docs/comparison.png
+trial_cases.py trial.py tests/test_trial_cases.py tests/test_trial.py examples/trial.json docs/trial.md docs/trial.png
+web/trial.html web/trial.js web/trial.css web/trial-engine.js web/trial-role.html web/trial-role.js
 tracking.py intake.py tests/test_tracking.py tests/test_intake.py web/watch.js web/watch.css
 arrivals/01-overtime.pdf arrivals/02-garden.md arrivals/03-van.eml arrivals/04-forward.eml
 arrivals/05-withdrawal.md arrivals/06-worktables.eml examples/changes.json docs/changes.md docs/changes.png
@@ -47,7 +49,7 @@ web/app.js web/desk.css web/desk.html web/desk.js web/page.html web/style.css
 web/workspace.css web/workspace.html web/workspace.js
 """.split() + ["START HERE.html"]
 OFFICE = ("START HERE.html", "demo/index.html", "demo/judgment.html", "demo/questions.html",
-          "demo/discovery.html", "demo/comparison.html", "LICENSE")
+          "demo/discovery.html", "demo/comparison.html", "demo/trial.html", "LICENSE")
 
 POSIX = b'''#!/bin/sh
 exec python3 -X utf8 "$(dirname "$0")/start.py" "$@"

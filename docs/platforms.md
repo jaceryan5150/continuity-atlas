@@ -1,14 +1,16 @@
 # Running on Linux, macOS and Windows
 
-**To try all six examples**, extract the whole ZIP and double-click `START HERE.html`. Your browser needs JavaScript. Keep the `demo` folder beside that file. If you see code, open the extracted file with a web browser. If the next page is missing, extract the entire ZIP again.
+**To try all seven examples**, extract the whole ZIP and double-click `START HERE.html`. Your browser needs JavaScript. Keep the `demo` folder beside that file. If you see code, open the extracted file with a web browser. If the next page is missing, extract the entire ZIP again.
 
 ## Which download do I have?
 
 | Download | What’s inside |
 | --- | --- |
-| `continuity-atlas-office.zip` | Six offline examples and the license. Discovery and the [comparison exercise](comparison.md) use saved AI results. No installation is needed. |
+| `continuity-atlas-office.zip` | Seven offline examples and the license. Discovery and the [comparison exercise](comparison.md) use saved AI results. No installation is needed. |
 | GitHub **Code → Download ZIP** | The examples and the full project. Use the Python commands in the [workspace guide](console.md). |
 | `continuity-atlas-linux.zip`, `continuity-atlas-macos.zip` or `continuity-atlas-windows.zip` | The full project plus the launcher for that operating system. If downloaded from Actions, extract the outer archive first, then extract the ZIP you want. |
+
+For an offline [team study](trial.md), the facilitator opens `demo/trial.html` and gives each participant their own standalone HTML assignment. Participants open it in a browser and return a JSON file. The facilitator saves a private JSON checkpoint to resume later.
 
 ## From an extracted platform ZIP
 
@@ -39,7 +41,7 @@ The workflow in `.github/workflows/portable.yml` runs for pushes to main, pull r
 | Output readback | All four checkpoints in both staffing scenarios are rebuilt and checked against their own records. |
 | Browser rehearsal | Chrome reveals the vendor reply, tries both checks on five morning questions, records a challenge, compares saved AI readings, brings a resolved question back after a withdrawal, checks coverage at two different times, records competing decisions, resumes a pause without a duplicate and rejects future evidence in handoffs. |
 | Comparison exercise | Chrome checks two readings of the same records, one with a saved AI suggestion and one without. A second operator takes over and responds when the van is withdrawn. |
-| Native launcher | Build a ZIP from an explicit list, extract under a path with spaces, run the host launcher, recover a project question across processes, rebuild the six examples and verify the five replay files. |
+| Native launcher | Build a ZIP from an explicit list, extract under a path with spaces, run the host launcher, recover a project question across processes, rebuild the seven examples and verify the five replay files. |
 | Native Zellij | Verify the downloaded binary archive against a pinned SHA-256, start a detached session, inspect live tab titles and operator prompts, send a question and read its reply from the other pane. |
 | Review package | A successful main or manual job retains both the office and launcher ZIPs in Actions for five days. Pull request runs skip artifact storage. There is no deployment or release step. |
 
@@ -57,6 +59,6 @@ python3 ci/package.py
 python3 ci/zellij_smoke.py
 ```
 
-For changes to the bundled pages, run `python3 run.py --refresh-demos` before the tests. This rebuilds all six examples from the supplied files. It reuses the saved Discovery results without running a model. The browser check needs Chrome or Chromium on the machine. Set `CHROME_BIN` if it is outside the default locations. The last command uses the Zellij executable on PATH. It creates a short-lived project and a uniquely named background session and shuts down that session on completion. The launcher's default build target is the host operating system. You can use `python3 ci/package.py --target windows`, `--target macos` or `--target linux` to assemble another platform's files. A cross-built ZIP has only been assembled until its own launcher runs on the target.
+For changes to the bundled pages, run `python3 run.py --refresh-demos` before the tests. This rebuilds all seven examples from the supplied files. It reuses the saved Discovery results without running a model. The browser check needs Chrome or Chromium on the machine. Set `CHROME_BIN` if it is outside the default locations. The last command uses the Zellij executable on PATH. It creates a short-lived project and a uniquely named background session and shuts down that session on completion. The launcher's default build target is the host operating system. You can use `python3 ci/package.py --target windows`, `--target macos` or `--target linux` to assemble another platform's files. A cross-built ZIP has only been assembled until its own launcher runs on the target.
 
 The CI-only [installer](../ci/get_zellij.py) fetches a pinned Zellij release into a temporary folder on each runner. It does not run during ordinary use. The ZIP builder excludes live project directories, generated layouts, local journals and extra lanes. Build redistributable packages from a clean checkout of reviewed source, since edits to an included file travel with that file.

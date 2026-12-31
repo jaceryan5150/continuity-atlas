@@ -10,13 +10,23 @@ This early [MIT-licensed](LICENSE) project shows how I work. I like starting alo
 
 ## Start here · One minute
 
-1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the six exercises.
+1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the seven exercises.
 2. **Extract the whole ZIP.** On Windows, right-click and choose **Extract All**. On a Mac, double-click the ZIP. On Linux, choose **Extract Here** in your file manager.
-3. **Open the extracted folder and double-click `START HERE.html`.** Choose a web browser if prompted. All six examples work offline with JavaScript enabled. You can leave the rest of the files alone.
+3. **Open the extracted folder and double-click `START HERE.html`.** Choose a web browser if prompted. All seven examples work offline with JavaScript enabled. You can leave the rest of the files alone.
 
 Choose **Read the dated records**. Decide what you would tell your coworker before you click **Show the sample reply**. Then check whether the reply names someone who *can* approve the request or gives permission for *this* delivery.
 
 ![Opening question with the records on file and a button to reveal the contracts desk’s reply](docs/welcome.png)
+
+## Can someone else make the next decision three days later?
+
+Choose **Run a team study** from the start page. If you’re looking around on your own, **Try one case** walks you through all three roles in the browser. If you plan to participate in a team run, keep the cases fresh and wait for your assignment.
+
+In the [team study](docs/trial.md), two people decide each of four new office cases. Atlas randomly assigns half the writers a saved AI suggestion. Each writer stays in one group. The same person reviews the notes without seeing the names, group assignments or answer key. Three days later, different colleagues receive the notes and face a change.
+
+Sometimes a person picks the right action for the wrong reason. Sometimes the next shift fixes a mistake. The report lets you inspect both, alongside blind ratings, the original records, the AI’s words and any help people needed.
+
+![Coordinator page for the four-case team study and one-person walkthrough](docs/trial.png)
 
 ## Did AI help, and could someone else take over?
 
@@ -151,7 +161,7 @@ A person, a script or a permitted AI tool can return a finding through the same 
 | --- | --- |
 | `python3 start.py --tour` | Read a complete exchange in the terminal. |
 | `python3 run.py` | In `build`, inspect the two browser exercises, shift instructions, task spreadsheet and approved update. |
-| `python3 ci/package.py --target office` | Build the browser-only ZIP from the six bundled pages and the license. |
+| `python3 ci/package.py --target office` | Build the browser-only ZIP from the seven bundled pages and the license. |
 | `python3 start.py --inbox arrivals` | Check the six incoming example files in one batch. Open **Review new records**. |
 | `python3 discovery.py` | Verify the 18 original files and the six PDF transcripts against the file list. |
 | `python3 validate.py` | Check the five files at four times, with and without the lead. |

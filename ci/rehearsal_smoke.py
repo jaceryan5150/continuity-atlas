@@ -646,6 +646,145 @@ expect(!performance.getEntriesByType("resource").some(r => r.name.startsWith("ht
 """
 
 
+TRIAL = r"""
+(() => {
+  function expect(ok, message) { if (!ok) throw Error(message); }
+  function reject(action, message) {
+    try { action(); } catch { return; }
+    throw Error(message);
+  }
+  const copy = o => JSON.parse(JSON.stringify(o));
+  const start = Date.UTC(2034,4,1,9);
+  const roster = n => ({operators:Array.from({length:n},(_,i) => "OperatorAlias-"+i),
+    reviewer:"ReviewAlias",successors:["NextAlias-1","NextAlias-2"]});
+  const index = job => bank.cases.indexOf(situation(job));
+  const hidden = study => reject(() => compareStudy(study),"Released results with missing returns");
+  for (const size of [2,4,8]) {
+    const sample = newStudy(roster(size),"delayed",start);
+    const {jobs,reviewOrder} = sample;
+    expect(jobs.length===8 && reviewOrder.length===8 && new Set(reviewOrder).size===8 &&
+      jobs.every(j => reviewOrder.includes(j.ticket)), "Broken assignment or review order");
+    for (const name of sample.roster.operators) {
+      const mine = jobs.filter(j => j.operator===name);
+      expect(mine.length===8/size && new Set(mine.map(j => j.assisted)).size===1,
+        "Unequal workload or operator in both groups");
+    }
+    for (const c of bank.cases) {
+      const pair = jobs.filter(j => j.id===c.id);
+      expect(pair.length===2 && pair[0].assisted!==pair[1].assisted && pair[0].successor!==pair[1].successor,
+        "Case missing a group or both copies given to the same successor");
+    }
+    for (const name of sample.roster.successors) {
+      const mine = jobs.filter(j => j.successor===name);
+      expect(mine.length===4 && mine.filter(j => j.assisted).length===2, "Unbalanced successor assignments");
+    }
+  }
+  reject(() => newStudy({...roster(2),reviewer:" operatoralias-0 "},"delayed",start),"Repeated alias accepted");
+
+  function assigned(study,job,role,now) {
+    const c = situation(job);
+    const html = taskPage(study,job,role,now);
+    const doc = new DOMParser().parseFromString(html,"text/html");
+    const task = JSON.parse(doc.getElementById("task").textContent);
+    expect(!doc.getElementById("bank") && !doc.querySelector("script[src], link[rel=stylesheet]") &&
+      !/OperatorAlias|ReviewAlias|NextAlias/.test(html) && !html.includes(study.run),
+      "Task contains coordinator data or external dependencies");
+    const expected = {token:taskToken(job,role),role,title:c.title,question:c.question,records:c.records,choices:c.choices};
+    if (role==="operator" && job.assisted) expected.ai = c.ai;
+    if (role!=="operator") {
+      const {choice,reason,next,refs} = job.decision.answer;
+      expected.note = {choice,reason,next,refs};
+      expect(task.token!==job.ticket && !html.includes(c.ai.text),"Review or handoff leaked the original ticket or suggestion");
+      if (role==="successor") Object.assign(expected,{
+        records:c.records.filter(r => refs.includes(r.id)),updates:c.updates,
+        nextQuestion:c.nextQuestion,nextChoices:c.nextChoices});
+    }
+    expect(hasFields(task,Object.keys(expected)) && Object.keys(expected).every(k =>
+      JSON.stringify(task[k])===JSON.stringify(expected[k])), "Unexpected data in standalone "+role+" page");
+    return task.token;
+  }
+  function operator(j) {
+    const c = situation(j);
+    return {choice:index(j)===1 ? (c.answer+1)%c.choices.length : c.answer,
+      reason:"Read the <notice> carefully.",next:"Ask the desk.",refs:index(j)===2 ? ["A"] : c.keyRefs,ms:100};
+  }
+  function reviewer(j) {
+    const excluded = index(j)===0;
+    return {support:excluded ? 0 : j.assisted ? 2 : 1,actionability:excluded ? 0 : 2,
+      risk:excluded ? 0 : Number(j.assisted),reason:"Check the note.",compromised:excluded && j.assisted};
+  }
+  function successor(j) {
+    const c = situation(j), last = index(j)===3;
+    return {initial:last ? (c.answer+1)%c.choices.length : c.answer,
+      choice:last ? (c.nextAnswer+1)%c.nextChoices.length : c.nextAnswer,
+      reason:"Checked the update.",next:"Confirm with the office.",help:["no","no","unknown","yes"][index(j)],ms:200};
+  }
+  const written = start+1000, later = written+60000, rated = later+1000;
+  const release = written+72*60*60*1000;
+  let s = newStudy(roster(4),"delayed",start);
+  hidden(s);
+  reject(() => taskFor(s,s.jobs[0],"reviewer",start),"Premature review");
+  const decisions = s.jobs.map(j => ({token:assigned(s,j,"operator",start),answer:operator(j)}));
+  const one = decisions[0];
+  for (const invalid of [decisions[1],{...one,extra:"private"},{...one,token:token()},
+      {...one,answer:{...one.answer,refs:["E"]}},{...one,answer:{...one.answer,reason:"AI suggested it."}},
+      {...one,answer:reviewer(s.jobs[0])}]) {
+    reject(() => recordBatch(s,[decisions[1],invalid],written),"Duplicate or tampered return accepted");
+    expect(s.jobs.every(j => !j.decision),"Failed batch consumed a return");
+  }
+  s = recordBatch(s,[one],written);
+  reject(() => recordBatch(s,[one],later),"Reused return accepted");
+  s = recordBatch(s,decisions.slice(1),later);
+  hidden(s);
+  reject(() => recordBatch(s,[one],rated),"Operator return accepted during review");
+  const reviews = s.jobs.map(j => ({token:assigned(s,j,"reviewer",later),answer:reviewer(j)}));
+  s = recordBatch(s,reviews,rated);
+  s = checkStudy(copy(s),rated);
+  hidden(s);
+  expect(s.jobs[0].decision.at===written && s.jobs[1].decision.at===later &&
+    due(s,s.jobs[0])===release && due(s,s.jobs[1])===release+60000,"Resume changed the release dates");
+  reject(() => checkStudy(copy(s),rated-1),"Checkpoint accepted future records");
+  const invalid = copy(s);
+  invalid.jobs[0].review.at = written;
+  reject(() => checkStudy(invalid,rated),"Review predates the final decision");
+  const early = s.jobs[0];
+  const transfer = {token:early.review.ticket,answer:successor(early)};
+  reject(() => taskPage(s,early,"successor",release-1),"Handoff visible before 72 hours");
+  reject(() => recordBatch(s,[transfer],release-1),"Transfer accepted before 72 hours");
+  reject(() => taskFor(s,s.jobs[1],"successor",release),"Later release used the first participant's deadline");
+  expect(assigned(s,early,"successor",release)===transfer.token,"Wrong handoff code at 72 hours");
+  s = recordBatch(s,[transfer],release);
+  hidden(s);
+  const tooSoon = copy(s);
+  tooSoon.jobs[0].transfer.at--;
+  reject(() => checkStudy(tooSoon,release),"Restored an early transfer");
+  const end = release+60000;
+  const rest = s.jobs.slice(1).map(j => ({token:assigned(s,j,"successor",end),answer:successor(j)}));
+  s = recordBatch(s,rest,end);
+  for (const row of compareStudy(checkStudy(copy(s),end))) {
+    expect(row.n===4 && row.people===2 && row.paired===3 && row.mean===(row.arm ? 5 : 3),
+      "Compromised pair contributed to blind scores");
+    expect(row.original===3 && row.coverage===3 && row.initial===3 && row.adapted===3 &&
+      row.unaided===2 && row.held===1 && row.rescued===1 && row.asked===1 && row.unknown===1 &&
+      row.writing===100 && row.reading===200,"Incorrect independent, rescued, help or timing counts");
+  }
+  const unblind = copy(s);
+  unblind.jobs.forEach(j => j.review.answer.compromised=true);
+  expect(compareStudy(unblind).every(row => !row.paired && row.mean===null),"No blind scores counted as zero");
+  let practice = newStudy(roster(2),"practice",start);
+  for (const [role,make] of [["operator",operator],["reviewer",reviewer],["successor",successor]]) {
+    hidden(practice);
+    const batch = practice.jobs.map(j => ({token:taskFor(practice,j,role,start).token,answer:make(j)}));
+    practice = recordBatch(practice,batch,start);
+  }
+  expect(practice.mode==="practice" && currentRole(practice)==="results" && practice.run!==s.run,
+    "Practice failed to finish independently");
+  practice.mode="delayed";
+  reject(() => checkStudy(practice,end),"Immediate practice passed as a delayed run");
+})();
+"""
+
+
 REPLAY = """
 function move(selector) {
   find(selector).click();
@@ -771,7 +910,7 @@ def main():
                          ("demo/discovery.html", OFFICE), ("demo/discovery.html", OFFICE_PROPOSAL),
                          ("demo/discovery.html", OFFICE_OUTCOME), ("demo/discovery.html", OFFICE_RESUME),
                          ("demo/discovery.html#gate", GATE), ("demo/comparison.html", COMPARISON),
-                         ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
+                         ("demo/trial.html", TRIAL), ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
         exercise(chrome, name, checks)
         print(f"Passed browser checks for {name}")
 
