@@ -72,6 +72,7 @@ def exercise(root: Path, binary: str) -> None:
         (root / folder).mkdir(mode=0o700, exist_ok=True)
         env[key] = str(root / folder)
     env["TERM"] = "xterm-256color"
+    env["PYTHONUNBUFFERED"] = "1"
     if os.name != "nt":
         env.setdefault("SHELL", "/bin/sh")
 
@@ -88,14 +89,22 @@ def exercise(root: Path, binary: str) -> None:
 
     def wait_for(lane, *markers):
         deadline = time.monotonic() + 20
+        refreshed = False
         while True:
             screen = action("dump-screen", "--pane-id", panes[lane], "--full").stdout
             # dump-screen can omit whitespace at soft line wraps.
             compact = "".join(screen.split())
             if all("".join(marker.split()) in compact for marker in markers):
                 return
+            if not refreshed and not compact and time.monotonic() > deadline - 17:
+                # Enter asks our console to redraw its inbox and prompt.
+                action("write", "--pane-id", panes[lane], "13")
+                refreshed = True
             if time.monotonic() >= deadline:
-                raise RuntimeError(f"{lane} never showed {markers}:\n{screen}")
+                state = action("list-panes", "--json", "--tab", "--state", check=False)
+                print("Journal created:", (profile.directory / "console.sqlite3").is_file())
+                print("Pane state:", state.stdout[:3500], flush=True)
+                raise RuntimeError(f"{lane} never showed {markers}: {screen.strip()!r}")
             time.sleep(0.15)
 
     def send(lane, command):

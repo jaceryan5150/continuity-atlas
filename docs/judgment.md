@@ -1,29 +1,38 @@
-# What would change your mind?
+# Practice a handoff with a colleague
 
-The record can establish that a file is missing a frame. It cannot tell you how much of an observing window to give up while you investigate. That decision involves technical uncertainty, the consequences of waiting and who can accept the risk.
+At 22:00 the team has a limited window to take pictures before daylight. A new picture got through, but older records disagree. What can continue safely while the team investigates?
 
-## Run it with a second operator
+## Make a decision on your own
 
-1. Open `demo/judgment.html` in a browser before reading the full replay. At 22:00 decide whether to keep taking pictures. Select a receipt to see related work, its prerequisites, direct dependents and other observations about the same actions. An association by itself says nothing about cause.
-2. State your reasoning, the strongest alternative, who carries the risk and the test or deadline that should trigger a review. When the existing record misses a material fact, add context. Identify what was checked, where the check stopped and how that changes the decision.
-3. Choose **Save for someone else to review first** to keep the same evidence cutoff. Download the JSON and open it from a fresh copy using **Open handoff**. The next person can challenge the interpretation and add a second call. They see the first operator’s reasoning. This tests a handoff and allows disagreement.
-4. Advance to 23:00. Later observations concerning a cited action appear alongside the earlier call. Decide which responsibilities a deputy can carry independently. An access check, a retrieval result and the authority to initiate a fallback answer separate questions.
-5. Advance to the debrief. Identify the assumption that mattered most. Record whether the outcome exposed a bad inference, an unmeasured risk or a reasonable bet that went the wrong way. Download again to retain the reflection.
+1. Open `demo/judgment.html`. Choose a shift note that matters to you. Look below the list to see who is responsible for the check and which other tasks depend on it.
+2. Fill in the five short fields. The exercise asks for your role, your decision and reasoning, the strongest objection, who can approve the plan and when to reconsider. If you don’t know who can approve it, say whom you would ask.
+3. Choose **Record and see what happens next**. At 23:00, what can the deputy do alone? Compare the records about signing in, finding an image and restarting the service.
+4. After the second decision, review your reasons against what happened. Describe what you would change, then choose **Download handoff with my review**. Refreshing or closing the page clears your work.
 
-## When silence is informative
+![A decision in progress with a selected record, the work it affects and an objection](decision.png)
 
-| Observation | Defensible claim | Remaining question |
+## Pause at either decision
+
+Choose **Pause for a second opinion** after filling in the fields. You and your colleague can now work from the same set of facts.
+
+- **Continuing alone?** Choose **Continue with this decision**. There’s no need to type it again.
+- **Asking a colleague?** Choose **Download handoff**. Look in Downloads for a file such as `judgment-handoff-1.json`. Give them the exercise folder from the same version and that file. Nothing is sent automatically.
+- **Receiving a handoff?** Open `demo/judgment.html` in a fresh tab. Choose **Open handoff** and select the downloaded file. Opening the file by itself shows text. If the import fails, check that you have the same version of the exercise and an unchanged download.
+
+Read the first decision. You can accept it for the exercise or select different notes and add a second opinion. For example, if you could not open a log, choose **Could not check**, explain where you looked and choose **Add to this decision**. Finish the decision fields, then choose **Record and see what happens next**. Both accounts remain visible. Download a new copy to keep the changes.
+
+## What does a missing record tell you?
+
+| What you saw | What you can say | What to check next |
 | --- | --- | --- |
-| A04 is present in the preserved instrument export and absent from the entire first catalogue read. | That particular copy lacks an expected frame. | Is the underlying observation recoverable from another copy? |
-| A retrieval log is unavailable. | Historical retrieval has not been demonstrated by that check. | Can a deputy independently retrieve the frame and confirm its value? |
-| The measured queue is empty and a new frame reaches the destination. | The queue drained and one live delivery was observed. | What would reveal a recurrence outside this observation window? |
-
-An absence carries weight when there is a reason to expect a signal, a working way to detect it and adequate coverage. Make a weaker claim when one of those conditions is uncertain. Record the missing visibility even if it only changes the next check.
+| Image A04 appears in the original list and is missing from the complete first copy. | This copy is missing an expected image. | Can the team recover it from a different copy? |
+| You couldn’t open the search log. | You still don’t know whether anyone found an old image. | Can someone else find it and compare its value with the original? |
+| The waiting list is empty and one new image arrived. | The backlog cleared and that delivery worked. | How will you know if the next delivery fails? |
 
 ## Limits and validation
 
 The local page contains the complete case so it can run offline. It reveals only the current observations in the interface. Scenario time stays separate from when a participant happens to open the exercise. A participant can inspect the source or consult the replay. Treat this as a rehearsal, with no claim of a blind assessment.
 
-Operator-supplied context stays labeled. It cannot change the underlying test results, clear a prerequisite, grant authority or enter the reviewed bulletin. A handoff is an editable account, and the next operator should question its contents. The file includes a code that identifies this version of the exercise. It does not authenticate a person or prove that a statement is true. The importer rejects extra fields, future receipts, invalid sequences and mismatched editions. Only recorded calls and the final reflection travel. Drafts disappear on reload. Use fictional information.
+The exercise labels information that participants add. It cannot change the underlying test results, clear a prerequisite, grant authority or enter the reviewed bulletin. A handoff is an editable account, and the next operator should question its contents. The file includes a code that identifies this version of the exercise. It does not authenticate a person or prove that a statement is true. The importer rejects extra fields, references to future events, invalid sequences and mismatched editions. Only recorded decisions and the final reflection travel. Drafts disappear on reload. Use fictional information.
 
 The [readback check](../validate.py) compares generated files with the supplied evidence and reviewed wording before replacing existing files. It checks the selected replay, evidence cutoffs, handoff index, assignments, verifier identities and bulletin fields. A mismatch stops the build. A consistent set of files can still reflect a mistaken source, which is why the decision record asks what would invalidate the call.

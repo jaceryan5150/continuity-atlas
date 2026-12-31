@@ -6,12 +6,15 @@ A **lane** is a tab for one area of work. A **thread** keeps the question, repli
 
 From the project folder, run `python3 start.py --fresh` with Python 3.10 or later. On Windows, use `py -3` in place of `python3`. Open the printed link and keep it private.
 
-1. In **Migration**, ask **Investigation** “Who can approve a retry?”
-2. In **Investigation**, choose **Run source check**. Iris, a local script, posts what it found and what is missing.
-3. Choose **Import simulated reply** and run the check again.
-4. Return to **Migration**. Compare the answers and record the next step before choosing **Resolve**.
+1. You play both roles. In **Migration**, choose **Ask Investigation** to send the suggested question. Choose **Open Investigation**.
+2. Choose **Run source check**. Iris, a local program, posts what it found and what is missing. Open **View original evidence for check #1** to read the dated records in a new tab. Close that tab to return.
+3. Choose **Import simulated reply**. This adds an email to the available documents. Choose **Run source check** again to post a new answer.
+4. Choose **Open Migration**. Check both replies. The duty superintendent can approve the request during the dates listed. The team still needs permission for the specific delivery.
+5. Type a next step, such as “Ask the operator for the original delivery ID. Get written approval before asking the vendor to resend.” Choose **Save decision and close question**.
 
-Only the person using the lane that asked the question can resolve it. Closing a discussion leaves the actual approval decision open. Use fictional data. Anyone with local file access can select any role and read the records.
+![Two answers to one question, each with its own evidence, and a decision ready to record](workspace.png)
+
+Only the tab that asked the question can close it. The conversation will say **closed**. That means your next step is recorded. The exercise never sends the file, requests approval or contacts a vendor. Anyone with local access can select any role and read the records. Use fictional details.
 
 This practice history disappears when you stop the program. Use `python3 start.py` to keep history across restarts. To watch the whole exchange in a temporary terminal session, use `python3 start.py --tour`.
 

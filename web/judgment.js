@@ -1,6 +1,6 @@
 "use strict";
 const find = s => document.querySelector(s);
-const {rounds, work, name: site, edition} = JSON.parse(find("#scenario").textContent);
+const {rounds, work, responsibilities, name: site, edition} = JSON.parse(find("#scenario").textContent);
 const form = find("#call-form");
 const context = find("#context-form");
 const file = find("#file");
@@ -13,8 +13,8 @@ const hints = {
   "Could not check": "An unavailable log leaves the result unknown. What other signal could test it?",
   "Assumption to test": "What are you assuming for now? Which observation would disprove it?"
 };
-const questions = {actor: "Operator", call: "Decision", objection: "Counterargument",
-  owner: "Authority", trigger: "Revisit when"};
+const questions = {actor: "Role", call: "Decision", objection: "Reason to reconsider",
+  owner: "Who to ask", trigger: "When to check again"};
 let index = 0;
 let entries = [];
 let notes = [];
@@ -57,7 +57,15 @@ function related() {
   for (const [title, group] of [["What must happen first", before], ["Your selection", keys], ["What depends on this", after]]) {
     if (group.size) panel.append(node("p", title + " · " + names(group)));
   }
+  for (const key of keys) {
+    const details = node("details", "");
+    details.append(node("summary", work[key].name + " · Who is responsible?"),
+      node("p", responsibilities[key].owner + " · " + responsibilities[key].test),
+      node("p", "Being responsible for a check does not grant authority to switch systems.", "sub"));
+    panel.append(details);
+  }
   const linked = events.filter(e => !selected.has(e.id) && e.links.some(k => keys.has(k)));
+  if (linked.length) panel.append(node("h3", "Other notes on this work"));
   for (const event of linked) {
     const row = node("button", event.id + " · " + describe(event));
     row.type = "button";
@@ -73,12 +81,13 @@ function related() {
 function count() {
   find("#error").textContent = "";
   related();
-  find("#selection").textContent = refs().length + " cited · " + notes.length + " added";
+  find("#selection").textContent = refs().length + " selected · " + notes.length + " added";
+  updateDraft();
 }
 
 function noteText(note) {
-  return [note.kind + " · operator supplied", note.detail, "Scope · " + note.coverage,
-    "Implication · " + note.effect].join("\n");
+  return [note.kind + " · added by a participant", note.detail, "Where they checked · " + note.coverage,
+    "What this changes · " + note.effect].join("\n");
 }
 
 function renderNotes() {
@@ -110,10 +119,25 @@ function showEntry(entry, last) {
     card.append(node("blockquote", info.decision.challenge));
     const selected = new Set(entry.refs);
     const scope = new Set(info.events.filter(e => selected.has(e.id)).flatMap(e => e.links));
-    const later = rounds[index].events.slice(info.events.length).filter(e => e.links.some(k => scope.has(k)));
+    const newRecords = rounds[index].events.slice(info.events.length);
+    const later = newRecords.filter(e => e.links.some(k => scope.has(k)));
     if (later.length) {
       card.append(node("h3", "What happened next on the same work"));
       for (const event of later) card.append(node("p", event.id + " · " + describe(event), "sub"));
+    } else {
+      card.append(node("p", scope.size ? "No later notes refer directly to the tasks you selected." :
+        "You added your own information. Compare it with the new shift notes.", "sub"));
+    }
+    if (newRecords.length) {
+      const all = node("button", "See all " + newRecords.length + " notes since this decision", "jump");
+      all.onclick = () => {
+        const list = find("#receipts");
+        list.querySelectorAll("label").forEach((row, n) => row.classList.toggle("recent", n < newRecords.length));
+        list.scrollTop = 0;
+        list.focus();
+        list.scrollIntoView({block: "center"});
+      };
+      card.append(all);
     }
   }
   find("#past").append(card);
@@ -124,21 +148,32 @@ function render() {
   const done = !current.decision;
   const previous = entries.at(-1);
   const newCount = current.events.length - (previous ? rounds[previous.round].events.length : 0);
-  find("#phase").textContent = [site, "Decision practice", done ? "Debrief" : "Call " + (index + 1)].join(" · ");
+  const paused = previous && previous.round === index;
+  find("#phase").textContent = [site, done ? "What happened" :
+    "Decision " + (index + 1) + " of " + (rounds.length - 1)].join(" · ");
+  find("#role").textContent = done
+    ? "Your decisions are below. Compare them with the team’s actual records. There is no score."
+    : index === 0
+      ? "You’re managing the shift. Decide whether to keep taking images. Turning off the old search system is a separate decision."
+      : "You’re arranging cover. Can the deputy find an old image and test a restart without help? Decide when to call for backup.";
+  find("#example").hidden = done;
   find("h1").textContent = done ? "What was reasonable at the time?" : current.decision.question;
   find("#situation").textContent = done
-    ? "Review the later evidence against each call. The recorded outcome is one path through the problem."
+    ? "Look for something the team learned later that might have changed your decision."
     : current.decision.context;
   find("#cutoff").textContent = current.at.slice(0, 16).replace("T", " ") + " UTC";
   const left = current.queue.end;
-  find("#count").textContent = (left === null ? "Queue unmeasured" : left + " records need review")
-    + " · " + (previous ? newCount + " new observations" : current.events.length + " observations")
-    + (done ? "" : " · Check the items you used.");
+  find("#records-title").textContent = done ? "The final shift notes" : "1. Choose the facts you used";
+  const waiting = left === null ? "Number waiting unknown" : left === 0 ? "No images waiting" :
+    left + (left === 1 ? " image waiting" : " images waiting");
+  find("#count").textContent = waiting + " · " + (previous && newCount ? newCount + " new notes. " :
+    current.events.length + " shift notes. ") + (done ? "" : "Select one or more, or add your own information below.");
   const list = find("#receipts");
   list.replaceChildren();
   list.tabIndex = 0;
   for (const event of [...current.events].reverse()) {
     const row = node("label", "");
+    if (previous && list.children.length < newCount) row.classList.add("recent");
     if (!done) {
       const check = document.createElement("input");
       check.type = "checkbox";
@@ -156,10 +191,19 @@ function render() {
   list.scrollTop = 0;
   find("#past").replaceChildren();
   entries.forEach((entry, i) => showEntry(entry, i === entries.length - 1));
-  find("#choice h2").textContent = done ? "Review the reasoning" : "Your call";
+  find("#choice h2").textContent = done ? "Review your decisions" :
+    paused ? "2. Add a second opinion" : "2. Make your decision";
+  find("#handoff").hidden = !previous;
+  find("#continue").hidden = !paused;
+  find("#final-save").hidden = !done;
+  find("#saved-count").textContent = entries.length + (entries.length === 1 ? " decision recorded" : " decisions recorded");
+  find("#saved-info").textContent = paused
+    ? "You can continue without retyping. For another opinion, download the handoff or add a response below."
+    : done ? "Your download includes the final review below." : "Download a copy now, or finish the next decision first.";
+  find("#sharing").open = !!paused;
   find("#supplement").hidden = form.hidden = find("#selection").hidden = done;
   find("#review").hidden = !done;
-  find("#save").hidden = entries.length === 0;
+
   find("#resume").hidden = entries.length !== 0;
   find("#error").textContent = "";
   renderNotes();
@@ -167,6 +211,42 @@ function render() {
   window.scrollTo(0, 0);
 }
 
+function hasWriting() {
+  return notes.length || [...document.querySelectorAll("form textarea,form input")]
+    .some(el => el.value.trim());
+}
+function hasDraft() {
+  return refs().length > 0 || Boolean(hasWriting());
+}
+function updateDraft() {
+  const editing = !!hasDraft();
+  find("#draft").hidden = !editing;
+  find("#draft").textContent = !editing ? "" : hasWriting()
+    ? "Record your unfinished response below, or discard it before downloading or continuing."
+    : "Uncheck the notes you selected to continue with the recorded decision, or add a second opinion below.";
+  find("#discard").hidden = !editing;
+  find("#discard").textContent = hasWriting() ? "Discard unfinished response" : "Clear selection";
+  find("#save").disabled = find("#continue").disabled = editing;
+}
+form.oninput = context.oninput = updateDraft;
+find("#discard").onclick = () => {
+  if (hasWriting() && !confirm("Discard your unfinished response and extra notes? Recorded decisions will stay.")) return;
+  notes = [];
+  form.reset();
+  context.reset();
+  guidance();
+  render();
+  statusLine.textContent = "Response cleared. All recorded decisions are still here.";
+};
+find("#continue").onclick = () => {
+  const latest = entries.at(-1);
+  if (hasDraft() || !latest || latest.round !== index || latest.advance) return;
+  // Moving the exercise forward preserves the author, reasoning, references and choice.
+  latest.advance = true;
+  index++;
+  statusLine.textContent = "Continuing with the decision already recorded. No second answer needed.";
+  render();
+};
 function guidance() { find("#guide").textContent = hints[find("#kind").value]; }
 function fields(source) {
   return Object.fromEntries([...new FormData(source)].map(([key, value]) => [key, value.trim()]));
@@ -195,11 +275,12 @@ form.onsubmit = event => {
   event.preventDefault();
   if (!filled(form)) return;
   if ([...context.querySelectorAll("textarea")].some(el => el.value.trim())) {
-    find("#error").textContent = "Add the unfinished context to this call or clear its fields first.";
+    find("#error").textContent = "Finish adding your extra information, or clear those fields first.";
+    context.scrollIntoView({block: "center"});
     return;
   }
   if (!refs().length && !notes.length) {
-    find("#error").textContent = "Cite a shift observation or add context about what you cannot observe.";
+    find("#error").textContent = "Choose at least one shift note or add your own information before recording this decision.";
     return;
   }
   const advance = event.submitter?.value !== "stay";
@@ -207,8 +288,7 @@ form.onsubmit = event => {
   if (advance) index++;
   notes = [];
   form.reset();
-  statusLine.textContent = advance ? "Decision saved for this session. See what changed below."
-    : "Same checkpoint. Another operator can add a competing account or download the record to continue later.";
+  statusLine.textContent = "";
   render();
 };
 
@@ -249,8 +329,7 @@ file.onchange = async () => {
     if (selected.size > 2_000_000) throw Error();
     const data = JSON.parse(await selected.text());
     if (!validate(data)) throw Error();
-    if (entries.length || refs().length || notes.length ||
-        [...document.querySelectorAll("textarea,input[type=text],input[name]")].some(el => el.value.trim())) {
+    if (entries.length || hasDraft() || review.value.trim()) {
       statusLine.textContent = "Open a blank copy of the exercise to import a handoff without losing your draft.";
       return;
     }
@@ -265,7 +344,8 @@ file.onchange = async () => {
     file.value = "";
   }
 };
-find("#save").onclick = () => {
+find("#save").onclick = find("#final-save").onclick = () => {
+  if (hasDraft()) { updateDraft(); return; }
   const record = {edition, entries, index, reflection: review.value};
   const blob = new Blob([JSON.stringify(record, null, 2)], {type:"application/json"});
   if (!validate(record) || blob.size > 2_000_000) {
@@ -277,7 +357,14 @@ find("#save").onclick = () => {
   link.download = "judgment-handoff-" + entries.length + ".json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-  statusLine.textContent = "Exported recorded calls and reflection. Add a new call to include draft notes.";
+  statusLine.textContent = "Look in Downloads for " + link.download + ". Send it with this exercise folder.";
+  statusLine.scrollIntoView({block: "center"});
 };
+for (const [id, task] of Object.entries(work)) {
+  const row = node("li", "");
+  const {owner, test} = responsibilities[id];
+  row.append(node("strong", task.name + " · " + owner), node("p", test));
+  find("#duties ul").append(row);
+}
 guidance();
 render();

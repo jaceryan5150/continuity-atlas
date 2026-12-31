@@ -12,7 +12,7 @@
 <body>
   <header><div class="shell mast">
     <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
-    <a class="jump" id="desk" target="_blank" rel="noopener noreferrer" hidden>Check sources ↗</a>
+    <a class="jump" id="desk" target="_blank" rel="noopener noreferrer" hidden>Search sample documents ↗</a>
   </div></header>
   <main class="shell">
     <div class="intro">
@@ -38,7 +38,7 @@
             <button class="send" id="send">Ask</button>
           </div>
         </form>
-        <div class="flow">You play both roles. Migration needs permission to send a file again. Choose Ask Investigation, then Open Investigation. Run the source check, import the simulated reply and check again. Return to Migration to record your decision.</div>
+        <div class="flow">You play both roles. Migration needs permission to resend a file. Choose Ask Investigation, then Open Investigation.</div>
       </div>
       <div class="panes">
         <aside aria-label="Conversations">
@@ -52,7 +52,7 @@
           </div>
           <div id="rows"></div>
           <div id="tools" hidden>
-            <p>Iris is a program that checks the sample documents and posts its answer here. Run the check once, then import the sample email about who can approve a retry. Check again to see what changed.</p>
+            <p id="instructions">Iris checks the sample documents and posts a reply here.</p>
             <div class="choices">
               <button class="send" id="check">Run source check</button>
               <button class="secondary" id="admit">Import simulated reply</button>

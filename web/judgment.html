@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Continuity Atlas · Judgment rehearsal</title>
+  <title>Continuity Atlas · Practice a handoff</title>
   <style>/* STYLE */</style>
 </head>
 <body>
   <header>
     <div class="shell mast">
       <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
-      <div><button id="resume" class="jump">Open handoff</button><input type="file" id="file" accept=".json" hidden></div>
+      <div class="mast-actions"><button id="resume" class="jump">Open handoff</button><input type="file" id="file" accept=".json" hidden></div>
     </div>
   </header>
   <main class="shell">
@@ -21,12 +21,42 @@
         <p id="situation"></p>
       </div>
     </section>
+    <noscript>Open this file in a browser with JavaScript enabled to try the exercise.</noscript>
+    <div class="orient" id="orient">
+      <p id="role"></p>
+      <details id="duties">
+        <summary>Who is responsible for each check?</summary>
+        <p>These are the agreed checks. Look in the shift notes to see which ones someone has actually completed.</p>
+        <ul></ul>
+      </details>
+      <details id="example">
+        <summary>What does a useful answer look like?</summary>
+        <p><strong>Example from another office</strong> · “Keep booking appointments on paper while we check the new calendar. We risk double bookings. Ask the office manager to approve the temporary process. Compare both lists at noon and stop if even one appointment is missing.”</p>
+        <p>Short answers are fine. You can say what you do not know and whom you would ask. The exercise keeps your reasoning separate from what the team actually did.</p>
+      </details>
+    </div>
     <p id="status" role="status"></p>
+    <section id="handoff" hidden>
+      <div class="pair">
+        <div><h2 id="saved-count"></h2><p id="saved-info"></p></div>
+        <div class="actions">
+          <button id="save" type="button">Download handoff</button>
+          <button id="continue" type="button">Continue with this decision →</button>
+        </div>
+      </div>
+      <p id="draft" role="status" hidden></p>
+      <button type="button" id="discard" class="jump" hidden>Discard unfinished response</button>
+      <details id="sharing">
+        <summary>How to give this to a colleague</summary>
+        <p>Choose <strong>Download handoff</strong>. Look in Downloads for a file named <strong>judgment-handoff-1.json</strong> (the number may differ). It contains the decisions and notes you recorded. Use fictional information only.</p>
+        <p>Give your colleague this exercise folder and the downloaded file. They open <strong>judgment.html</strong> in a fresh browser tab, choose <strong>Open handoff</strong> and select the downloaded file. Opening the file by itself just shows text.</p>
+      </details>
+    </section>
     <section id="past"></section>
     <div class="columns">
       <div class="evidence-stack"><section class="paper">
         <div class="pair">
-          <h2>Shift record</h2>
+          <h2 id="records-title">1. Choose the facts you used</h2>
           <time id="cutoff"></time>
         </div>
         <p id="count"></p>
@@ -34,8 +64,8 @@
         <section id="related" aria-live="polite" hidden></section>
       </section>
       <section class="paper" id="supplement">
-        <h2>What else changes the call?</h2>
-        <p class="sub">Add something the shift record missed, even if it challenges a previous decision.</p>
+        <h2>Have a different account?</h2>
+        <p class="sub">Optional · Add a missing fact or an uncertainty. It stays separate from the original notes.</p>
         <div id="notes"></div>
         <form id="context-form" autocomplete="off">
           <label>Kind of information
@@ -55,27 +85,27 @@
         </form>
       </section></div>
       <section class="paper" id="choice">
-        <div class="pair"><h2>Your call</h2><span class="small" id="selection"></span></div>
+        <div class="pair"><h2>2. Make your decision</h2><span class="small" id="selection"></span></div>
         <form id="call-form" autocomplete="off">
-          <label>Your name or role<input name="actor" required maxlength="80" placeholder="Use a fictional handle"></label>
-          <label>What would you do now, and why?<textarea name="call" rows="3" required maxlength="1200"></textarea></label>
-          <label>What’s the best argument against your choice?<textarea name="objection" rows="2" required maxlength="900"></textarea></label>
-          <label>Who can accept the risk?<input name="owner" required maxlength="200" placeholder="Who can decide, or who do we need to ask?"></label>
-          <label>What would change your mind? When will you check?<textarea name="trigger" rows="2" required maxlength="900"></textarea></label>
+          <label>Your role in this exercise<input name="actor" required maxlength="80" placeholder="For example, shift manager"></label>
+          <label>What would you do now, and why?<textarea name="call" placeholder="I would … because …" rows="2" required maxlength="1200"></textarea></label>
+          <label>What’s the best argument against your choice?<textarea name="objection" placeholder="What could go wrong if you do that?" rows="2" required maxlength="900"></textarea></label>
+          <label>Who can approve your plan?<input name="owner" required maxlength="200" placeholder="If unsure, say whom you would ask."></label>
+          <label>What would change your mind? When will you check?<textarea name="trigger" placeholder="If … happens, I’ll …" rows="2" required maxlength="900"></textarea></label>
           <p id="error" role="alert"></p>
-          <button id="commit" value="advance">Save and see what happens next →</button>
-          <button class="secondary" id="stay" value="stay">Save for someone else to review first</button>
+          <button id="commit" value="advance">Record and see what happens next →</button>
+          <button class="secondary" id="stay" value="stay">Pause for a second opinion</button>
         </form>
         <section id="review" hidden>
           <p>Give the record to a colleague. Could they tell when to change course? Were they allowed to make that change?</p>
           <p>Compare your reasons with the later observations. A good outcome can follow a poor decision. A prudent call can still be expensive.</p>
           <label>With hindsight, what would you keep or change?<textarea id="reflection" rows="5" maxlength="1400"></textarea></label>
         </section>
-        <button id="save" type="button" hidden>Download handoff</button>
-        <div class="sub">Fictional exercise. Entries stay in this page until you close or reload it. Download after recording a call. Another operator can open it here. Use fictional data only. No release decision is changed.</div>
+        <button id="final-save" hidden>Download handoff with my review</button>
+        <div class="sub">Practice only. Nothing is sent. Download your handoff before closing or refreshing this page to keep a copy.</div>
       </section>
     </div>
-    <footer>Offline exercise · Scenario times in UTC</footer>
+    <footer class="pair"><span>Practice only · All times UTC</span><a target="_blank" rel="noopener" class="jump" href="index.html">Explore the full story in a new tab (reveals later events) ↗</a></footer>
   </main>
   <script type="application/json" id="scenario">/* CASE */</script>
   <script>/* APP */</script>

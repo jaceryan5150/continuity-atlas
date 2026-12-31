@@ -134,3 +134,27 @@ footer { margin:24px 0 40px; color:var(--muted) }
   .meta { max-width:104px; text-align:right }
   .meta span { display:none }
 }
+
+/* Offline checkpoint replay */
+.replay .mast { gap:16px }
+.replay .mast a { text-align:right; font-weight:650 }
+.replay #reason { font-weight:650; color:#962e16; font-size:14px }
+.replay .distinction { color:var(--muted); font-size:14px }
+.replay #next { gap:4px 15px; margin-top:9px; font-size:13px }
+.replay #release { font-size:17px; color:var(--ink) }
+.replay .skyhead { flex-wrap:wrap; gap:8px }
+.replay #scope { color:#c4d9da; padding:8px 24px 0; font-size:13px }
+.replay .node { min-width:0; overflow-wrap:anywhere }
+.replay .state { letter-spacing:.025em }
+.replay .badge { letter-spacing:0 }
+.replay .entry .badge { max-width:16ch; justify-self:end }
+.replay .entry { grid-template-columns:1.5fr 1fr 1fr minmax(0,1fr) }
+@media (max-width:660px) {
+  .replay .mast a { max-width:125px }
+  .replay .headline { flex-wrap:wrap; gap:2px 12px }
+  .replay #release { width:100% }
+  .replay #scope { padding:8px 15px 0; font-size:12px }
+  .replay .entry { grid-template-columns:1fr auto; gap:2px 8px }
+  .replay .entry > span:nth-child(3) { display:block; grid-column:1 }
+  .replay .entry .badge { grid-row:1 / span 2; grid-column:2 }
+}

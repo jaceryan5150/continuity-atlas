@@ -11,6 +11,7 @@ label { font-weight:650; margin-right:10px }
 button:disabled { opacity:.65; cursor:default }
 #examples { gap:4px 23px }
 #examples button { min-height:28px }
+#reopen { margin-top:12px; font-weight:650 }
 #message:not(:empty),noscript { display:block; padding:15px 20px; background:#fff0cd; border-radius:9px; margin-bottom:16px }
 
 .sky { overflow-wrap:anywhere }
@@ -53,3 +54,5 @@ summary:focus-visible { outline:3px solid #4598f7; outline-offset:3px }
   #source-title { padding:14px }
   #rows article { gap:10px }
 }
+#log .rerun { width:auto; padding:0 0 12px; margin:0; font-size:13px }
+#log li button:first-child { padding-bottom:5px }

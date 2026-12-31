@@ -73,11 +73,43 @@ function evidence(event) {
   return row;
 }
 
+// A task can be available to try again even when its last check failed.
+function statusLabel(item) {
+  if (item.state === "Verified") return item.state;
+  if (item.state === "Waiting") return item.last === "unknown" ? "Waiting · unknown" : item.state;
+  if (item.last === "fail") return item.assigned ? "Failed · retry" : "Failed · no cover";
+  if (!item.assigned) return "No cover";
+  return item.last === "unknown" ? "Unconfirmed · retry" : "Ready to check";
+}
+
+function renderDecision() {
+  const goal = frame.work[model.goal];
+  find("#release").textContent = frame.released ? "Retirement approved" : "Keep old search running";
+  find("#authority").textContent = (frame.released ? "Approved by " + goal.verified_by : "Decision owner · " + goal.owner);
+  find("#progress").textContent = frame.verified + " of " + Object.keys(frame.work).length + " verified";
+  const failed = frame.frontier.find(key => frame.work[key].last === "fail");
+  const check = failed && [...frame.events].reverse().find(event => event.action === failed && event.result);
+  const reason = find("#reason");
+  reason.textContent = check?.differences
+    ? Object.entries(check.differences).filter(([, ids]) => ids.length)
+        .map(([kind, ids]) => ids.join(", ") + " " + kind).join(" · ")
+    : check?.note || "";
+  reason.hidden = !reason.textContent;
+  const next = find("#next");
+  const heading = frame.frontier.length === 1 ? "Next check" : "Next checks";
+  next.replaceChildren(element("strong", frame.released ? "Decision record" : heading));
+  for (const key of frame.released ? [model.goal] : frame.frontier) {
+    const item = frame.work[key];
+    const who = item.verified_by || item.assigned || "Needs cover";
+    next.append(button(item.name + " · " + who, () => selectAction(key)));
+  }
+}
+
 function renderInspector() {
   const item = frame.work[selected];
   const inspector = find("#inspector");
   const head = element("div", "", "pair");
-  head.append(element("div", item.lane, "eyebrow"), element("span", item.state, "badge " + item.state));
+  head.append(element("div", item.lane, "eyebrow"), element("span", statusLabel(item), "badge " + item.state));
   let assignment = "No trained backup confirmed";
   if (item.proof) assignment = "Verified by " + item.verified_by;
   else if (item.assigned) assignment = "Assigned to " + item.assigned;
@@ -96,7 +128,8 @@ function renderInspector() {
   }
   if (item.pending.length) {
     test.append(element("div", "Waiting for", "sub"), actionLinks(item.pending));
-  } else if (item.downstream.length) {
+  }
+  if (item.downstream.length) {
     test.append(element("div", "Work that depends on this · " + item.downstream.length, "sub"),
                 actionLinks(item.downstream));
   }
@@ -124,7 +157,7 @@ function renderNodes() {
     for (const item of items.filter(node => node.depth === depth)) {
       const node = button("", () => selectAction(item.id), "node " + item.state);
       node.dataset.action = item.id;
-      node.append(element("span", item.state === "Ready" ? "Ready to act" : item.state, "state"), element("span", item.name));
+      node.append(element("span", statusLabel(item), "state"), element("span", item.name));
       column.append(node);
     }
     graph.append(column);
@@ -208,7 +241,7 @@ function renderDesk() {
       row.setAttribute("aria-pressed", String(item.id === selected));
       row.append(element("strong", item.name), element("span", item.lane, "sub"),
         element("span", item.verified_by || item.assigned || "Needs cover", "sub"),
-        element("span", item.state, "badge " + item.state));
+        element("span", statusLabel(item), "badge " + item.state));
       rows.append(row);
     }
   }
@@ -225,8 +258,8 @@ function loadCheckpoint(step, away) {
   }
   find("#clock").textContent = frame.at.slice(0,10) + " · " + stamp(frame.at) + " UTC";
   find("#story").textContent = frame.brief;
-  find("#release").textContent = frame.released ? "Release approved" : "Release pending";
-  find("#progress").textContent = frame.verified + " of " + Object.keys(frame.work).length + " verified";
+  find("#away-text").textContent = model.operator + " leaves at " + stamp(frame.at);
+  renderDecision();
   const q = frame.queue;
   find("#flow-label").textContent = "Images waiting for review";
   find("#balance").textContent = q.end === null ? "Unmeasured" :
@@ -248,9 +281,8 @@ function go(step, away) {
 }
 
 find("#name").textContent = model.name;
-find("#away-text").textContent = model.operator + " away";
 model.steps.forEach(([checkpoint], i) => {
-  const tab = button("", () => go(i + 1, awaySwitch.checked));
+  const tab = button("", () => go(i + 1, i + 1 === currentStep && awaySwitch.checked));
   tab.append(element("span", stamp(checkpoint.at)), checkpoint.title);
   find("#steps").append(tab);
 });

@@ -1,4 +1,6 @@
-# Can the next person pick up the work?
+# Test a handoff in a new project
+
+For an exercise with no setup, open `START HERE.html` and choose **Make a decision before seeing the outcome**. [Practice a handoff with a colleague](judgment.md) walks through the two decisions. The workshop below uses Python and the full project.
 
 Give a colleague five minutes to decide whether the team can retire the old catalogue. The intake service is running again. Two exports have the same number of rows. What would prove the records are safe to use?
 
@@ -43,6 +45,12 @@ Close and reopen the project. Ask your colleague to find both results, identify 
 
 **Review** sees conversations it joins. Send it a new question if you want a second opinion.
 
+## Check the result
+
+Ask the next person to show which record is missing, who can repeat the check, and whether the corrected copy alone is enough to turn off the old system. They should be able to explain the answer using the records without asking the author of the original decision.
+
+![The comparison failed even though both lists have six records. The old search system stays on.](preview.png)
+
 ## What to measure in a pilot
 
 Compare similar shifts with and without the workspace. Time how long a new person takes to find a cited answer or identify who can help. Count unanswered questions, checks a deputy can repeat alone and decisions missing required evidence. The demo supplies no customer savings estimates.
@@ -50,7 +58,7 @@ Compare similar shifts with and without the workspace. Time how long a new perso
 ## Optional tests
 
 - Run `python3 start.py --fresh` and try the [approval exercise](research.md). Ask who can approve the retry and whether approval has arrived.
-- Run `python3 run.py` and open `build/index.html`. Remove the lead. Find the check a deputy can perform after a witnessed handoff. Explain why a closed ticket can still leave the release on hold.
+- Run `python3 run.py` and open `build/index.html`. At 22:00, turn on **Night lead leaves at 22:00**. At 23:00, turn the switch on again. Each time starts with its recorded staffing. Find the check a deputy can perform after a witnessed handoff. Explain why a closed ticket can still leave the release on hold.
 - Run `python3 -m unittest discover -s tests -v`. The [platform checks](platforms.md) cover the Python suite, transcript, replay build, launcher and detached Zellij session across three operating systems. Check individual run results before reporting support.
 
 ## Optional technical details

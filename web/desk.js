@@ -1,4 +1,4 @@
-const key = location.hash.slice(1);
+const [key, record, ...extra] = location.hash.slice(1).split(":");
 if (key) history.replaceState(null, "", location.pathname + location.search);
 
 const find = selector => document.querySelector(selector);
@@ -58,12 +58,15 @@ function check(entry) {
   meta.append(element("span", "#" + entry.id + " · Version " + entry.revision, "small"),
     element("span", entry.status, "badge " + colors[entry.status]));
   button.append(meta, element("span", entry.question, "jump"));
-  button.addEventListener("click", () => ask(entry.question));
-  item.append(button);
+  button.addEventListener("click", () => openRecord(entry.id, entry.question));
+  const rerun = element("button", "Check again", "jump rerun");
+  rerun.setAttribute("aria-label", "Check again using the question from check #" + entry.id);
+  rerun.addEventListener("click", () => ask(entry.question));
+  item.append(button, rerun);
   return item;
 }
 
-function render(data) {
+function showEvidence(data) {
   find("#status").textContent = data.status;
   find("#status").className = "state " + colors[data.status];
   find("#revision").textContent = "Source list version " + data.revision;
@@ -74,43 +77,91 @@ function render(data) {
   const rows = sourceRows(data.sources);
   find("#rows").replaceChildren(...rows);
   find(".desk").hidden = !rows.length;
-  find("#import").hidden = !data.can_import;
-  find("#received").hidden = data.can_import;
-  find("#log").replaceChildren(...data.log.map(check));
   research.hidden = false;
 }
 
-async function ask(question, {importReply = false, initial = false} = {}) {
+function showHistory(data) {
+  find("#reopen").hidden = true;
+  find("#import").hidden = !data.can_import;
+  find("#received").hidden = data.can_import;
+  find("#log").replaceChildren(...data.log.map(check));
+}
+
+async function openRecord(id, question) {
+  research.inert = true;
+  form.inert = true;
+  message.textContent = "Opening saved evidence…";
+  try {
+    const saved = await post("/record", {id});
+    if (question) input.value = question;
+    showEvidence({
+      status: saved.status, revision: saved.revision, question: question || "Saved check #" + id,
+      answer: saved.finding, next: saved.next, sources: saved.citations
+    });
+    message.textContent = "Saved check #" + id + " · Recorded " + saved.recorded_utc + " UTC · Original evidence";
+    research.inert = false;
+    find("#asked").focus();
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    research.inert = false;
+    form.inert = false;
+  }
+}
+
+async function importReply() {
+  research.inert = true;
+  form.inert = true;
+  try {
+    await post("/reply", {});
+    find("#import").hidden = true;
+    find("#received").hidden = false;
+    message.textContent = "Email added. The answer below is unchanged. Choose Look up answer to check again.";
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    research.inert = false;
+    form.inert = false;
+    message.scrollIntoView({block: "nearest"});
+  }
+}
+
+async function ask(question) {
   input.value = question;
   for (const control of form.elements) control.disabled = true;
   research.inert = true;
-  message.textContent = importReply ? "Importing the sample reply…" : "Checking documents…";
-  let imported = false;
+  message.textContent = "Checking documents…";
   try {
-    if (importReply) {
-      const receipt = await post("/reply", {});
-      if (!receipt.ok) throw new Error("Could not import the sample reply.");
-      imported = true;
-    }
-    render(await post("/ask", {question}));
+    const data = await post("/ask", {question});
+    showHistory(data);
+    showEvidence(data);
     message.textContent = "";
   } catch (error) {
-    research.hidden = true;
-    message.textContent = (imported ? "Reply imported. Repeat the check. " : "") + error.message;
+    message.textContent = "No new answer. " + error.message;
   } finally {
     for (const control of form.elements) control.disabled = false;
     research.inert = false;
   }
-  if (!initial) {
-    const target = research.hidden ? input : find("#asked");
-    target.focus({preventScroll: true});
-    target.scrollIntoView({block: "nearest"});
-  }
+  const target = message.textContent ? input : find("#asked");
+  target.focus({preventScroll: true});
+  target.scrollIntoView({block: "nearest"});
 }
 
 if (!key) {
   message.textContent = "To start or resume, open the original link in the window where you started Continuity Atlas.";
+} else if (record !== undefined) {
+  form.hidden = true;
+  find("#recent").hidden = true;
+  find("#return").hidden = false;
+  find("#handoff").textContent = "Original evidence";
+  find("h1").textContent = "Saved answer";
+  if (extra.length || !/^[1-9][0-9]*$/.test(record) || !Number.isSafeInteger(Number(record))) {
+    message.textContent = "Invalid check number. Reopen the evidence from the conversation.";
+  } else {
+    openRecord(Number(record));
+  }
 } else {
+  for (const control of form.elements) control.disabled = false;
   form.addEventListener("submit", event => {
     event.preventDefault();
     ask(input.value.trim());
@@ -118,6 +169,23 @@ if (!key) {
   for (const sample of find("#examples").children) {
     sample.addEventListener("click", () => ask(sample.textContent));
   }
-  find("#reply").addEventListener("click", () => ask(find("#asked").textContent, {importReply: true}));
-  ask(input.defaultValue, {initial: true});
+  find("#reply").addEventListener("click", importReply);
+  find("#reopen").addEventListener("click", async () => {
+    form.inert = true;
+    try {
+      const data = await post("/recent", {});
+      const last = data.log[0];
+      if (!last) {
+        message.textContent = "No saved answers yet. Choose Look up answer to make your first check.";
+        return;
+      }
+      showHistory(data);
+      await openRecord(last.id, last.question);
+      if (research.hidden) find("#reopen").hidden = false;
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      form.inert = false;
+    }
+  });
 }

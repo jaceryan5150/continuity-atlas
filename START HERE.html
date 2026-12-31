@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start here · Continuity Atlas</title>
+  <style>
+    * { box-sizing:border-box }
+    [hidden] { display:none !important }
+    :root { --ink:#152e33; --muted:#526668; --line:#d4dcd8; --green:#046759; --navy:#102930 }
+    body { margin:0; background:#f4f5f0; color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+    main,.mast { width:min(92%,1080px); margin:auto }
+    header { border-bottom:1px solid var(--line) }
+    .mast,.brand { display:flex; gap:12px; align-items:center }
+    .mast { flex-wrap:wrap; justify-content:space-between; padding:17px 0; color:var(--muted); font-size:14px }
+    .brand { color:var(--ink); font-weight:745; font-size:19px; letter-spacing:-.6px }
+    .mark { width:28px; height:28px; border-radius:50%; border:2px solid var(--green); position:relative; transform:rotate(35deg) }
+    .mark::before,.mark::after { content:""; position:absolute; inset:5px -5px; border:1px solid var(--green); border-radius:50% }
+    .mark::after { inset:8px; background:var(--green) }
+    main { padding:clamp(23px,4vw,44px) 0 }
+    h1,h2,p,blockquote { margin:0 }
+    h1 { margin:7px 0 12px; font:normal clamp(32px,4.5vw,50px)/1.1 Georgia,serif; letter-spacing:-.04em }
+    h2 { font-size:21px; line-height:1.3; letter-spacing:-.5px }
+    .label { font:650 12px/1.5 ui-monospace,monospace; letter-spacing:.07em; text-transform:uppercase; color:var(--green) }
+    .lead { max-width:78ch; font-size:17px }
+    .pair { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:23px; align-items:start }
+    .panel { padding:clamp(18px,3vw,29px); border-radius:15px; overflow-wrap:anywhere }
+    .records { background:white; border:1px solid var(--line) }
+    .reply { background:var(--navy); color:white }
+    .panel p,.panel blockquote { margin-top:10px }
+    .panel h2 + p,.panel h2 + blockquote { margin-bottom:18px }
+    .reply .label { color:#9cdcca; margin:0 0 10px }
+    .reply blockquote { border-left:3px solid #9cdcca; padding-left:14px; color:#e0ecea }
+    button,summary,a { cursor:pointer; font:inherit; font-weight:650 }
+    button { padding:12px 18px; border:0; border-radius:8px; background:#beeada; color:var(--navy); text-align:left }
+    button:hover { background:#e0fff3 }
+    :focus-visible { outline:3px solid #4091ea; outline-offset:4px }
+    details { border-top:1px solid var(--line); margin-top:19px }
+    summary { color:var(--green); padding:13px 0 2px }
+    summary:hover { text-decoration:underline }
+    .reply details { border-color:#496067 }
+    .reply summary { color:#beeada }
+    .source { margin-top:17px; font-size:15px }
+    .source small { display:block; margin-top:5px; font-size:13px; color:var(--muted) }
+    .reply small { color:#c1d6d5 }
+    nav { margin-top:32px }
+    nav p { margin:6px 0 14px; color:var(--muted) }
+    nav .pair { margin-top:0 }
+    a { display:flex; align-items:baseline; justify-content:space-between; gap:10px; color:var(--green); padding:14px 0; border-top:1px solid var(--line); text-underline-offset:4px }
+    a:hover { color:var(--navy) }
+    a span { white-space:nowrap; font-size:14px }
+    @media (max-width:760px) {
+      .pair { grid-template-columns:1fr }
+      nav .pair { gap:0 }
+      .mast { gap:6px 16px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="mast">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
+      <span>Fictional example · Works offline</span>
+    </div>
+  </header>
+  <main>
+    <p class="label">Try it in under a minute · 10 April 2032</p>
+    <h1>Who can approve sending the file again?</h1>
+    <p class="lead">Your vendor, Mica Ferry, needs permission to resend today’s file. The coordinator who used to approve these requests has left. A coworker asks you to check what the records show.</p>
+    <noscript>Open this file in a browser with JavaScript enabled to see the records and the sample reply.</noscript>
+    <div class="pair" id="exercise" hidden>
+      <section class="panel records" id="before">
+        <h2>What the office has on file</h2>
+        <p class="answer"></p>
+        <strong>What to ask next</strong>
+        <p class="next"></p>
+        <details><summary>Read the dated records</summary></details>
+      </section>
+      <section class="panel reply">
+        <div id="prompt">
+          <p class="label">Your turn</p>
+          <h2>Would you ask the vendor to go ahead?</h2>
+          <p>Check the records, then see what changes when the contracts desk replies.</p>
+          <button type="button" id="reveal" aria-controls="after">Show the sample reply</button>
+        </div>
+        <div id="after" hidden>
+          <p class="label">Contracts desk · Sample reply</p>
+          <h2 tabindex="-1">Ask the duty superintendent. Keep the resend on hold.</h2>
+          <blockquote class="answer"></blockquote>
+          <strong>What to tell your coworker</strong>
+          <p class="next"></p>
+          <details><summary>Read the records behind this answer</summary></details>
+        </div>
+      </section>
+    </div>
+    <nav aria-labelledby="practice">
+      <h2 id="practice">Try a shift handoff</h2>
+      <p>Like an office moving files to new software, an observatory needs to find its telescope images after a system change.</p>
+      <div class="pair">
+        <a href="demo/judgment.html">Make a decision before seeing the outcome <span>5 min →</span></a>
+        <a href="demo/index.html">See what happened and who can cover <span>2 min →</span></a>
+      </div>
+    </nav>
+  </main>
+  <script type="application/json" id="sample">{"before": {"status": "Open question", "next": "Ask the contracts desk for the signed list of approvers. Who can approve a resend for this delivery date?", "answer": "The vendor needs approval from an authorized person. The usual approver left. These records don\u2019t say who took over.", "sources": [{"date": "2032-04-02", "title": "Mica Ferry service terms", "kind": "PDF", "hash": "715763a2ec1efea44a85c3bafba807f0f664c5a17c2232b03ca790711202514f", "locator": "terms.pdf \u00b7 Page 1 \u00b7 \u00a73", "quote": "An export retry requires both of the following items. Approval from the observatory's designated signatory The original delivery ID"}, {"date": "2032-03-03", "title": "Coordinator departure", "kind": "Email", "hash": "913810924dec7d595e94bb262b460b53b683458ff11b3c8fe810a44b8a431b62", "locator": "former.eml \u00b7 Former practice", "quote": "I was the informal retry approver for Mica Ferry."}, {"date": "2032-03-03", "title": "Coordinator departure", "kind": "Email", "hash": "913810924dec7d595e94bb262b460b53b683458ff11b3c8fe810a44b8a431b62", "locator": "former.eml \u00b7 Handoff message", "quote": "I am leaving the observatory today. Please retire the old shortcut that routes retry requests to my inbox."}, {"date": "2032-04-05", "title": "Mica Ferry delivery lookup", "kind": "Notebook export", "hash": "443dcb27b22997617d514f7970e59ab7a046eb2270dbbef007328358482ee1a7", "locator": "notebook.md \u00b7 Open question", "quote": "The contracts desk still needs to confirm the signatory roster."}]}, "after": {"status": "Supported", "next": "Keep the resend on hold. Ask the operator to open Transfers > History in the instrument console and copy the original delivery ID. Confirm the date is covered and request written approval for that ID. Check the register again for dates outside this period.", "answer": "The signed register lists the duty superintendent as the designated signatory for Mica Ferry export retries from 10 April through 30 June 2032.", "sources": [{"date": "2032-04-10", "title": "Signatory register confirmation", "kind": "Reply", "hash": "fe39d3ae4d34ca09b08f7d34df3cd8fb42c26d89e6a9aecd7876970fcd555584", "locator": "reply.eml \u00b7 Register excerpt", "quote": "The signed register lists the duty superintendent as the designated signatory for Mica Ferry export retries from 10 April through 30 June 2032."}, {"date": "2032-04-02", "title": "Mica Ferry service terms", "kind": "PDF", "hash": "715763a2ec1efea44a85c3bafba807f0f664c5a17c2232b03ca790711202514f", "locator": "terms.pdf \u00b7 Page 1 \u00b7 \u00a73", "quote": "An export retry requires both of the following items. Approval from the observatory's designated signatory The original delivery ID"}, {"date": "2032-04-05", "title": "Mica Ferry delivery lookup", "kind": "Notebook export", "hash": "443dcb27b22997617d514f7970e59ab7a046eb2270dbbef007328358482ee1a7", "locator": "notebook.md \u00b7 Steps 1\u20133", "quote": "In the instrument console, open Transfers > History. 2. Select the observing night and open the Mica Ferry entry. 3. Copy the delivery ID from the original receipt."}, {"date": "2032-03-03", "title": "Coordinator departure", "kind": "Email", "hash": "913810924dec7d595e94bb262b460b53b683458ff11b3c8fe810a44b8a431b62", "locator": "former.eml \u00b7 Handoff message", "quote": "I am leaving the observatory today. Please retire the old shortcut that routes retry requests to my inbox."}]}}</script>
+  <script>
+    "use strict";
+    const sample = JSON.parse(document.getElementById("sample").textContent);
+    const dateFormat = new Intl.DateTimeFormat("en-GB", {dateStyle:"medium", timeZone:"UTC"});
+    for (const stage of ["before", "after"]) {
+      const panel = document.getElementById(stage);
+      const result = sample[stage];
+      panel.querySelector(".answer").textContent = result.answer;
+      panel.querySelector(".next").textContent = result.next;
+      for (const source of result.sources) {
+        const item = document.createElement("div");
+        item.className = "source";
+        const title = document.createElement("strong");
+        title.textContent = source.title + " · " + dateFormat.format(new Date(source.date));
+        const excerpt = document.createElement("blockquote");
+        excerpt.textContent = source.quote;
+        const location = document.createElement("small");
+        location.textContent = source.locator;
+        item.append(title, excerpt, location);
+        panel.querySelector("details").append(item);
+      }
+    }
+    document.getElementById("exercise").hidden = false;
+    document.getElementById("reveal").addEventListener("click", () => {
+      document.getElementById("prompt").hidden = true;
+      const after = document.getElementById("after");
+      after.hidden = false;
+      after.querySelector("h2").focus();
+    });
+  </script>
+</body>
+</html>

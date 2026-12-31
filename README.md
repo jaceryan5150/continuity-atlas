@@ -1,40 +1,52 @@
 # Continuity Atlas
 
-**Could someone else pick up the work tomorrow and know when to change course?**
+**Could a colleague pick up your work tomorrow and know when to change course?**
 
-I built this on Linux because the person coming back to an interrupted investigation was often me. I needed to remember what I had checked, what was still a guess and who could make the next decision.
+A vendor wants to resend a file. The person who used to approve it has left. Your coworker found an old email with a name in it. Is that enough to say yes?
 
-Imagine the office is changing software. Support says the problem is fixed. Your old and new systems show the same number of records. A colleague says something is missing. Do you keep working, pause the switch or ask for another check?
+Continuity Atlas lets you check the records behind an answer, see what is missing and leave the next person a decision they can question. I built it on Linux after coming back to enough interrupted investigations to realize how often the next person was me.
 
-## Try it in a browser
+## Start here · One minute
 
-**No installation or account needed once you have the files.** On GitHub, choose **Code → Download ZIP**. Extract the folder, open **demo** and double-click **judgment.html**. Both examples work offline.
+1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the three exercises.
+2. **Extract the whole ZIP.** On Windows, right-click and choose **Extract All**. On a Mac, double-click the ZIP. On Linux, choose **Extract Here** in your file manager.
+3. **Open the extracted folder and double-click `START HERE.html`.** Choose a web browser if prompted. All three examples work offline with JavaScript enabled. You can leave the rest of the files alone.
 
-1. **Make a call.** The fictional team works at an observatory. It has a limited window to take pictures and a problem with the system that stores them. Select a record to see which other tasks it affects.
-2. **Invite disagreement.** Give the best argument against your decision. Say what would change your mind. Choose **Save for someone else to review first**, then **Download handoff**. A colleague can open that file with **Open handoff**, add a different account and reach another conclusion.
-3. **See what happened.** Choose **Save and see what happens next**. Later results appear beside the earlier reasoning. Compare what each person could reasonably know at the time.
+Choose **Read the dated records**. Decide what you would tell your coworker before you click **Show the sample reply**. Then check whether the reply names someone who *can* approve the request or gives permission for *this* delivery.
 
-Next, open **demo/index.html**. Choose **Compare records** and try **Night lead away**. See what can still move and where the team needs someone else to demonstrate the work.
+![Opening question with the records on file and a button to reveal the contracts desk’s reply](docs/welcome.png)
 
-![A sample decision showing the records considered, other work affected, an objection and when to stop](docs/decision.png)
+## Try a handoff
 
-[How to review a decision](docs/judgment.md) · [Five-minute team exercise](docs/workshop.md) · [Platform guide](docs/platforms.md)
+The links at the bottom of the first page take you to a fictional observatory. Think of an office changing filing systems. Today’s files are arriving again. Can you still find yesterday’s?
 
-## Try a question after someone leaves
+| Choose | What to try |
+| --- | --- |
+| **Make a decision before seeing the outcome** · about 5 minutes | Pick a shift note, explain your choice and say what would change your mind. Choose **Record and see what happens next**. You get two decisions, then a chance to review them. |
+| **See what happened and who can cover** · about 2 minutes | This reveals the outcome. At 22:00, compare the two lists. They have the same number of entries. Why is the switch on hold? Try **Night lead leaves at 22:00**. Move to 23:00 and turn the switch on again. Who can find an old image now? |
 
-The person who approved a vendor request has left. An old email tells you who used to do it. Can anyone approve it today?
+**Want a second opinion?** Choose **Pause for a second opinion**, then **Download handoff**. Give your colleague the same exercise folder and the downloaded file. They open `demo/judgment.html`, choose **Open handoff** and select the file. They can disagree or continue with your decision. [See the steps and an example](docs/judgment.md).
 
-The working version needs Python 3.10 or later. Open a terminal in this folder. Run `python3 start.py --fresh` on Linux or macOS, or `py -3 start.py --fresh` on Windows. Open the link it prints. This practice session ends when you stop the program.
+Use fictional details only. Nothing is sent. Download your record before closing or refreshing the page. The file contains what you wrote, and anyone with it can read or edit it.
 
-* In **Migration**, send the suggested question to **Investigation**.
-* Choose **Open Investigation** and **Run source check**. Review what the records can establish and who to ask next.
-* Choose **Import simulated reply** and check again. Go back to Migration. You know who can approve the request. You still need their written approval.
+## Try the local workspace
 
-![Two answers to one question with the new information and the next decision](docs/workspace.png)
+This optional version lets you play both sides of a conversation, search sample documents and keep a history. You need the full project and Python 3.10 or later. The office ZIP contains just the browser exercises and license.
 
-Use fictional information. This version runs under one local account. Anyone with access can choose a role. The built-in helper checks a small set of reviewed sources. It sends no email, calls no outside AI service and grants no approval.
+Open a terminal in the project folder. Run `python3 start.py --fresh` on Linux or macOS, or `py -3 start.py --fresh` on Windows. Open the private link it prints and keep the terminal open.
 
-## Set up your own tabs
+1. In **Migration**, select **Ask Investigation** and then **Open Investigation**.
+2. Select **Run source check**. Read the answer. Choose **Import simulated reply**, then **Run source check** again.
+3. Select **Open Migration**. Open the original evidence for each check to see what changed. Record who will ask for written approval and choose **Save decision and close question**. The file remains on hold.
+
+The sample uses a small set of reviewed documents. It sends no email, contacts no outside AI service and grants no approval. Stop with Ctrl+C. The practice history disappears when the program stops. Omit `--fresh` to keep a separate history on this computer. Anyone with local access can select any role.
+
+[Workspace walkthrough](docs/console.md) · [How to check a saved answer](docs/research.md) · [Platform guide](docs/platforms.md)
+
+<details>
+<summary>Set up your own tabs or run the tests</summary>
+
+### Set up your own tabs
 
 Each tab represents a part of the job. Call them whatever makes sense in your office. The example below creates three tabs and starts a workspace that remembers conversations after you close it. On Windows replace `python3` with `py -3`.
 
@@ -45,7 +57,7 @@ python3 start.py --project studio
 
 I use [Zellij](https://zellij.dev/documentation/installation) to keep several terminal tabs open together. Add `--zellij` to the second command to use it. The browser and terminal share the same saved history. The [walkthrough](docs/workshop.md) shows a small program comparing two files and reporting the differences to the person who asked.
 
-## For engineers and reviewers
+### For engineers and reviewers
 
 A person, a script or a permitted AI tool can return a finding through the same [message interface](docs/console.md). The working example includes a [file comparison](verify.py) and a [local document search](docs/research.md). Teams can keep their existing ticket systems and choose where a model adds value. Live connections to those systems would need separate permissions and integration work.
 
@@ -53,12 +65,15 @@ A person, a script or a permitted AI tool can return a finding through the same 
 | --- | --- |
 | `python3 start.py --tour` | Read a complete exchange in the terminal. |
 | `python3 run.py` | In `build`, inspect the two browser exercises, shift instructions, task spreadsheet and approved update. |
+| `python3 ci/package.py --target office` | Build the browser-only ZIP from the three bundled pages and the license. |
 | `python3 validate.py` | Check the five files at four times, with and without the lead. |
 | `python3 -m unittest discover -s tests -v` | Test bad inputs, conflicting results, altered outputs and recovery after a restart. |
 
 The approved update stays empty when the wording lacks a matching review. Closing a discussion leaves the actual work checks unchanged. If a required check fails again, dependent tasks lose their earlier clearance and the history remains visible.
 
 [Design and next steps](docs/design.md) · [Testing on each operating system](docs/platforms.md) · [Sample records](case/)
+
+</details>
 
 ## License
 

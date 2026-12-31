@@ -16,22 +16,24 @@
   </div></header>
   <main class="shell">
     <div class="intro">
-      <div><div class="eyebrow">Aster Vale Observatory</div><h1>Check sources</h1></div>
+      <div><div class="eyebrow">Aster Vale Observatory · Practice date 10 April 2032</div><h1>Check sources</h1></div>
       <div class="headline"><strong>Mica Ferry</strong><span>Nightly calibration deliveries</span></div>
     </div>
     <form id="ask" autocomplete="off">
       <label for="question">Ask about Mica Ferry</label>
-      <span class="sub" id="hint">Type a question or choose one below. This computer saves each question, so use fictional details only.</span>
+      <span class="sub" id="hint">Type a question or choose one below. Each search creates a local record. Use fictional details only.</span>
       <div class="query">
-        <input id="question" value="Who can approve a retry?" aria-describedby="hint" maxlength="300" pattern=".*\S.*" required disabled>
+        <input id="question" value="Who can approve sending the file again?" aria-describedby="hint" maxlength="300" pattern=".*\S.*" required disabled>
         <button class="action" disabled>Look up answer</button>
       </div>
       <div id="examples" class="links" role="group" aria-label="Sample questions">
-        <button type="button" disabled>Who can approve a retry?</button>
+        <button type="button" disabled>Who can approve sending the file again?</button>
         <button type="button" disabled>How long are calibration bundles retained?</button>
         <button type="button" disabled>Where is the delivery ID?</button>
+        <button type="button" disabled>What do I need for a retry?</button>
         <button type="button" disabled>What does the vendor deliver?</button>
       </div>
+      <button id="reopen" type="button" class="jump" disabled>Reopen last answer and recent checks</button>
     </form>
     <noscript>Enable JavaScript and reopen the link from the window where you started Continuity Atlas.</noscript>
     <p id="message" role="status"></p>
@@ -57,13 +59,14 @@
         <div class="eyebrow">For the next shift</div>
         <h2 id="handoff">Permission to resend a file</h2>
         <div id="import" hidden>
-          <p>Add a sample email from the contracts desk about who can approve a retry. The app checks your question again using that email.</p>
+          <p>Add a sample email from the contracts desk about who can approve a resend. Then choose Look up answer to check the documents again.</p>
           <button class="action" id="reply">Import simulated reply</button>
         </div>
-        <p id="received" hidden>The sample email from the contracts desk is now among the documents the app checks.</p>
-        <section>
+        <p id="received" hidden>The latest documents include the sample email. The resend still needs written approval for the original delivery ID.</p>
+        <p id="return" hidden>These excerpts were saved with the original answer. Return to the conversation to run a new source check.</p>
+        <section id="recent">
           <h3>Recent checks</h3>
-          <p class="sub">Choose a question to check it again using the latest documents.</p>
+          <p class="sub">Choose a saved answer to see the evidence available then. Check again creates a new record.</p>
           <ol id="log"></ol>
         </section>
       </aside>

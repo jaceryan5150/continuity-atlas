@@ -8,7 +8,7 @@ from pathlib import Path
 import secrets
 import sqlite3
 
-from research import request
+from research import recent_checks, request
 
 
 ROOT = Path(__file__).resolve().parent
@@ -46,8 +46,9 @@ def recall(path, query_id):
 
 
 class Handler(BaseHTTPRequestHandler):
-    def __init__(self, *args, database, key, profile, **kwargs):
+    def __init__(self, *args, database, key, profile, temporary, **kwargs):
         self.profile = profile
+        self.temporary = temporary
         self.database = database
         self.key = key
         super().__init__(*args, **kwargs)
@@ -87,7 +88,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(403, {"error": "Use the current desk link from the terminal."})
         if self.profile and self.path != "/lane":
             return self.respond(404, {"error": "Unknown route"})
-        if self.path not in {"/ask", "/reply", "/lane"}:
+        if self.path not in {"/ask", "/reply", "/lane", "/record", "/recent"}:
             return self.respond(404, {"error": "Unknown route"})
         try:
             size = int(self.headers.get("Content-Length", 0))
@@ -97,6 +98,33 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/lane":
                 from workspace import dispatch
                 result = dispatch(self.database, data, profile=self.profile)
+                if not self.profile and data["action"] == "config":
+                    result["temporary"] = self.temporary
+                if not self.profile and data["action"] == "history" and data["lane"] == "investigation":
+                    db = sqlite3.connect(self.database.resolve().as_uri() + "?mode=ro", uri=True)
+                    try:
+                        revision, present = db.execute(
+                            "SELECT id, has_reply FROM revisions ORDER BY id DESC LIMIT 1"
+                        ).fetchone()
+                    finally:
+                        db.close()
+                    result["sources"] = {"revision": revision, "has_reply": bool(present)}
+            elif self.path == "/recent" and data == {}:
+                db = sqlite3.connect(self.database.resolve().as_uri() + "?mode=ro", uri=True)
+                try:
+                    result = {"log": recent_checks(db), "can_import": not db.execute(
+                        "SELECT has_reply FROM revisions ORDER BY id DESC LIMIT 1"
+                    ).fetchone()[0]}
+                finally:
+                    db.close()
+            elif self.path == "/record":
+                if (not isinstance(data, dict) or set(data) != {"id"}
+                        or type(data["id"]) is not int or not 1 <= data["id"] < 2**63):
+                    raise ValueError
+                try:
+                    result = recall(self.database, data["id"])
+                except ValueError:
+                    return self.respond(404, {"error": "This saved check is unavailable. Reopen it from the current session."})
             elif self.path == "/reply" and data == {}:
                 result = request(self.database, admit_reply=True)
             elif (self.path == "/ask" and isinstance(data, dict) and set(data) == {"question"}
@@ -109,16 +137,16 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(200, result)
 
 
-def server(database, *, profile=None):
+def server(database, *, profile=None, temporary=False):
     if profile is None:
         request(database)
     key = secrets.token_urlsafe(32)
-    handler = partial(Handler, database=database, key=key, profile=profile)
+    handler = partial(Handler, database=database, key=key, profile=profile, temporary=temporary)
     return ThreadingHTTPServer(("127.0.0.1", 0), handler), key
 
 
-def serve(path, view="", *, profile=None):
-    httpd, key = server(path, profile=profile)
+def serve(path, view="", *, profile=None, temporary=False):
+    httpd, key = server(path, profile=profile, temporary=temporary)
     with httpd:
         print(f"Open http://127.0.0.1:{httpd.server_port}/{view}#{key}", flush=True)
         print("Use non-sensitive examples only. Reopen this link after a reload. Press Ctrl+C to stop.")

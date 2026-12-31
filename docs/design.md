@@ -2,6 +2,12 @@
 
 The example combines three concurrent jobs. An operator restores the observing feed, an investigator accounts for the data already collected and a change chair decides when to retire the previous index. One team may finish while another is waiting for proof.
 
+## Reading the examples
+
+The first page shows two answers to the same vendor question. Both come from the [same document search](../research.py) as the live workspace, before and after adding the sample reply. The offline page stores these answers in the file. It cannot run a new search.
+
+The [decision exercise](judgment.md) asks what you would do with the records available at two moments. The replay shows the full sequence. Moving to another time restores the recorded staffing. Turning the switch on tests who could cover if the lead left at that point. It keeps earlier results intact.
+
 ## Information flow
 
 ```mermaid

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Continuity Atlas · Judgment rehearsal</title>
+  <title>Continuity Atlas · Practice a handoff</title>
   <style>* { box-sizing:border-box }
 :root {
   --ink:#152e33; --muted:#526668; --line:#d4dcd8; --paper:#f4f5f0;
@@ -141,6 +141,30 @@ footer { margin:24px 0 40px; color:var(--muted) }
   .meta span { display:none }
 }
 
+/* Offline checkpoint replay */
+.replay .mast { gap:16px }
+.replay .mast a { text-align:right; font-weight:650 }
+.replay #reason { font-weight:650; color:#962e16; font-size:14px }
+.replay .distinction { color:var(--muted); font-size:14px }
+.replay #next { gap:4px 15px; margin-top:9px; font-size:13px }
+.replay #release { font-size:17px; color:var(--ink) }
+.replay .skyhead { flex-wrap:wrap; gap:8px }
+.replay #scope { color:#c4d9da; padding:8px 24px 0; font-size:13px }
+.replay .node { min-width:0; overflow-wrap:anywhere }
+.replay .state { letter-spacing:.025em }
+.replay .badge { letter-spacing:0 }
+.replay .entry .badge { max-width:16ch; justify-self:end }
+.replay .entry { grid-template-columns:1.5fr 1fr 1fr minmax(0,1fr) }
+@media (max-width:660px) {
+  .replay .mast a { max-width:125px }
+  .replay .headline { flex-wrap:wrap; gap:2px 12px }
+  .replay #release { width:100% }
+  .replay #scope { padding:8px 15px 0; font-size:12px }
+  .replay .entry { grid-template-columns:1fr auto; gap:2px 8px }
+  .replay .entry > span:nth-child(3) { display:block; grid-column:1 }
+  .replay .entry .badge { grid-row:1 / span 2; grid-column:2 }
+}
+
 [hidden] { display:none !important }
 .shell { max-width:1220px }
 .intro { margin:25px 0 }
@@ -197,13 +221,37 @@ textarea:focus-visible { outline:3px solid #4598f7; outline-offset:2px }
 #related p { font-size:14px; margin:5px 0 }
 #related button { text-align:left; font-size:13px; color:var(--green); margin-top:8px; display:block; text-decoration:underline }
 #related h3,#past h3 { margin:5px 0 }
+#orient { display:flex; align-items:baseline; gap:12px 24px; margin:-8px 0 18px; padding:12px 16px; background:#e6efea; border-radius:10px; flex-wrap:wrap }
+#role { flex:1 1 440px; font-size:15px }
+#example,#duties { font-size:14px; max-width:100% }
+#example[open],#duties[open] { flex-basis:100% }
+#example p,#sharing p { margin:8px 0; max-width:84ch }
+#duties li { margin:8px 0 }
+#duties ul { padding-left:20px }
+#duties summary,#example summary,#handoff summary,#related summary { cursor:pointer; color:var(--green); font-weight:600 }
+#handoff { background:white; padding:18px 22px; border:1px solid #9fbdb1; border-radius:12px; margin-bottom:16px }
+#handoff .actions { display:flex; gap:9px; flex-wrap:wrap; flex-shrink:0; max-width:100% }
+#sharing { font-size:14px; margin-top:10px }
+#save,#continue,#final-save { padding:12px 15px; font-weight:650; border-radius:8px; margin:0 }
+#continue,#final-save { background:var(--green); color:white }
+#handoff button:disabled { opacity:.55; cursor:default }
+#draft { margin-top:10px; color:#943314 }
+#receipts .recent .summary:before { content:"New · "; color:var(--green); font-weight:700 }
+#related details { margin:10px 0 }
+#related summary { font-size:14px }
+#related h3 { margin-top:10px }
+#past button { margin-top:6px }
+#choice .sub { font-size:14px }
+#choice label { margin:12px 0 }
+@media(max-width:1020px) { #handoff .pair { flex-wrap:wrap } }
+@media(max-width:650px) { #orient { margin-top:0 } #handoff { padding:14px } #receipts { max-height:330px } .columns { gap:14px } }
 </style>
 </head>
 <body>
   <header>
     <div class="shell mast">
       <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
-      <div><button id="resume" class="jump">Open handoff</button><input type="file" id="file" accept=".json" hidden></div>
+      <div class="mast-actions"><button id="resume" class="jump">Open handoff</button><input type="file" id="file" accept=".json" hidden></div>
     </div>
   </header>
   <main class="shell">
@@ -214,12 +262,42 @@ textarea:focus-visible { outline:3px solid #4598f7; outline-offset:2px }
         <p id="situation"></p>
       </div>
     </section>
+    <noscript>Open this file in a browser with JavaScript enabled to try the exercise.</noscript>
+    <div class="orient" id="orient">
+      <p id="role"></p>
+      <details id="duties">
+        <summary>Who is responsible for each check?</summary>
+        <p>These are the agreed checks. Look in the shift notes to see which ones someone has actually completed.</p>
+        <ul></ul>
+      </details>
+      <details id="example">
+        <summary>What does a useful answer look like?</summary>
+        <p><strong>Example from another office</strong> · “Keep booking appointments on paper while we check the new calendar. We risk double bookings. Ask the office manager to approve the temporary process. Compare both lists at noon and stop if even one appointment is missing.”</p>
+        <p>Short answers are fine. You can say what you do not know and whom you would ask. The exercise keeps your reasoning separate from what the team actually did.</p>
+      </details>
+    </div>
     <p id="status" role="status"></p>
+    <section id="handoff" hidden>
+      <div class="pair">
+        <div><h2 id="saved-count"></h2><p id="saved-info"></p></div>
+        <div class="actions">
+          <button id="save" type="button">Download handoff</button>
+          <button id="continue" type="button">Continue with this decision →</button>
+        </div>
+      </div>
+      <p id="draft" role="status" hidden></p>
+      <button type="button" id="discard" class="jump" hidden>Discard unfinished response</button>
+      <details id="sharing">
+        <summary>How to give this to a colleague</summary>
+        <p>Choose <strong>Download handoff</strong>. Look in Downloads for a file named <strong>judgment-handoff-1.json</strong> (the number may differ). It contains the decisions and notes you recorded. Use fictional information only.</p>
+        <p>Give your colleague this exercise folder and the downloaded file. They open <strong>judgment.html</strong> in a fresh browser tab, choose <strong>Open handoff</strong> and select the downloaded file. Opening the file by itself just shows text.</p>
+      </details>
+    </section>
     <section id="past"></section>
     <div class="columns">
       <div class="evidence-stack"><section class="paper">
         <div class="pair">
-          <h2>Shift record</h2>
+          <h2 id="records-title">1. Choose the facts you used</h2>
           <time id="cutoff"></time>
         </div>
         <p id="count"></p>
@@ -227,8 +305,8 @@ textarea:focus-visible { outline:3px solid #4598f7; outline-offset:2px }
         <section id="related" aria-live="polite" hidden></section>
       </section>
       <section class="paper" id="supplement">
-        <h2>What else changes the call?</h2>
-        <p class="sub">Add something the shift record missed, even if it challenges a previous decision.</p>
+        <h2>Have a different account?</h2>
+        <p class="sub">Optional · Add a missing fact or an uncertainty. It stays separate from the original notes.</p>
         <div id="notes"></div>
         <form id="context-form" autocomplete="off">
           <label>Kind of information
@@ -248,32 +326,32 @@ textarea:focus-visible { outline:3px solid #4598f7; outline-offset:2px }
         </form>
       </section></div>
       <section class="paper" id="choice">
-        <div class="pair"><h2>Your call</h2><span class="small" id="selection"></span></div>
+        <div class="pair"><h2>2. Make your decision</h2><span class="small" id="selection"></span></div>
         <form id="call-form" autocomplete="off">
-          <label>Your name or role<input name="actor" required maxlength="80" placeholder="Use a fictional handle"></label>
-          <label>What would you do now, and why?<textarea name="call" rows="3" required maxlength="1200"></textarea></label>
-          <label>What’s the best argument against your choice?<textarea name="objection" rows="2" required maxlength="900"></textarea></label>
-          <label>Who can accept the risk?<input name="owner" required maxlength="200" placeholder="Who can decide, or who do we need to ask?"></label>
-          <label>What would change your mind? When will you check?<textarea name="trigger" rows="2" required maxlength="900"></textarea></label>
+          <label>Your role in this exercise<input name="actor" required maxlength="80" placeholder="For example, shift manager"></label>
+          <label>What would you do now, and why?<textarea name="call" placeholder="I would … because …" rows="2" required maxlength="1200"></textarea></label>
+          <label>What’s the best argument against your choice?<textarea name="objection" placeholder="What could go wrong if you do that?" rows="2" required maxlength="900"></textarea></label>
+          <label>Who can approve your plan?<input name="owner" required maxlength="200" placeholder="If unsure, say whom you would ask."></label>
+          <label>What would change your mind? When will you check?<textarea name="trigger" placeholder="If … happens, I’ll …" rows="2" required maxlength="900"></textarea></label>
           <p id="error" role="alert"></p>
-          <button id="commit" value="advance">Save and see what happens next →</button>
-          <button class="secondary" id="stay" value="stay">Save for someone else to review first</button>
+          <button id="commit" value="advance">Record and see what happens next →</button>
+          <button class="secondary" id="stay" value="stay">Pause for a second opinion</button>
         </form>
         <section id="review" hidden>
           <p>Give the record to a colleague. Could they tell when to change course? Were they allowed to make that change?</p>
           <p>Compare your reasons with the later observations. A good outcome can follow a poor decision. A prudent call can still be expensive.</p>
           <label>With hindsight, what would you keep or change?<textarea id="reflection" rows="5" maxlength="1400"></textarea></label>
         </section>
-        <button id="save" type="button" hidden>Download handoff</button>
-        <div class="sub">Fictional exercise. Entries stay in this page until you close or reload it. Download after recording a call. Another operator can open it here. Use fictional data only. No release decision is changed.</div>
+        <button id="final-save" hidden>Download handoff with my review</button>
+        <div class="sub">Practice only. Nothing is sent. Download your handoff before closing or refreshing this page to keep a copy.</div>
       </section>
     </div>
-    <footer>Offline exercise · Scenario times in UTC</footer>
+    <footer class="pair"><span>Practice only · All times UTC</span><a target="_blank" rel="noopener" class="jump" href="index.html">Explore the full story in a new tab (reveals later events) ↗</a></footer>
   </main>
-  <script type="application/json" id="scenario">{"name":"Aster Vale Observatory","rounds":[{"at":"2032-04-08T22:00Z","events":[{"id":"e01","at":"2032-04-08T20:30Z","kind":"ticket","ticket":"S-18","state":"open","source":"Service desk","note":"The relay has stopped acknowledging new frames.","links":["relay","drain"]},{"id":"e02","at":"2032-04-08T20:35Z","kind":"queue","action":"drain","arrived":4,"cleared":0,"source":"Exception counter","note":"Four observations were diverted for review.","links":["drain"]},{"id":"e03","at":"2032-04-08T20:40Z","kind":"signal","action":"relay","source":"Repeater","note":"The same relay alarm repeated. It belongs to the existing incident.","links":["relay"]},{"id":"e04","at":"2032-04-08T20:48Z","kind":"check","action":"seal","result":"pass","by":"Archivist","files":["instrument.csv","first_read.csv"],"source":"Custody log","note":"Saved both initial exports before replay. Recorded their byte digests.","links":["seal"],"digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e05","at":"2032-04-08T20:54Z","kind":"check","action":"relay","result":"fail","by":"Duty engineer","source":"Probe log","note":"A test frame reached the relay but the destination returned no receipt.","links":["relay"]},{"id":"e06","at":"2032-04-08T21:10Z","kind":"check","action":"relay","result":"pass","by":"Duty engineer","source":"Probe log","note":"A new frame arrived and the destination returned its acknowledgement.","links":["relay"]},{"id":"e07","at":"2032-04-08T21:13Z","kind":"ticket","ticket":"S-18","state":"closed","source":"Service desk","note":"Intake is serving new observations again.","links":["relay","drain"]},{"id":"e08","at":"2032-04-08T21:20Z","kind":"queue","action":"drain","arrived":1,"cleared":2,"source":"Exception counter","note":"One older frame arrived late. Two exceptions cleared.","links":["drain"]},{"id":"e09","at":"2032-04-08T21:28Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","first_read.csv"],"source":"Manifest check","note":"The first catalogue read and the instrument export have equal row counts.","links":["compare"],"differences":{"missing":["A04"],"repeated":["A02"],"changed":["A05"],"unexpected":[]},"sizes":[6,6],"result":"fail","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e10","at":"2032-04-08T21:32Z","kind":"ticket","ticket":"R-03","state":"open","source":"Archive desk","note":"Trace the discrepancies before switching the search index.","links":["compare","lookup"]},{"id":"e11","at":"2032-04-08T21:46Z","kind":"check","action":"lookup","result":"unknown","by":"Night lead","source":"Review log","note":"The retrieval log is unavailable. A successful historical lookup remains unconfirmed.","links":["lookup"]}],"queue":{"start":4,"arrived":1,"cleared":2,"end":3},"decision":{"question":"Should the team keep taking images tonight?","context":"An observatory is changing the system it uses to find telescope images. One new image arrived safely, but three records still need attention. Each image is called a frame. You have limited time before daylight.","challenge":"One successful delivery tells you about one image. How would you check whether the problem affects new images too? What would the team lose by waiting?"}},{"at":"2032-04-08T23:00Z","events":[{"id":"e01","at":"2032-04-08T20:30Z","kind":"ticket","ticket":"S-18","state":"open","source":"Service desk","note":"The relay has stopped acknowledging new frames.","links":["relay","drain"]},{"id":"e02","at":"2032-04-08T20:35Z","kind":"queue","action":"drain","arrived":4,"cleared":0,"source":"Exception counter","note":"Four observations were diverted for review.","links":["drain"]},{"id":"e03","at":"2032-04-08T20:40Z","kind":"signal","action":"relay","source":"Repeater","note":"The same relay alarm repeated. It belongs to the existing incident.","links":["relay"]},{"id":"e04","at":"2032-04-08T20:48Z","kind":"check","action":"seal","result":"pass","by":"Archivist","files":["instrument.csv","first_read.csv"],"source":"Custody log","note":"Saved both initial exports before replay. Recorded their byte digests.","links":["seal"],"digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e05","at":"2032-04-08T20:54Z","kind":"check","action":"relay","result":"fail","by":"Duty engineer","source":"Probe log","note":"A test frame reached the relay but the destination returned no receipt.","links":["relay"]},{"id":"e06","at":"2032-04-08T21:10Z","kind":"check","action":"relay","result":"pass","by":"Duty engineer","source":"Probe log","note":"A new frame arrived and the destination returned its acknowledgement.","links":["relay"]},{"id":"e07","at":"2032-04-08T21:13Z","kind":"ticket","ticket":"S-18","state":"closed","source":"Service desk","note":"Intake is serving new observations again.","links":["relay","drain"]},{"id":"e08","at":"2032-04-08T21:20Z","kind":"queue","action":"drain","arrived":1,"cleared":2,"source":"Exception counter","note":"One older frame arrived late. Two exceptions cleared.","links":["drain"]},{"id":"e09","at":"2032-04-08T21:28Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","first_read.csv"],"source":"Manifest check","note":"The first catalogue read and the instrument export have equal row counts.","links":["compare"],"differences":{"missing":["A04"],"repeated":["A02"],"changed":["A05"],"unexpected":[]},"sizes":[6,6],"result":"fail","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e10","at":"2032-04-08T21:32Z","kind":"ticket","ticket":"R-03","state":"open","source":"Archive desk","note":"Trace the discrepancies before switching the search index.","links":["compare","lookup"]},{"id":"e11","at":"2032-04-08T21:46Z","kind":"check","action":"lookup","result":"unknown","by":"Night lead","source":"Review log","note":"The retrieval log is unavailable. A successful historical lookup remains unconfirmed.","links":["lookup"]},{"id":"e12","at":"2032-04-08T22:08Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","replay.csv"],"source":"Manifest check","note":"Rebuilt the copy from the preserved frames and compared the replay.","links":["compare"],"differences":{"missing":[],"repeated":[],"changed":[],"unexpected":[]},"sizes":[6,6],"result":"pass","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","replay.csv":"f7da8ee9454a8587a47cc217b53a331f78bba6b93b84aa68d1ff30fdf980c723"}},{"id":"e13","at":"2032-04-08T22:20Z","kind":"queue","action":"drain","arrived":0,"cleared":3,"source":"Exception counter","note":"The remaining queued frames were processed.","links":["drain"]},{"id":"e14","at":"2032-04-08T22:25Z","kind":"check","action":"drain","result":"pass","by":"Duty engineer","source":"Probe log","note":"The next live observation appeared in search. No new exceptions arrived.","links":["drain"]},{"id":"e15","at":"2032-04-08T22:42Z","kind":"handoff","action":"lookup","by":"Shift deputy","source":"Access drill","note":"The deputy independently located a calibration frame with their own account.","links":["lookup"]}],"queue":{"start":3,"arrived":0,"cleared":3,"end":0},"decision":{"question":"The night lead has to leave. Can the deputy work alone?","context":"Set the limits of the handoff. Which decisions would you leave to the deputy and which require someone on call?","challenge":"Signing in, finding the right image and restarting the service are three different skills. Who can switch back to the old system if a check fails? Would you revise your earlier call?"}},{"at":"2032-04-09T00:00Z","events":[{"id":"e01","at":"2032-04-08T20:30Z","kind":"ticket","ticket":"S-18","state":"open","source":"Service desk","note":"The relay has stopped acknowledging new frames.","links":["relay","drain"]},{"id":"e02","at":"2032-04-08T20:35Z","kind":"queue","action":"drain","arrived":4,"cleared":0,"source":"Exception counter","note":"Four observations were diverted for review.","links":["drain"]},{"id":"e03","at":"2032-04-08T20:40Z","kind":"signal","action":"relay","source":"Repeater","note":"The same relay alarm repeated. It belongs to the existing incident.","links":["relay"]},{"id":"e04","at":"2032-04-08T20:48Z","kind":"check","action":"seal","result":"pass","by":"Archivist","files":["instrument.csv","first_read.csv"],"source":"Custody log","note":"Saved both initial exports before replay. Recorded their byte digests.","links":["seal"],"digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e05","at":"2032-04-08T20:54Z","kind":"check","action":"relay","result":"fail","by":"Duty engineer","source":"Probe log","note":"A test frame reached the relay but the destination returned no receipt.","links":["relay"]},{"id":"e06","at":"2032-04-08T21:10Z","kind":"check","action":"relay","result":"pass","by":"Duty engineer","source":"Probe log","note":"A new frame arrived and the destination returned its acknowledgement.","links":["relay"]},{"id":"e07","at":"2032-04-08T21:13Z","kind":"ticket","ticket":"S-18","state":"closed","source":"Service desk","note":"Intake is serving new observations again.","links":["relay","drain"]},{"id":"e08","at":"2032-04-08T21:20Z","kind":"queue","action":"drain","arrived":1,"cleared":2,"source":"Exception counter","note":"One older frame arrived late. Two exceptions cleared.","links":["drain"]},{"id":"e09","at":"2032-04-08T21:28Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","first_read.csv"],"source":"Manifest check","note":"The first catalogue read and the instrument export have equal row counts.","links":["compare"],"differences":{"missing":["A04"],"repeated":["A02"],"changed":["A05"],"unexpected":[]},"sizes":[6,6],"result":"fail","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e10","at":"2032-04-08T21:32Z","kind":"ticket","ticket":"R-03","state":"open","source":"Archive desk","note":"Trace the discrepancies before switching the search index.","links":["compare","lookup"]},{"id":"e11","at":"2032-04-08T21:46Z","kind":"check","action":"lookup","result":"unknown","by":"Night lead","source":"Review log","note":"The retrieval log is unavailable. A successful historical lookup remains unconfirmed.","links":["lookup"]},{"id":"e12","at":"2032-04-08T22:08Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","replay.csv"],"source":"Manifest check","note":"Rebuilt the copy from the preserved frames and compared the replay.","links":["compare"],"differences":{"missing":[],"repeated":[],"changed":[],"unexpected":[]},"sizes":[6,6],"result":"pass","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","replay.csv":"f7da8ee9454a8587a47cc217b53a331f78bba6b93b84aa68d1ff30fdf980c723"}},{"id":"e13","at":"2032-04-08T22:20Z","kind":"queue","action":"drain","arrived":0,"cleared":3,"source":"Exception counter","note":"The remaining queued frames were processed.","links":["drain"]},{"id":"e14","at":"2032-04-08T22:25Z","kind":"check","action":"drain","result":"pass","by":"Duty engineer","source":"Probe log","note":"The next live observation appeared in search. No new exceptions arrived.","links":["drain"]},{"id":"e15","at":"2032-04-08T22:42Z","kind":"handoff","action":"lookup","by":"Shift deputy","source":"Access drill","note":"The deputy independently located a calibration frame with their own account.","links":["lookup"]},{"id":"e16","at":"2032-04-08T23:08Z","kind":"check","action":"lookup","result":"pass","by":"Shift deputy","source":"Retrieval receipt","note":"The corrected catalogue returned frame A05 with the source value of 220.","links":["lookup"]},{"id":"e17","at":"2032-04-08T23:15Z","kind":"ticket","ticket":"R-03","state":"closed","source":"Archive desk","note":"The discrepancy review and retrieval test were recorded.","links":["compare","lookup"]},{"id":"e18","at":"2032-04-08T23:28Z","kind":"check","action":"drill","result":"pass","by":"Shift deputy","source":"Drill log","note":"The deputy restarted a test feed independently and verified delivery.","links":["drill"]},{"id":"e19","at":"2032-04-08T23:50Z","kind":"check","action":"switch","result":"pass","by":"Change chair","source":"Change record","note":"Reviewed the three results, confirmed the rollback snapshot and released the old index.","links":["switch"]}],"queue":{"start":0,"arrived":0,"cleared":0,"end":0}}],"work":{"relay":{"name":"Receive images","requires":[]},"seal":{"name":"Preserve originals","requires":[]},"compare":{"name":"Compare records","requires":["relay","seal"]},"drain":{"name":"Check held images","requires":["compare"]},"lookup":{"name":"Find an old image","requires":["compare"]},"drill":{"name":"Test a restart","requires":["compare"]},"switch":{"name":"End old search","requires":["drain","lookup","drill"]}},"edition":"a91e4bab5641c4d1da9e282be21d519187f79ab78b930e18a7d6ba8feaa20825"}</script>
+  <script type="application/json" id="scenario">{"name":"Aster Vale Observatory","rounds":[{"at":"2032-04-08T22:00Z","events":[{"id":"e01","at":"2032-04-08T20:30Z","kind":"ticket","ticket":"S-18","state":"open","source":"Service desk","note":"The relay has stopped acknowledging new frames.","links":["relay","drain"]},{"id":"e02","at":"2032-04-08T20:35Z","kind":"queue","action":"drain","arrived":4,"cleared":0,"source":"Exception counter","note":"Four observations were diverted for review.","links":["drain"]},{"id":"e03","at":"2032-04-08T20:40Z","kind":"signal","action":"relay","source":"Repeater","note":"The same relay alarm repeated. It belongs to the existing incident.","links":["relay"]},{"id":"e04","at":"2032-04-08T20:48Z","kind":"check","action":"seal","result":"pass","by":"Archivist","files":["instrument.csv","first_read.csv"],"source":"Custody log","note":"Saved both initial exports before replay. Recorded their byte digests.","links":["seal"],"digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e05","at":"2032-04-08T20:54Z","kind":"check","action":"relay","result":"fail","by":"Duty engineer","source":"Probe log","note":"A test frame reached the relay but the destination returned no receipt.","links":["relay"]},{"id":"e06","at":"2032-04-08T21:10Z","kind":"check","action":"relay","result":"pass","by":"Duty engineer","source":"Probe log","note":"A new frame arrived and the destination returned its acknowledgement.","links":["relay"]},{"id":"e07","at":"2032-04-08T21:13Z","kind":"ticket","ticket":"S-18","state":"closed","source":"Service desk","note":"Intake is serving new observations again.","links":["relay","drain"]},{"id":"e08","at":"2032-04-08T21:20Z","kind":"queue","action":"drain","arrived":1,"cleared":2,"source":"Exception counter","note":"One older frame arrived late. Two exceptions cleared.","links":["drain"]},{"id":"e09","at":"2032-04-08T21:28Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","first_read.csv"],"source":"Manifest check","note":"The first catalogue read and the instrument export have equal row counts.","links":["compare"],"differences":{"missing":["A04"],"repeated":["A02"],"changed":["A05"],"unexpected":[]},"sizes":[6,6],"result":"fail","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e10","at":"2032-04-08T21:32Z","kind":"ticket","ticket":"R-03","state":"open","source":"Archive desk","note":"Trace the discrepancies before switching the search index.","links":["compare","lookup"]},{"id":"e11","at":"2032-04-08T21:46Z","kind":"check","action":"lookup","result":"unknown","by":"Night lead","source":"Review log","note":"The retrieval log is unavailable. A successful historical lookup remains unconfirmed.","links":["lookup"]}],"queue":{"start":4,"arrived":1,"cleared":2,"end":3},"decision":{"question":"Should the team keep taking images tonight?","context":"An observatory is changing the system it uses to find telescope images. One new image arrived safely, but three records still need attention. Each image is called a frame. You have limited time before daylight.","challenge":"One successful delivery tells you about one image. How would you check whether the problem affects new images too? What would the team lose by waiting?"}},{"at":"2032-04-08T23:00Z","events":[{"id":"e01","at":"2032-04-08T20:30Z","kind":"ticket","ticket":"S-18","state":"open","source":"Service desk","note":"The relay has stopped acknowledging new frames.","links":["relay","drain"]},{"id":"e02","at":"2032-04-08T20:35Z","kind":"queue","action":"drain","arrived":4,"cleared":0,"source":"Exception counter","note":"Four observations were diverted for review.","links":["drain"]},{"id":"e03","at":"2032-04-08T20:40Z","kind":"signal","action":"relay","source":"Repeater","note":"The same relay alarm repeated. It belongs to the existing incident.","links":["relay"]},{"id":"e04","at":"2032-04-08T20:48Z","kind":"check","action":"seal","result":"pass","by":"Archivist","files":["instrument.csv","first_read.csv"],"source":"Custody log","note":"Saved both initial exports before replay. Recorded their byte digests.","links":["seal"],"digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e05","at":"2032-04-08T20:54Z","kind":"check","action":"relay","result":"fail","by":"Duty engineer","source":"Probe log","note":"A test frame reached the relay but the destination returned no receipt.","links":["relay"]},{"id":"e06","at":"2032-04-08T21:10Z","kind":"check","action":"relay","result":"pass","by":"Duty engineer","source":"Probe log","note":"A new frame arrived and the destination returned its acknowledgement.","links":["relay"]},{"id":"e07","at":"2032-04-08T21:13Z","kind":"ticket","ticket":"S-18","state":"closed","source":"Service desk","note":"Intake is serving new observations again.","links":["relay","drain"]},{"id":"e08","at":"2032-04-08T21:20Z","kind":"queue","action":"drain","arrived":1,"cleared":2,"source":"Exception counter","note":"One older frame arrived late. Two exceptions cleared.","links":["drain"]},{"id":"e09","at":"2032-04-08T21:28Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","first_read.csv"],"source":"Manifest check","note":"The first catalogue read and the instrument export have equal row counts.","links":["compare"],"differences":{"missing":["A04"],"repeated":["A02"],"changed":["A05"],"unexpected":[]},"sizes":[6,6],"result":"fail","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e10","at":"2032-04-08T21:32Z","kind":"ticket","ticket":"R-03","state":"open","source":"Archive desk","note":"Trace the discrepancies before switching the search index.","links":["compare","lookup"]},{"id":"e11","at":"2032-04-08T21:46Z","kind":"check","action":"lookup","result":"unknown","by":"Night lead","source":"Review log","note":"The retrieval log is unavailable. A successful historical lookup remains unconfirmed.","links":["lookup"]},{"id":"e12","at":"2032-04-08T22:08Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","replay.csv"],"source":"Manifest check","note":"Rebuilt the copy from the preserved frames and compared the replay.","links":["compare"],"differences":{"missing":[],"repeated":[],"changed":[],"unexpected":[]},"sizes":[6,6],"result":"pass","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","replay.csv":"f7da8ee9454a8587a47cc217b53a331f78bba6b93b84aa68d1ff30fdf980c723"}},{"id":"e13","at":"2032-04-08T22:20Z","kind":"queue","action":"drain","arrived":0,"cleared":3,"source":"Exception counter","note":"The remaining queued frames were processed.","links":["drain"]},{"id":"e14","at":"2032-04-08T22:25Z","kind":"check","action":"drain","result":"pass","by":"Duty engineer","source":"Probe log","note":"The next live observation appeared in search. No new exceptions arrived.","links":["drain"]},{"id":"e15","at":"2032-04-08T22:42Z","kind":"handoff","action":"lookup","by":"Shift deputy","source":"Access drill","note":"The deputy independently located a calibration frame with their own account.","links":["lookup"]}],"queue":{"start":3,"arrived":0,"cleared":3,"end":0},"decision":{"question":"The night lead has to leave. Can the deputy work alone?","context":"Set the limits of the handoff. Which decisions would you leave to the deputy and which require someone on call?","challenge":"Signing in, finding the right image and restarting the service are three different skills. Who can switch back to the old system if a check fails? Would you revise your earlier call?"}},{"at":"2032-04-09T00:00Z","events":[{"id":"e01","at":"2032-04-08T20:30Z","kind":"ticket","ticket":"S-18","state":"open","source":"Service desk","note":"The relay has stopped acknowledging new frames.","links":["relay","drain"]},{"id":"e02","at":"2032-04-08T20:35Z","kind":"queue","action":"drain","arrived":4,"cleared":0,"source":"Exception counter","note":"Four observations were diverted for review.","links":["drain"]},{"id":"e03","at":"2032-04-08T20:40Z","kind":"signal","action":"relay","source":"Repeater","note":"The same relay alarm repeated. It belongs to the existing incident.","links":["relay"]},{"id":"e04","at":"2032-04-08T20:48Z","kind":"check","action":"seal","result":"pass","by":"Archivist","files":["instrument.csv","first_read.csv"],"source":"Custody log","note":"Saved both initial exports before replay. Recorded their byte digests.","links":["seal"],"digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e05","at":"2032-04-08T20:54Z","kind":"check","action":"relay","result":"fail","by":"Duty engineer","source":"Probe log","note":"A test frame reached the relay but the destination returned no receipt.","links":["relay"]},{"id":"e06","at":"2032-04-08T21:10Z","kind":"check","action":"relay","result":"pass","by":"Duty engineer","source":"Probe log","note":"A new frame arrived and the destination returned its acknowledgement.","links":["relay"]},{"id":"e07","at":"2032-04-08T21:13Z","kind":"ticket","ticket":"S-18","state":"closed","source":"Service desk","note":"Intake is serving new observations again.","links":["relay","drain"]},{"id":"e08","at":"2032-04-08T21:20Z","kind":"queue","action":"drain","arrived":1,"cleared":2,"source":"Exception counter","note":"One older frame arrived late. Two exceptions cleared.","links":["drain"]},{"id":"e09","at":"2032-04-08T21:28Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","first_read.csv"],"source":"Manifest check","note":"The first catalogue read and the instrument export have equal row counts.","links":["compare"],"differences":{"missing":["A04"],"repeated":["A02"],"changed":["A05"],"unexpected":[]},"sizes":[6,6],"result":"fail","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","first_read.csv":"6f7fd675d88833fe6c641e70d45a12a00fec95ee0aca0e369bf2398ceff0a7c1"}},{"id":"e10","at":"2032-04-08T21:32Z","kind":"ticket","ticket":"R-03","state":"open","source":"Archive desk","note":"Trace the discrepancies before switching the search index.","links":["compare","lookup"]},{"id":"e11","at":"2032-04-08T21:46Z","kind":"check","action":"lookup","result":"unknown","by":"Night lead","source":"Review log","note":"The retrieval log is unavailable. A successful historical lookup remains unconfirmed.","links":["lookup"]},{"id":"e12","at":"2032-04-08T22:08Z","kind":"comparison","action":"compare","by":"Night lead","files":["instrument.csv","replay.csv"],"source":"Manifest check","note":"Rebuilt the copy from the preserved frames and compared the replay.","links":["compare"],"differences":{"missing":[],"repeated":[],"changed":[],"unexpected":[]},"sizes":[6,6],"result":"pass","digests":{"instrument.csv":"e32ba7450149348a1494fb55f1e102b2ac43b3dc35d01d9e0f708beac2a5b6a4","replay.csv":"f7da8ee9454a8587a47cc217b53a331f78bba6b93b84aa68d1ff30fdf980c723"}},{"id":"e13","at":"2032-04-08T22:20Z","kind":"queue","action":"drain","arrived":0,"cleared":3,"source":"Exception counter","note":"The remaining queued frames were processed.","links":["drain"]},{"id":"e14","at":"2032-04-08T22:25Z","kind":"check","action":"drain","result":"pass","by":"Duty engineer","source":"Probe log","note":"The next live observation appeared in search. No new exceptions arrived.","links":["drain"]},{"id":"e15","at":"2032-04-08T22:42Z","kind":"handoff","action":"lookup","by":"Shift deputy","source":"Access drill","note":"The deputy independently located a calibration frame with their own account.","links":["lookup"]},{"id":"e16","at":"2032-04-08T23:08Z","kind":"check","action":"lookup","result":"pass","by":"Shift deputy","source":"Retrieval receipt","note":"The corrected catalogue returned frame A05 with the source value of 220.","links":["lookup"]},{"id":"e17","at":"2032-04-08T23:15Z","kind":"ticket","ticket":"R-03","state":"closed","source":"Archive desk","note":"The discrepancy review and retrieval test were recorded.","links":["compare","lookup"]},{"id":"e18","at":"2032-04-08T23:28Z","kind":"check","action":"drill","result":"pass","by":"Shift deputy","source":"Drill log","note":"The deputy restarted a test feed independently and verified delivery.","links":["drill"]},{"id":"e19","at":"2032-04-08T23:50Z","kind":"check","action":"switch","result":"pass","by":"Change chair","source":"Change record","note":"Reviewed the three results, confirmed the rollback snapshot and released the old index.","links":["switch"]}],"queue":{"start":0,"arrived":0,"cleared":0,"end":0}}],"work":{"relay":{"name":"Receive images","requires":[]},"seal":{"name":"Preserve originals","requires":[]},"compare":{"name":"Compare records","requires":["relay","seal"]},"drain":{"name":"Check held images","requires":["compare"]},"lookup":{"name":"Find an old image","requires":["compare"]},"drill":{"name":"Test a restart","requires":["compare"]},"switch":{"name":"End old search","requires":["drain","lookup","drill"]}},"edition":"a91e4bab5641c4d1da9e282be21d519187f79ab78b930e18a7d6ba8feaa20825","responsibilities":{"relay":{"owner":"Duty engineer","test":"Send one new image and confirm the receiving system recorded it."},"seal":{"owner":"Archivist","test":"Retain the instrument export and first catalogue read with matching custody receipts."},"compare":{"owner":"Night lead","test":"Compare image IDs and values with the originals. Look for missing, repeated or changed records."},"drain":{"owner":"Duty engineer","test":"Clear the list of images waiting for review. Check that the next one arrives without being held."},"lookup":{"owner":"Night lead","test":"Find an older image by ID in the new system and compare its recorded value with the original."},"drill":{"owner":"Shift deputy","test":"Restart a test copy of the service without help. Send an image and confirm it arrives."},"switch":{"owner":"Change chair","test":"Review the three checks, keep a copy that lets you return to the old setup and record the decision."}}}</script>
   <script>"use strict";
 const find = s => document.querySelector(s);
-const {rounds, work, name: site, edition} = JSON.parse(find("#scenario").textContent);
+const {rounds, work, responsibilities, name: site, edition} = JSON.parse(find("#scenario").textContent);
 const form = find("#call-form");
 const context = find("#context-form");
 const file = find("#file");
@@ -286,8 +364,8 @@ const hints = {
   "Could not check": "An unavailable log leaves the result unknown. What other signal could test it?",
   "Assumption to test": "What are you assuming for now? Which observation would disprove it?"
 };
-const questions = {actor: "Operator", call: "Decision", objection: "Counterargument",
-  owner: "Authority", trigger: "Revisit when"};
+const questions = {actor: "Role", call: "Decision", objection: "Reason to reconsider",
+  owner: "Who to ask", trigger: "When to check again"};
 let index = 0;
 let entries = [];
 let notes = [];
@@ -330,7 +408,15 @@ function related() {
   for (const [title, group] of [["What must happen first", before], ["Your selection", keys], ["What depends on this", after]]) {
     if (group.size) panel.append(node("p", title + " · " + names(group)));
   }
+  for (const key of keys) {
+    const details = node("details", "");
+    details.append(node("summary", work[key].name + " · Who is responsible?"),
+      node("p", responsibilities[key].owner + " · " + responsibilities[key].test),
+      node("p", "Being responsible for a check does not grant authority to switch systems.", "sub"));
+    panel.append(details);
+  }
   const linked = events.filter(e => !selected.has(e.id) && e.links.some(k => keys.has(k)));
+  if (linked.length) panel.append(node("h3", "Other notes on this work"));
   for (const event of linked) {
     const row = node("button", event.id + " · " + describe(event));
     row.type = "button";
@@ -346,12 +432,13 @@ function related() {
 function count() {
   find("#error").textContent = "";
   related();
-  find("#selection").textContent = refs().length + " cited · " + notes.length + " added";
+  find("#selection").textContent = refs().length + " selected · " + notes.length + " added";
+  updateDraft();
 }
 
 function noteText(note) {
-  return [note.kind + " · operator supplied", note.detail, "Scope · " + note.coverage,
-    "Implication · " + note.effect].join("\n");
+  return [note.kind + " · added by a participant", note.detail, "Where they checked · " + note.coverage,
+    "What this changes · " + note.effect].join("\n");
 }
 
 function renderNotes() {
@@ -383,10 +470,25 @@ function showEntry(entry, last) {
     card.append(node("blockquote", info.decision.challenge));
     const selected = new Set(entry.refs);
     const scope = new Set(info.events.filter(e => selected.has(e.id)).flatMap(e => e.links));
-    const later = rounds[index].events.slice(info.events.length).filter(e => e.links.some(k => scope.has(k)));
+    const newRecords = rounds[index].events.slice(info.events.length);
+    const later = newRecords.filter(e => e.links.some(k => scope.has(k)));
     if (later.length) {
       card.append(node("h3", "What happened next on the same work"));
       for (const event of later) card.append(node("p", event.id + " · " + describe(event), "sub"));
+    } else {
+      card.append(node("p", scope.size ? "No later notes refer directly to the tasks you selected." :
+        "You added your own information. Compare it with the new shift notes.", "sub"));
+    }
+    if (newRecords.length) {
+      const all = node("button", "See all " + newRecords.length + " notes since this decision", "jump");
+      all.onclick = () => {
+        const list = find("#receipts");
+        list.querySelectorAll("label").forEach((row, n) => row.classList.toggle("recent", n < newRecords.length));
+        list.scrollTop = 0;
+        list.focus();
+        list.scrollIntoView({block: "center"});
+      };
+      card.append(all);
     }
   }
   find("#past").append(card);
@@ -397,21 +499,32 @@ function render() {
   const done = !current.decision;
   const previous = entries.at(-1);
   const newCount = current.events.length - (previous ? rounds[previous.round].events.length : 0);
-  find("#phase").textContent = [site, "Decision practice", done ? "Debrief" : "Call " + (index + 1)].join(" · ");
+  const paused = previous && previous.round === index;
+  find("#phase").textContent = [site, done ? "What happened" :
+    "Decision " + (index + 1) + " of " + (rounds.length - 1)].join(" · ");
+  find("#role").textContent = done
+    ? "Your decisions are below. Compare them with the team’s actual records. There is no score."
+    : index === 0
+      ? "You’re managing the shift. Decide whether to keep taking images. Turning off the old search system is a separate decision."
+      : "You’re arranging cover. Can the deputy find an old image and test a restart without help? Decide when to call for backup.";
+  find("#example").hidden = done;
   find("h1").textContent = done ? "What was reasonable at the time?" : current.decision.question;
   find("#situation").textContent = done
-    ? "Review the later evidence against each call. The recorded outcome is one path through the problem."
+    ? "Look for something the team learned later that might have changed your decision."
     : current.decision.context;
   find("#cutoff").textContent = current.at.slice(0, 16).replace("T", " ") + " UTC";
   const left = current.queue.end;
-  find("#count").textContent = (left === null ? "Queue unmeasured" : left + " records need review")
-    + " · " + (previous ? newCount + " new observations" : current.events.length + " observations")
-    + (done ? "" : " · Check the items you used.");
+  find("#records-title").textContent = done ? "The final shift notes" : "1. Choose the facts you used";
+  const waiting = left === null ? "Number waiting unknown" : left === 0 ? "No images waiting" :
+    left + (left === 1 ? " image waiting" : " images waiting");
+  find("#count").textContent = waiting + " · " + (previous && newCount ? newCount + " new notes. " :
+    current.events.length + " shift notes. ") + (done ? "" : "Select one or more, or add your own information below.");
   const list = find("#receipts");
   list.replaceChildren();
   list.tabIndex = 0;
   for (const event of [...current.events].reverse()) {
     const row = node("label", "");
+    if (previous && list.children.length < newCount) row.classList.add("recent");
     if (!done) {
       const check = document.createElement("input");
       check.type = "checkbox";
@@ -429,10 +542,19 @@ function render() {
   list.scrollTop = 0;
   find("#past").replaceChildren();
   entries.forEach((entry, i) => showEntry(entry, i === entries.length - 1));
-  find("#choice h2").textContent = done ? "Review the reasoning" : "Your call";
+  find("#choice h2").textContent = done ? "Review your decisions" :
+    paused ? "2. Add a second opinion" : "2. Make your decision";
+  find("#handoff").hidden = !previous;
+  find("#continue").hidden = !paused;
+  find("#final-save").hidden = !done;
+  find("#saved-count").textContent = entries.length + (entries.length === 1 ? " decision recorded" : " decisions recorded");
+  find("#saved-info").textContent = paused
+    ? "You can continue without retyping. For another opinion, download the handoff or add a response below."
+    : done ? "Your download includes the final review below." : "Download a copy now, or finish the next decision first.";
+  find("#sharing").open = !!paused;
   find("#supplement").hidden = form.hidden = find("#selection").hidden = done;
   find("#review").hidden = !done;
-  find("#save").hidden = entries.length === 0;
+
   find("#resume").hidden = entries.length !== 0;
   find("#error").textContent = "";
   renderNotes();
@@ -440,6 +562,42 @@ function render() {
   window.scrollTo(0, 0);
 }
 
+function hasWriting() {
+  return notes.length || [...document.querySelectorAll("form textarea,form input")]
+    .some(el => el.value.trim());
+}
+function hasDraft() {
+  return refs().length > 0 || Boolean(hasWriting());
+}
+function updateDraft() {
+  const editing = !!hasDraft();
+  find("#draft").hidden = !editing;
+  find("#draft").textContent = !editing ? "" : hasWriting()
+    ? "Record your unfinished response below, or discard it before downloading or continuing."
+    : "Uncheck the notes you selected to continue with the recorded decision, or add a second opinion below.";
+  find("#discard").hidden = !editing;
+  find("#discard").textContent = hasWriting() ? "Discard unfinished response" : "Clear selection";
+  find("#save").disabled = find("#continue").disabled = editing;
+}
+form.oninput = context.oninput = updateDraft;
+find("#discard").onclick = () => {
+  if (hasWriting() && !confirm("Discard your unfinished response and extra notes? Recorded decisions will stay.")) return;
+  notes = [];
+  form.reset();
+  context.reset();
+  guidance();
+  render();
+  statusLine.textContent = "Response cleared. All recorded decisions are still here.";
+};
+find("#continue").onclick = () => {
+  const latest = entries.at(-1);
+  if (hasDraft() || !latest || latest.round !== index || latest.advance) return;
+  // Moving the exercise forward preserves the author, reasoning, references and choice.
+  latest.advance = true;
+  index++;
+  statusLine.textContent = "Continuing with the decision already recorded. No second answer needed.";
+  render();
+};
 function guidance() { find("#guide").textContent = hints[find("#kind").value]; }
 function fields(source) {
   return Object.fromEntries([...new FormData(source)].map(([key, value]) => [key, value.trim()]));
@@ -468,11 +626,12 @@ form.onsubmit = event => {
   event.preventDefault();
   if (!filled(form)) return;
   if ([...context.querySelectorAll("textarea")].some(el => el.value.trim())) {
-    find("#error").textContent = "Add the unfinished context to this call or clear its fields first.";
+    find("#error").textContent = "Finish adding your extra information, or clear those fields first.";
+    context.scrollIntoView({block: "center"});
     return;
   }
   if (!refs().length && !notes.length) {
-    find("#error").textContent = "Cite a shift observation or add context about what you cannot observe.";
+    find("#error").textContent = "Choose at least one shift note or add your own information before recording this decision.";
     return;
   }
   const advance = event.submitter?.value !== "stay";
@@ -480,8 +639,7 @@ form.onsubmit = event => {
   if (advance) index++;
   notes = [];
   form.reset();
-  statusLine.textContent = advance ? "Decision saved for this session. See what changed below."
-    : "Same checkpoint. Another operator can add a competing account or download the record to continue later.";
+  statusLine.textContent = "";
   render();
 };
 
@@ -522,8 +680,7 @@ file.onchange = async () => {
     if (selected.size > 2_000_000) throw Error();
     const data = JSON.parse(await selected.text());
     if (!validate(data)) throw Error();
-    if (entries.length || refs().length || notes.length ||
-        [...document.querySelectorAll("textarea,input[type=text],input[name]")].some(el => el.value.trim())) {
+    if (entries.length || hasDraft() || review.value.trim()) {
       statusLine.textContent = "Open a blank copy of the exercise to import a handoff without losing your draft.";
       return;
     }
@@ -538,7 +695,8 @@ file.onchange = async () => {
     file.value = "";
   }
 };
-find("#save").onclick = () => {
+find("#save").onclick = find("#final-save").onclick = () => {
+  if (hasDraft()) { updateDraft(); return; }
   const record = {edition, entries, index, reflection: review.value};
   const blob = new Blob([JSON.stringify(record, null, 2)], {type:"application/json"});
   if (!validate(record) || blob.size > 2_000_000) {
@@ -550,8 +708,15 @@ find("#save").onclick = () => {
   link.download = "judgment-handoff-" + entries.length + ".json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-  statusLine.textContent = "Exported recorded calls and reflection. Add a new call to include draft notes.";
+  statusLine.textContent = "Look in Downloads for " + link.download + ". Send it with this exercise folder.";
+  statusLine.scrollIntoView({block: "center"});
 };
+for (const [id, task] of Object.entries(work)) {
+  const row = node("li", "");
+  const {owner, test} = responsibilities[id];
+  row.append(node("strong", task.name + " · " + owner), node("p", test));
+  find("#duties ul").append(row);
+}
 guidance();
 render();
 </script>

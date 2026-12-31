@@ -4,13 +4,18 @@ A coordinator has left. The team needs to send a delivery again. Can you find ou
 
 ## Check sources in the browser
 
-Run `python3 desk.py` in the project folder and open the printed link. Use fictional questions only. The desk saves recent questions on this computer.
+The fastest way to see the example is to open `START HERE.html` in the extracted folder. To ask questions yourself, open the full project and run `python3 desk.py` (Windows PowerShell, `py -3 desk.py`). Open the printed link. The desk keeps a local history. Use fictional questions only.
 
-1. Ask “Who can approve a retry?” The first answer directs you to the contracts desk.
-2. Choose **Import simulated reply** and ask again. The new record names the duty superintendent through June 2032. The exercise takes place in April 2032.
-3. Compare the two answers. The first record still shows what was unknown. You now know whom to ask. The delivery still needs written approval.
+1. Choose **Look up answer** for the suggested question. With a fresh set of records the first answer directs you to the contracts desk.
+2. Choose **Import simulated reply**. The existing answer stays on screen. Choose **Look up answer** again to check the updated documents.
+3. The new answer names the duty superintendent for 10 April through 30 June 2032. The exercise takes place on 10 April. You still need written approval for this specific delivery.
+4. Choose the first question in the history to see the original answer. **Check again** performs a new search and adds a separate entry.
 
-Try asking how much a retry costs. A matching passage may give you a lead. Check whether it actually answers the question.
+To pick up where you left off, use **Reopen last answer and recent checks**. This shows up to eight recent checks without creating a new one. If you already imported the reply, it stays available across restarts. Use the [temporary workspace](console.md) to practice again from the beginning without touching saved work.
+
+Try asking how much a retry costs. A matching passage can point you toward the right document even when the price is missing.
+
+![The office has a previous approver’s departure message but still needs a current name](desk.png)
 
 ## What each record proves
 

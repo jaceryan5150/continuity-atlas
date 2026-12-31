@@ -45,6 +45,16 @@ class PackageTests(unittest.TestCase):
                         self.assertTrue(script.startswith(b"#!/bin/sh\n"))
                         self.assertTrue(archive.getinfo(prefix + launcher).external_attr >> 16 & 0o111)
 
+    def test_browser_only_bundle_has_just_the_three_examples_and_license(self):
+        with redirect_stdout(io.StringIO()), patch.object(package, "smoke") as smoke:
+            package.main(["--target", "office"], self.root)
+            smoke.assert_not_called()
+        with ZipFile(self.root / "build/continuity-atlas-office.zip") as archive:
+            names = ("START HERE.html", "demo/index.html", "demo/judgment.html", "LICENSE")
+            self.assertCountEqual(archive.namelist(), ["continuity-atlas/" + name for name in names])
+            for name in names:
+                self.assertEqual(archive.read("continuity-atlas/" + name), (self.root / name).read_bytes())
+
     def test_linked_source_is_refused(self):
         source = self.root / "start.py"
         source.rename(self.root / "elsewhere")

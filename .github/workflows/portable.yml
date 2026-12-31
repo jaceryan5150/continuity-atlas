@@ -40,10 +40,12 @@ jobs:
         run: python run.py --step 2 --away
       - name: Read back the five outputs across all checkpoints and staffing scenarios
         run: python validate.py
-      - name: Check the judgment exercise in Chrome
+      - name: Check the three offline exercises in Chrome
         run: python ci/rehearsal_smoke.py
       - name: Package and run the extracted platform launcher
-        run: python ci/package.py
+        run: |
+          python ci/package.py
+          python ci/package.py --target office
       - name: Verify and install Zellij 0.44.3 in the runner's temporary directory
         shell: bash
         run: |

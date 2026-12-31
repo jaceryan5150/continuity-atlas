@@ -110,7 +110,7 @@ def main():
                     tour(Path(tmp))
                 else:
                     print("Temporary session. This session ends when you stop the server.")
-                    serve(Path(tmp) / "desk.sqlite3", "lanes")
+                    serve(Path(tmp) / "desk.sqlite3", "lanes", temporary=True)
         else:
             serve(STATE / "desk.sqlite3", "lanes")
     except KeyboardInterrupt:

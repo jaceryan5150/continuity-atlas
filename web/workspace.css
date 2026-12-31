@@ -59,3 +59,9 @@ aside h2 { margin:0 }
   #desk { font-size:12px }
   .mast { gap:6px }
 }
+#rows .jump { display:inline-block; margin-top:7px; font-weight:600 }
+#respond .compose { flex-wrap:wrap }
+#respond input { min-width:min(100%,220px) }
+@media (max-width:660px) {
+  #desk { white-space:normal; text-align:right }
+}

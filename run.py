@@ -63,6 +63,9 @@ def render_judgment(case):
                for key, task in case.actions.items()}
     content = {"name": case.name, "rounds": judgment_frames(case), "work": context}
     content["edition"] = hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+    # Additional labels explain existing tasks. Keep earlier decision records importable.
+    content["responsibilities"] = {key: {"owner": item["owner"], "test": item["test"]}
+                                   for key, item in case.actions.items()}
     encoded = json.dumps(content, separators=(",", ":")).replace("<", r"\u003c")
     return (screen.replace("/* STYLE */", css)
             .replace("/* APP */", (ROOT / "web/judgment.js").read_text(encoding="utf-8"))
@@ -148,14 +151,44 @@ def build(folder, destination, step, away):
     return snapshot
 
 
+def render_welcome():
+    """Use exactly the same reviewed excerpts and answers as the live sample."""
+    import research
+
+    question = "Who can approve sending the file again?"
+    sample = {stage: research.lookup(question, research.read_excerpts(research.ARCHIVE, include))
+              for stage, include in (("before", False), ("after", True))}
+    template = (ROOT / "web/welcome.html").read_text(encoding="utf-8")
+    return template.replace("/* SAMPLE */", json.dumps(sample).replace("<", r"\u003c"))
+
+
+def refresh_demos():
+    welcome = render_welcome()
+    destination = ROOT / "demo"
+    destination.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory() as temp:
+        build(ROOT / "case", Path(temp), 2, False)
+        for name in ("index.html", "judgment.html"):
+            html = (Path(temp) / name).read_text(encoding="utf-8")
+            (destination / name).write_text(html, encoding="utf-8", newline="\n")
+    (ROOT / "START HERE.html").write_text(welcome, encoding="utf-8", newline="\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", type=Path, default=ROOT / "case", help="trusted synthetic case folder")
     parser.add_argument("--out", type=Path, default=ROOT / "build")
     parser.add_argument("--step", type=int, default=2, help="checkpoint for the shift plan and bulletin")
-    parser.add_argument("--away", action="store_true", help="model an absent lead from this checkpoint")
+    parser.add_argument("--away", action="store_true", help="model the lead leaving at the selected checkpoint")
+    parser.add_argument("--refresh-demos", action="store_true",
+                        help="regenerate only the three bundled examples from the standard sample")
     args = parser.parse_args()
     try:
+        if args.refresh_demos:
+            if args.case != ROOT / "case" or args.out != ROOT / "build" or args.step != 2 or args.away:
+                parser.error("--refresh-demos uses only the bundled case and default options")
+            refresh_demos()
+            return
         data = build(args.case, args.out, args.step, args.away)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         parser.exit(1, f"Build refused: {exc}\n")

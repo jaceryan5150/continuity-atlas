@@ -25,13 +25,14 @@ case/events.jsonl case/first_read.csv case/instrument.csv case/mission.json
 case/replay.csv case/updates.json
 ci/get_zellij.py ci/package.py ci/rehearsal_smoke.py ci/zellij_smoke.py
 docs/console.md docs/decision.png docs/design.md docs/judgment.md docs/desk.png docs/platforms.md docs/preview.png
-docs/research.md docs/workshop.md docs/workspace.png
+docs/research.md docs/workshop.md docs/workspace.png docs/welcome.png
 tests/test_console.py tests/test_desk.py tests/test_outputs.py tests/test_package.py
 tests/test_projects.py tests/test_replay.py tests/test_start.py tests/test_validate.py tests/test_workspace.py
-web/judgment.css web/judgment.html web/judgment.js
+web/welcome.html web/judgment.css web/judgment.html web/judgment.js
 web/app.js web/desk.css web/desk.html web/desk.js web/page.html web/style.css
 web/workspace.css web/workspace.html web/workspace.js
-""".split()
+""".split() + ["START HERE.html"]
+OFFICE = ("START HERE.html", "demo/index.html", "demo/judgment.html", "LICENSE")
 
 POSIX = b'''#!/bin/sh
 exec python3 -X utf8 "$(dirname "$0")/start.py" "$@"
@@ -60,10 +61,13 @@ def source_bytes(root, name):
 
 
 def build(target, output, root=ROOT):
-    launcher = LAUNCHERS[target]
-    files = {name: source_bytes(root, name) for name in FILES}
-    files["lanes.json"] = b"[]\n"
-    files[launcher] = WINDOWS if target == "windows" else POSIX
+    names = OFFICE if target == "office" else FILES
+    files = {name: source_bytes(root, name) for name in names}
+    launcher = None
+    if target != "office":
+        launcher = LAUNCHERS[target]
+        files["lanes.json"] = b"[]\n"
+        files[launcher] = WINDOWS if target == "windows" else POSIX
     with ZipFile(output, "w") as archive:
         for name, content in sorted(files.items()):
             entry = ZipInfo(f"{FOLDER}/{name}")
@@ -109,7 +113,7 @@ def smoke(path):
 
 def main(argv=None, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=LAUNCHERS, default=HOST)
+    parser.add_argument("--target", choices=[*LAUNCHERS, 'office'], default=HOST)
     target = parser.parse_args(argv).target
     if not target:
         parser.error("Choose a target for cross-packaging on this host")
@@ -121,7 +125,8 @@ def main(argv=None, root=ROOT):
         if target == HOST:
             smoke(candidate)
         candidate.replace(output)
-    print(output, "(native checks passed)" if target == HOST else "(built only, foreign target)")
+    message = "(native checks passed)" if target == HOST else "(built only, foreign target)"
+    print(output, "(offline exercises)" if target == "office" else message)
 
 
 if __name__ == "__main__":

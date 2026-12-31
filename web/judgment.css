@@ -54,3 +54,27 @@ textarea:focus-visible { outline:3px solid #4598f7; outline-offset:2px }
 #related p { font-size:14px; margin:5px 0 }
 #related button { text-align:left; font-size:13px; color:var(--green); margin-top:8px; display:block; text-decoration:underline }
 #related h3,#past h3 { margin:5px 0 }
+#orient { display:flex; align-items:baseline; gap:12px 24px; margin:-8px 0 18px; padding:12px 16px; background:#e6efea; border-radius:10px; flex-wrap:wrap }
+#role { flex:1 1 440px; font-size:15px }
+#example,#duties { font-size:14px; max-width:100% }
+#example[open],#duties[open] { flex-basis:100% }
+#example p,#sharing p { margin:8px 0; max-width:84ch }
+#duties li { margin:8px 0 }
+#duties ul { padding-left:20px }
+#duties summary,#example summary,#handoff summary,#related summary { cursor:pointer; color:var(--green); font-weight:600 }
+#handoff { background:white; padding:18px 22px; border:1px solid #9fbdb1; border-radius:12px; margin-bottom:16px }
+#handoff .actions { display:flex; gap:9px; flex-wrap:wrap; flex-shrink:0; max-width:100% }
+#sharing { font-size:14px; margin-top:10px }
+#save,#continue,#final-save { padding:12px 15px; font-weight:650; border-radius:8px; margin:0 }
+#continue,#final-save { background:var(--green); color:white }
+#handoff button:disabled { opacity:.55; cursor:default }
+#draft { margin-top:10px; color:#943314 }
+#receipts .recent .summary:before { content:"New · "; color:var(--green); font-weight:700 }
+#related details { margin:10px 0 }
+#related summary { font-size:14px }
+#related h3 { margin-top:10px }
+#past button { margin-top:6px }
+#choice .sub { font-size:14px }
+#choice label { margin:12px 0 }
+@media(max-width:1020px) { #handoff .pair { flex-wrap:wrap } }
+@media(max-width:650px) { #orient { margin-top:0 } #handoff { padding:14px } #receipts { max-height:330px } .columns { gap:14px } }

@@ -65,6 +65,18 @@ class ReadbackTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.verify()
 
+    def test_wrong_responsibility_or_test_is_rejected(self):
+        path = self.folder / "judgment.html"
+        page = path.read_text(encoding="utf-8")
+        payload = page.split('id="scenario">')[1].split("</script>")[0]
+        for field in ("owner", "test"):
+            with self.subTest(field=field):
+                model = json.loads(payload)
+                model["responsibilities"]["drill"][field] = "Changed"
+                path.write_text(page.replace(payload, json.dumps(model)), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "responsibilities"):
+                    self.verify()
+
     def test_changed_scenario_and_future_round_evidence(self):
         for name, element in (("index.html", "case"), ("judgment.html", "scenario")):
             with self.subTest(name=name):

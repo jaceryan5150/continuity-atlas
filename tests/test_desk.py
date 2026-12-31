@@ -97,3 +97,63 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(fetch("/ask")[0], 403)
         self.assertEqual(fetch("/ask", key, "https://untrusted.invalid")[0], 403)
         self.assertEqual(fetch("/ask", key)[0], 200)
+
+    def test_resend_question_and_scope(self):
+        for question in ["Who can approve sending the file again?", "Who may authorize resending this file?",
+                         "Who approves a resend?"]:
+            self.assertEqual(request(self.path, question)["status"], "Open question")
+        request(self.path, admit_reply=True)
+        answer = request(self.path, "Who can approve sending the file again?")
+        self.assertEqual(answer["status"], "Supported")
+        self.assertIn("on hold", answer["next"])
+        self.assertIn("original delivery ID", answer["next"])
+        for question in ["Did they approve resending this file?", "Who can approve sending the file again in July?",
+                         "Who can approve sending the payroll file again?", "Can I resend this file?"]:
+            self.assertEqual(request(self.path, question)["status"], "No match")
+
+    def test_record_reopens_without_a_lookup_or_unrelated_history(self):
+        prior = request(self.path, "Who can approve a retry?")
+        request(self.path, "Unrelated private question")
+        request(self.path, admit_reply=True)
+        httpd, key = server(self.path, temporary=True)
+        worker = Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.02})
+        worker.start()
+        self.addCleanup(httpd.server_close)
+        self.addCleanup(worker.join)
+        self.addCleanup(httpd.shutdown)
+
+        def fetch(data, token=key, path="/record", method="POST"):
+            conn = http.client.HTTPConnection(*httpd.server_address, timeout=3)
+            try:
+                conn.request(method, path, json.dumps(data), {
+                    "Content-Type": "application/json", "Authorization": "Bearer " + token})
+                response = conn.getresponse()
+                return response.status, json.loads(response.read())
+            finally:
+                conn.close()
+
+        self.assertTrue(fetch({"action": "config"}, path="/lane")[1]["temporary"])
+        state = fetch({"action": "history", "lane": "investigation"}, path="/lane")[1]
+        self.assertEqual(state["sources"], {"revision": 2, "has_reply": True})
+        self.assertEqual(fetch({}, token="", path="/recent")[0], 403)
+        self.assertEqual(fetch({"id": 1}, path="/recent")[0], 400)
+        status, history = fetch({}, path="/recent")
+        self.assertEqual(status, 200)
+        self.assertEqual([row["id"] for row in history["log"]], [2, 1])
+        self.assertFalse(history["can_import"])
+        self.assertEqual(fetch({"id": 1}, token="")[0], 403)
+        self.assertEqual(fetch({"id": 1}, method="GET")[0], 404)
+        self.assertEqual(fetch({"id": 1}, path="/record?all")[0], 404)
+        for invalid in [[], {}, {"id": True}, {"id": "1"}, {"id": 1.0}, {"id": 0}, {"id": 2**63},
+                        {"id": 1, "question": "private"}]:
+            self.assertEqual(fetch(invalid)[0], 400)
+        self.assertEqual(fetch({"id": 3})[0], 404)
+        code, saved = fetch({"id": 1})
+        self.assertEqual(code, 200)
+        self.assertEqual(saved["citations"], prior["sources"])
+        self.assertEqual(saved["finding"], prior["answer"])
+        self.assertEqual(saved["revision"], 1)
+        self.assertNotIn("question", saved)
+        self.assertNotIn("log", saved)
+        self.assertNotIn("Unrelated", json.dumps(saved))
+        self.assertEqual(request(self.path, "Who can approve a retry?")["log"][0]["id"], 3)

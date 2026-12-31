@@ -62,19 +62,26 @@ def lookup(question, passages):
     response = {"status": "Supported", "next": ""}
     if re.fullmatch(
         r"who (?:(?:can |may )(?:approve|authori[sz]e)|approves|authori[sz]es|signs off on) "
-        r"(?:(?:a|an|the|our|this) )?(?:mica ferry )?(?:export )?(?:retry|retries|redelivery)"
-        r"(?: for mica ferry)?|who is the (?:mica ferry )?retry (?:approver|signatory)", normalized
+        r"(?:(?:(?:a|an|the|our|this) )?(?:mica ferry )?(?:export )?(?:retry|retries|redelivery|resend)"
+        r"(?: for mica ferry)?|sending (?:a|the|this|our) (?:mica ferry )?file again"
+        r"|resending (?:a|the|this|our) (?:mica ferry )?file)"
+        r"|who is the (?:mica ferry )?retry (?:approver|signatory)", normalized
     ):
         if "roster" in passages:
-            keys = ["roster", "requirement", "former"]
+            keys = ["roster", "requirement", "locate", "former"]
             response["answer"] = passages["roster"]["quote"]
-            response["next"] = "Request written approval for this delivery ID. Check the register again after the stated term."
+            response["next"] = (
+                "Keep the resend on hold. Ask the operator to open Transfers > History "
+                "in the instrument console and copy the original delivery ID. "
+                "Confirm the date is covered and request written approval for that ID. "
+                "Check the register again for dates outside this period."
+            )
         else:
             keys = ["requirement", "practice", "former", "routing"]
             response.update({
                 "status": "Open question",
-                "answer": "The terms require a designated signatory. The earlier approver left, and the current role is undocumented.",
-                "next": "Ask the contracts desk for the signed register covering this delivery date. Who can authorize the retry, and when does their authority expire?",
+                "answer": "The vendor needs approval from an authorized person. The usual approver left. These records don’t say who took over.",
+                "next": "Ask the contracts desk for the signed list of approvers. Who can approve a resend for this delivery date?",
             })
     elif re.fullmatch(
         r"how long (?:are (?:the )?(?:calibration )?bundles (?:retained|kept)|"
@@ -111,7 +118,7 @@ def lookup(question, passages):
         response.update({
             "status": "No match",
             "answer": "There is no reviewed answer to this question. Any related excerpts are leads.",
-            "next": "Record the missing fact and ask the contracts desk for a dated source.",
+            "next": "Try one of the sample questions. If a fact is missing, ask the contracts desk for a dated source.",
         })
     response["sources"] = [passages[key] for key in keys]
     return response
@@ -147,6 +154,11 @@ def refresh(db, admit_reply=False, folder=ARCHIVE):
     return result.lastrowid, passages
 
 
+def recent_checks(db):
+    rows = db.execute("SELECT id, question, status, revision FROM journal ORDER BY id DESC LIMIT 8")
+    return [dict(zip(("id", "question", "status", "revision"), row)) for row in rows]
+
+
 def request(path, question=None, *, admit_reply=False, folder=ARCHIVE, actor="desk/operator"):
     if question is not None:
         require(isinstance(question, str) and question.strip() and len(question) <= MAX_QUESTION, "Enter a short question")
@@ -163,9 +175,7 @@ def request(path, question=None, *, admit_reply=False, folder=ARCHIVE, actor="de
             result["actor"] = actor
             db.execute("INSERT INTO journal (revision, question, status, response) VALUES (?,?,?,?)",
                        (revision, question, result["status"], json.dumps(result)))
-            db.row_factory = sqlite3.Row
-            rows = db.execute("SELECT id, question, status, revision FROM journal ORDER BY id DESC LIMIT 8")
-            return {**result, "revision": revision, "question": question, "log": [dict(row) for row in rows],
+            return {**result, "revision": revision, "question": question, "log": recent_checks(db),
                     "can_import": "roster" not in passages}
     finally:
         db.close()

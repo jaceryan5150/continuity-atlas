@@ -70,7 +70,11 @@ def check(folder: Path, case: Case, snapshot: dict, approved: list) -> None:
                 and exact(model["steps"][step - 1][int(model["away"])], snapshot),
                 "Incorrect index.html scenario")
 
-        rounds = embedded(folder / "judgment.html", "scenario")["rounds"]
+        exercise = embedded(folder / "judgment.html", "scenario")
+        responsibilities = {key: {field: task[field] for field in ("owner", "test")}
+                            for key, task in case.actions.items()}
+        require(exact(exercise["responsibilities"], responsibilities), "Incorrect judgment.html responsibilities")
+        rounds = exercise["rounds"]
         checkpoints = [s for s in case.steps if "decision" in s or s is case.steps[-1]]
         require(len(rounds) == len(checkpoints), "Incorrect judgment.html round count")
         for frame, checkpoint in zip(rounds, checkpoints):

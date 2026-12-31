@@ -7,7 +7,7 @@ import shutil
 import tempfile
 import unittest
 
-from run import ROOT, build, judgment_frames
+from run import ROOT, build, judgment_frames, render_welcome
 from atlas import Case
 
 
@@ -23,6 +23,18 @@ class OutputTests(unittest.TestCase):
         for name in ("index.html", "judgment.html"):
             expected = (self.output / name).read_text(encoding="utf-8")
             self.assertEqual((ROOT / "demo" / name).read_text(encoding="utf-8"), expected)
+
+    def test_welcome_uses_the_reviewed_answers_and_only_links_bundled_demos(self):
+        page = (ROOT / "START HERE.html").read_text(encoding="utf-8")
+        self.assertEqual(page, render_welcome())
+        sample = json.loads(page.split('id="sample">')[1].split("</script>")[0])
+        self.assertEqual(sample["before"]["status"], "Open question")
+        self.assertEqual(sample["after"]["status"], "Supported")
+        self.assertNotIn("duty superintendent", str(sample["before"]))
+        self.assertIn("duty superintendent", sample["after"]["answer"])
+        self.assertIn("written approval", sample["after"]["next"])
+        self.assertIn('href="demo/index.html"', page)
+        self.assertIn('href="demo/judgment.html"', page)
 
     def test_handoff_stops_at_the_selected_checkpoint(self):
         build(self.case, self.output, 2, True)
