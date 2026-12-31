@@ -1,0 +1,102 @@
+{
+  "basis": "373ac6ab6799402139f562134e52f7e429084e5476cdbcfab1ccf1dbd4642a31",
+  "opening": [
+    {
+      "actor": "Sam · sample shift lead",
+      "call": "Keep open",
+      "reason": "The minibus is pencilled in for the same evening. It has 12 seats for 18 guests, and the diary leaves the driver’s approval open.",
+      "next": "Ask the transport desk to confirm the driver, pickup point and seats back to town for all 18 after 22:05.",
+      "counter": "d05"
+    },
+    {
+      "actor": "Sam · sample shift lead",
+      "call": "Keep open",
+      "reason": "The 36 seats are for a lecture. With worktables, the plan shows 24 places for 28 participants in one session.",
+      "next": "Ask the hall attendant and organizer for a plan that gives every participant a worktable seat on 21 May.",
+      "counter": ""
+    },
+    {
+      "actor": "Sam · sample shift lead",
+      "call": "Keep open",
+      "reason": "Eleven available packs give us 22 dials for 24 children. The van can lend four, but I see no record of pickup.",
+      "next": "Name a runner to collect the loan before the van leaves at 08:30 on 16 May. Count 24 usable dials before the activity.",
+      "counter": "d14"
+    },
+    {
+      "actor": "Sam · sample shift lead",
+      "call": "Keep open",
+      "reason": "The cases need a receiving room signature. The South desk can only take parcels without one. The records give a delivery date but no event date.",
+      "next": "Confirm which receiving employee can unlock the room and sign between 10:30 and 11:30 on 17 May, or agree a new slot with the driver.",
+      "counter": "d18"
+    },
+    {
+      "actor": "Sam · sample shift lead",
+      "call": "Set aside",
+      "reason": "I’d set aside the wider claim about all schedules. The urgent issue is the 16 May upload. It must finish before 09:00 local time, but scanning is due to finish at 10:30.",
+      "next": "Ask the scanner operator for a plan to finish uploading before 09:00 or get a later cutoff in writing from Skyline.",
+      "counter": ""
+    }
+  ],
+  "arrivals": [
+    {
+      "file": "01-overtime.pdf",
+      "sha256": "c53ed2a47299f1c0b123a0242d33dc58c56930920faaafd1c593f81b44ea0e18",
+      "text": "Aster Vale Observatory 16 May 2032 VISITOR TRANSPORT Minibus overtime approval The driver signed the overtime slip and the transport desk allocated the minibus to the 18 May Late Light walk. The minibus will make one trip only, leaving the dome for town at 22:30 after the last North Gate shuttle. It has 12 guest seats for the 18 guests booked on the walk. SIGNED BY DRIVER Duty driver 07 / 16 May 2032 FICTIONAL TRAINING RECORD 1/1",
+      "kind": "PDF",
+      "title": "Minibus overtime approval",
+      "date": "2032-05-16",
+      "change": "The driver signed and the minibus is booked. Its one trip covers 12 of the 18 guests.",
+      "open": "Ask transport to confirm a ride from the dome to town for the other 6 after 22:05."
+    },
+    {
+      "file": "02-garden.md",
+      "sha256": "57af2c2cdc09e5159da64df0704444d1a7d5180895175b2c39a20708fdb9d078",
+      "text": "# Garden shed keys 16 May 2032 The spare key for the garden shed is back on its hook in the grounds cupboard. We put a green ring on it so the gardeners can tell it apart from the greenhouse key.",
+      "kind": "Note",
+      "title": "Garden shed keys",
+      "date": "2032-05-16",
+      "change": "The grounds team returned the spare shed key and marked it green.",
+      "open": ""
+    },
+    {
+      "file": "03-van.eml",
+      "sha256": "63c517d963877870239515923999fb1a8e6ae06d5acbf0721dbb8ec09f438592",
+      "text": "We have confirmed a separate van with 6 guest seats for the remaining 6 guests on the 18 May Late Light walk. The van will leave the dome for town at 22:30 alongside the minibus.",
+      "kind": "Email",
+      "title": "Extra van for the Late Light walk",
+      "date": "2032-05-17",
+      "change": "The separate van adds 6 seats. Together the two vehicles now cover all 18 bookings on paper.",
+      "open": "Check that all 18 guests received the new pickup details for 22:30 at the dome instead of North Gate."
+    },
+    {
+      "file": "04-forward.eml",
+      "sha256": "c96f9450099b8a8f7d04eea5edfc455e5d889d40eac56e891ce02e7a797ddd62",
+      "text": "We have confirmed a separate van with 6 guest seats for the remaining 6 guests on the 18 May Late Light walk. The van will leave the dome for town at 22:30 alongside the minibus.",
+      "kind": "Email",
+      "title": "Fwd: Extra van for the Late Light walk",
+      "date": "2032-05-17",
+      "change": "This forwards the same van booking. The seat count stays at 18.",
+      "open": ""
+    },
+    {
+      "file": "05-withdrawal.md",
+      "sha256": "b0621b48afdc7c857baeaf1325b8171a149b90bfd5b89e79242954b2e2ff1314",
+      "text": "# Transport desk handover 18 May 2032 The transport desk has withdrawn the van and all 6 extra seats for the 18 May Late Light walk after a breakdown. The 22:30 minibus from the dome to town still has 12 guest seats for the 18 booked guests.",
+      "kind": "Note",
+      "title": "Transport desk handover",
+      "date": "2032-05-18",
+      "change": "The van has been withdrawn. Only the 12 minibus seats remain confirmed, leaving 6 guests without a confirmed ride.",
+      "open": "Get written confirmation of 6 replacement seats after 22:05 and send the revised pickup details to the guests."
+    },
+    {
+      "file": "06-worktables.eml",
+      "sha256": "89746bf6bc419221fd909aa50dc537239c5163baa714e1b784397c0c2490549c",
+      "text": "We have split the 21 May Meteor workshop in Corona Hall into two sessions of 14 participants each, at 10:00 and 14:00. Each participant still needs a seat at a worktable. We are waiting for the hall attendant to confirm the actual setup for both sessions.",
+      "kind": "Email",
+      "title": "Corona Hall worktables for the Meteor workshop",
+      "date": "2032-05-18",
+      "change": "The organizer split the workshop into two groups of 14. Each fits the 24 worktable places on the plan.",
+      "open": "Ask the hall attendant to confirm 14 worktable seats are ready for each session at 10:00 and 14:00 on 21 May."
+    }
+  ]
+}

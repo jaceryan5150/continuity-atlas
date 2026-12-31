@@ -6,6 +6,9 @@ const online = location.protocol === "http:" && location.hostname === "127.0.0.1
 const token = online && /^#[a-zA-Z0-9_-]{43}$/.test(location.hash) ? location.hash.slice(1) : "";
 if (token) history.replaceState(null, "", location.pathname);
 
+const modelAvailable = token && sample.modelEnabled;
+let watcher;
+
 function element(tag, text, className) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -174,6 +177,7 @@ function showQuestion() {
   get("review").hidden = !q;
   if (!q) return;
   const {item, second} = q;
+  get("follow-suggestion").hidden = !sample.follow || active === runs[0];
   get("who").textContent = (active.saved ? "Saved AI suggestion" : "Local AI suggestion") + " · Unverified";
   for (const key of ["question","why","doubt","test"]) get(key).textContent = item[key];
   showLeads(item);
@@ -199,7 +203,7 @@ function showHistory() {
     if (entry.response) {
       box.append(element("p", entry.counter ? "Compared your objection with the cited records and your selection." :
         "Reread the whole collection.", "hint"), reply(entry.response));
-    } else if (token) {
+    } else if (modelAvailable) {
       const ask = button("Ask the local AI to reconsider", () => reconsider(entry));
       ask.className = "link ask";
       ask.disabled = busy;
@@ -226,6 +230,10 @@ get("objection").onsubmit = event => {
     get("reason").reportValidity();
     return;
   }
+  if (watcher && active === runs[0]) {
+    watcher.challenge(entry);
+    return;
+  }
   current().challenges.push(entry);
   current().draft = {};
   get("objection").reset();
@@ -248,7 +256,7 @@ get("browse").onclick = () => {
 
 // Each request is independent. Retain the original even when a later reading fails.
 async function request(path, data, apply, onStatus) {
-  if (!token || busy) return;
+  if (!modelAvailable || busy) return;
   busy = true;
   for (const node of document.querySelectorAll("#scan,.ask,#note")) node.disabled = true;
   get("status").textContent = "Reading the fictional files locally. This can take a few minutes.";
@@ -344,6 +352,7 @@ function handoff() {
       if (doc.sha256) lines.push("SHA-256 · " + doc.sha256);
     }
   }
+  if (watcher) lines.push(watcher.notes());
   return lines.join("\n") + "\n";
 }
 
@@ -358,11 +367,14 @@ get("download").onclick = () => {
 
 const counts = new Map();
 for (const doc of sample.documents) counts.set(doc.kind, (counts.get(doc.kind) || 0) + 1);
+if (sample.inbox) {
+  get("saved").textContent = "Download before you close the page to keep separate model readings. The follow-up history saves with the workspace.";
+}
 get("inventory").textContent = "Fictional files · " + Array.from(counts, ([kind, n]) => n + " " + kind + (n === 1 ? "" : "s")).join(" · ");
 get("copies").textContent = sample.documents.length + " original files · " +
   (sample.documents.length - Object.keys(sample.copies).length) + " distinct texts · Copies count once";
 get("skeptic").textContent = sample.challenge;
-if (token) {
+if (modelAvailable) {
   get("live").hidden = false;
   get("mode").textContent = "Saved readings · Local AI available";
   get("help").textContent += " After recording a challenge, you can ask the local AI to reconsider it.";

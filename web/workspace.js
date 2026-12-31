@@ -46,7 +46,7 @@ function loadExample() {
   updateDestination();
 }
 
-function initialize({project, lanes: names, temporary, local_model}) {
+function initialize({project, lanes: names, temporary, local_model, watching}) {
   lanes = names;
   demo = project === null;
   lane = demo ? "migration" : lanes[0];
@@ -59,7 +59,8 @@ function initialize({project, lanes: names, temporary, local_model}) {
     find("#desk").href = "/desk#" + key;
     find("#desk").hidden = false;
     find("#morning").hidden = false;
-    find("#discovery").href = "/discovery" + (local_model ? "#" + key : "");
+    find("#discovery").href = "/discovery" + (local_model || watching ? "#" + key : "");
+    if (watching) find("#discovery").textContent = "Review new records ↗";
     find("#discovery").hidden = false;
     find("#example").addEventListener("click", loadExample);
     find("#check").addEventListener("click", () => sync(lane, "check", {thread: selected}));

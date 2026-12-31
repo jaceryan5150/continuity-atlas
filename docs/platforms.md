@@ -26,6 +26,8 @@ If the extractor drops the executable bit, run `sh ./atlas.sh --tour` on Linux o
 
 To generate new questions in [Discovery](discovery.md), follow its setup guide and add `--fresh --local-model` to the browser command above. This starts a temporary sample session and uses Ollama on your computer at `127.0.0.1:11434` when you request a new reading. Use fictional material only. Custom projects cannot use this option.
 
+Use `--inbox arrivals` on the browser command to [review the follow-up files](changes.md). For PDFs in a live folder, install Poppler with `pdftotext` on PATH. The offline replay includes their text.
+
 ## What the checks establish
 
 The workflow in `.github/workflows/portable.yml` runs for pushes to main, pull requests targeting main and manual dispatches. Each of the three hosted runners uses Python 3.12. Jobs run independently. Open the **Portable exercise** run in Actions and read the individual steps.
@@ -35,7 +37,7 @@ The workflow in `.github/workflows/portable.yml` runs for pushes to main, pull r
 | Python tests | A fresh journal survives a process change, overlapping project names stay separate, incorrect source versions stop retrieval, and recorded outcomes retain their evidence. |
 | Transcript and replay | A temporary investigation preserves the original gap and the correction. A separate offline build emits the exercise, replay, plan, handoff and reviewed bulletin. |
 | Output readback | All four checkpoints in both staffing scenarios are rebuilt and checked against their own records. |
-| Browser rehearsal | Chrome reveals the vendor reply, tries both checks on five morning questions, records a challenge and compares saved AI readings, checks coverage at two different times, records competing decisions, resumes a pause without a duplicate and rejects future evidence in handoffs. |
+| Browser rehearsal | Chrome reveals the vendor reply, tries both checks on five morning questions, records a challenge, compares saved AI readings, brings a resolved question back after a withdrawal, checks coverage at two different times, records competing decisions, resumes a pause without a duplicate and rejects future evidence in handoffs. |
 | Native launcher | Build a ZIP from an explicit list, extract under a path with spaces, run the host launcher, recover a project question across processes and verify all five generated files. |
 | Native Zellij | Verify the downloaded binary archive against a pinned SHA-256, start a detached session, inspect live tab titles and operator prompts, send a question and read its reply from the other pane. |
 | Review package | A successful main or manual job retains both the office and launcher ZIPs in Actions for five days. Pull request runs skip artifact storage. There is no deployment or release step. |

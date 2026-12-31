@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Explore the documents · Continuity Atlas</title>
   <link rel="stylesheet" href="/discovery.css">
+  <link rel="stylesheet" href="/watch.css">
 </head>
 <body>
   <header>
@@ -14,6 +15,8 @@
     </div>
   </header>
   <main class="wrap">
+    <div id="open-updates" hidden><button class="link" id="follow-button">Review new records →</button></div>
+    <div id="explore">
     <p class="kicker" id="inventory"></p>
     <h1>What did we overlook?</h1>
     <p class="intro">You’re planning visits to a fictional observatory. An AI read the office files together and suggested questions. Check its sources, challenge a guess or see how one new note changes the list.</p>
@@ -59,6 +62,7 @@
               <div><h3>What could change it</h3><p id="doubt"></p></div>
             </div>
             <div class="proof"><h3>Suggested check</h3><p id="test"></p></div>
+            <button id="follow-suggestion" class="link" hidden>Follow this question on the next shift →</button>
             <div id="leads" hidden></div>
             <details id="original" open>
               <summary id="citations"></summary>
@@ -100,8 +104,84 @@
         </details>
       </footer>
     </div>
+    </div>
+    <section id="updates" hidden aria-labelledby="watch-title">
+      <div class="line"><p class="kicker">Shift handoff · Fictional office</p><button class="link" id="return-review">Explore the original questions →</button></div>
+      <h1 tabindex="-1" id="watch-title">What needs another look?</h1>
+      <p class="intro" id="guidance">Sam left five questions and a record of what seemed safe to promise. Take over the shift. Read each new file, then decide whether you’d change the call.</p>
+      <section class="inbox">
+        <div class="line">
+          <div><strong id="inbox-heading"></strong><p id="inbox-info"></p></div>
+          <button id="receive">Read the next file →</button>
+        </div>
+        <p id="arrival-news" role="status"></p>
+        <div id="issues" role="alert"></div>
+        <details id="files"><summary id="file-count">All incoming records</summary>
+          <p>Check for missed connections here. You can link any distinct record to the selected question.</p>
+          <div id="file-list"></div>
+        </details>
+      </section>
+      <div id="watch-alert" role="alert"></div>
+      <div class="layout">
+        <aside>
+          <div class="line"><h2>Decisions</h2><small id="pending"></small></div>
+          <nav id="follow-list" aria-label="Watched questions"></nav>
+          <details id="new-topic"><summary>Follow another question</summary>
+            <form id="add-topic">
+              <label for="own-actor">Your name or role</label><input id="own-actor" maxlength="80" required>
+              <label for="own-question">What’s the question?</label><textarea id="own-question" maxlength="350" required></textarea>
+              <label for="own-test">What would settle it?</label><textarea id="own-test" maxlength="800" required></textarea>
+              <button class="solid">Start following</button>
+            </form>
+          </details>
+          <div class="notes">
+            <button class="link" id="export-log">Download shift history ↓</button>
+            <p class="hint" id="retention"></p>
+            <div id="resume-tools">
+              <button class="link" id="save-shift">Save a handoff ↓</button>
+              <button class="link" id="resume">Open a handoff ↑</button>
+              <input type="file" accept=".json" id="resume-file" hidden>
+            </div>
+          </div>
+        </aside>
+        <article id="case" aria-labelledby="watch-question">
+          <section class="story">
+            <div class="line"><p class="kicker" id="flag"></p><button class="link" id="source-question">See the AI reading →</button></div>
+            <h2 tabindex="-1" id="watch-question"></h2>
+            <section id="earlier"></section>
+            <div id="signals"></div>
+            <section class="proof" id="unresolved"></section>
+            <details id="trail"><summary>Read the original judgment and full history</summary><div id="entries"></div></details>
+            <details id="brief"><summary>Prepare a check for a teammate</summary>
+              <label for="outgoing">Review before sharing. Copy this into a conversation or another work tool.</label>
+              <textarea rows="6" readonly id="outgoing"></textarea><button class="link" id="select-brief">Select text</button>
+            </details>
+          </section>
+          <section class="operator">
+            <h2>Leave your judgment</h2>
+            <p class="hint">The original stays on file. A later record can bring this back even if you resolve it.</p>
+            <form id="judge">
+              <div class="pair">
+                <div><label for="operator">Your name or role</label><input id="operator" maxlength="80" placeholder="Shift lead" required></div>
+                <div><label for="decision">Your call</label><select id="decision"><option>Keep open</option><option>Narrow the question</option><option>Set aside</option><option>Resolved</option></select></div>
+              </div>
+              <label for="rationale">What do you think now, and why?</label>
+              <textarea required id="rationale" rows="2" maxlength="800"></textarea>
+              <label for="remaining">What is still open, or what would change your mind?</label>
+              <textarea id="remaining" rows="2" maxlength="800"></textarea>
+              <div id="basis" class="hint"></div>
+              <div id="review-again" hidden><p>New information arrived while you were writing. Read it before recording your call.</p><button type="button" class="link" id="accept-new">I’ve reviewed the latest records</button></div>
+              <button class="solid" id="save-judgment">Record my judgment</button>
+              <p role="status" id="saved-call"></p>
+            </form>
+          </section>
+        </article>
+      </div>
+      <footer><span>Matches suggest what to check. Only a person can change a judgment.</span><a id="watch-back" href="../START%20HERE.html">← Start here</a></footer>
+    </section>
   </main>
   <script type="application/json" id="library">/* LIBRARY */</script>
   <script src="/discovery.js"></script>
+  <script src="/watch.js"></script>
 </body>
 </html>

@@ -1,0 +1,206 @@
+"""Exercise the local inbox journal with real files, SQLite connections and two operators."""
+
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from threading import Barrier
+import unittest
+from unittest.mock import patch
+
+import discovery
+import intake
+import tracking
+
+
+ARRIVALS = tracking.ROOT / "arrivals"
+
+
+def judgment(**changes):
+    return {"type": "judgment", "key": "q1", "actor": "Ari", "call": "Keep open",
+            "reason": "The pick-up point is unclear.", "next": "Confirm with the driver.",
+            "counter": "d05", "refs": [], **changes}
+
+
+class TrackingTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.database = Path(temp.name) / "journal.sqlite3"
+        self.inbox = Path(temp.name) / "training inbox"
+        self.inbox.mkdir()
+        self.edition = discovery.digest(json.loads(tracking.GUIDE.read_text(encoding="utf-8")))
+        offline = patch("discovery.HTTPConnection", side_effect=AssertionError("Unexpected model request"))
+        offline.start()
+        self.addCleanup(offline.stop)
+
+    def sync(self, revision=0, folder=None):
+        return tracking.dispatch(self.database, folder or self.inbox,
+                                 {"action": "sync", "edition": self.edition, "revision": revision})
+
+    def append(self, revision, event):
+        return tracking.dispatch(self.database, self.inbox,
+                                 {"action": "append", "edition": self.edition, "revision": revision, "event": event})
+
+    def test_repeat_and_same_name_edits_preserve_both_versions(self):
+        path = self.inbox / "shift.md"
+        path.write_bytes(b"First draft")
+        first = self.sync()
+        self.assertEqual(first["revision"], 1)
+        self.assertEqual(first["issues"], [])
+        self.assertIsNone(self.sync(1)["events"])
+        shutil.copyfile(path, self.inbox / "copy.md")
+        self.assertIsNone(self.sync(1)["events"])
+        path.write_bytes(b"Corrected draft")
+        history = self.sync(1)["events"]
+        self.assertEqual(history[:1], first["events"])
+        self.assertEqual([e["doc"]["file"] for e in history], ["shift.md", "shift.md"])
+        self.assertEqual([e["doc"]["text"] for e in history], ["First draft", "Corrected draft"])
+        self.assertNotEqual(history[0]["doc"]["sha256"], history[1]["doc"]["sha256"])
+        path.write_bytes(b"First draft")
+        self.assertEqual(self.sync()["events"], history)
+
+    def test_forward_preserves_distinct_headers_and_identical_body(self):
+        for name in ("03-van.eml", "04-forward.eml"):
+            shutil.copyfile(ARRIVALS / name, self.inbox / name)
+        original, forward = [e["doc"] for e in self.sync()["events"]]
+        self.assertNotEqual(original["sha256"], forward["sha256"])
+        self.assertEqual(forward["title"], "Fwd: " + original["title"])
+        self.assertEqual(forward["text"], original["text"])
+        self.assertIsNone(self.sync(2)["events"])
+
+    def test_new_arrival_commits_but_stale_judgment_does_not_even_after_restart(self):
+        revision = self.sync()["revision"]
+        path = self.inbox / "notice.txt"
+        path.write_bytes(b"Ride cancelled")
+        with self.assertRaises(tracking.Stale):
+            self.append(revision, judgment(call="Resolved"))
+        # Remove the source from view before restarting so a second scan cannot mask a rollback.
+        path.rename(self.database.parent / path.name)
+        program = """
+import json, sys, tracking
+from pathlib import Path
+data = {"action": "sync", "edition": sys.argv[3], "revision": 0}
+print(json.dumps(tracking.dispatch(Path(sys.argv[1]), Path(sys.argv[2]), data)))
+"""
+        recovered = json.loads(subprocess.check_output(
+            [sys.executable, "-B", "-c", program, str(self.database), str(self.inbox), self.edition],
+            cwd=tracking.ROOT))
+        self.assertEqual(recovered["revision"], 1)
+        record, = recovered["events"]
+        self.assertEqual(record["type"], "record")
+        self.assertEqual(record["doc"]["text"], "Ride cancelled")
+        self.assertEqual(self.append(1, judgment(refs=[1]))["revision"], 2)
+
+    def test_guessed_revision_cannot_approve_an_unseen_arrival(self):
+        path = self.inbox / "notice.txt"
+        path.write_bytes(b"The driver is unavailable.")
+        with self.assertRaises(tracking.Stale):
+            self.append(1, judgment(call="Resolved", refs=[1]))
+        path.rename(self.database.parent / path.name)
+        entry, = self.sync()["events"]
+        self.assertEqual((entry["id"], entry["type"]), (1, "record"))
+
+    def test_simultaneous_polls_import_the_same_arrival_once(self):
+        self.sync()
+        (self.inbox / "note.txt").write_bytes(b"Meet outside")
+        read = intake.read_folder
+        both_ready = Barrier(2, timeout=10)
+
+        def pause_after_read(*args, **kwargs):
+            result = read(*args, **kwargs)
+            both_ready.wait()
+            return result
+
+        with patch.object(intake, "read_folder", pause_after_read), ThreadPoolExecutor(2) as pool:
+            tabs = [pool.submit(self.sync) for _ in range(2)]
+            self.assertEqual(tabs[0].result(), tabs[1].result())
+        self.assertEqual(self.sync()["revision"], 1)
+
+    def test_later_operator_adds_a_separate_judgment_without_overwriting(self):
+        first = self.append(0, judgment())
+        second = judgment(actor="Jo", call="Narrow the question", reason="The desk confirmed the stop.",
+                          next="Check the departure time.")
+        with self.assertRaises(tracking.Stale):
+            self.append(0, second)
+        self.assertEqual(self.sync()["events"], first["events"])
+        saved = self.append(1, second)
+        self.assertEqual(self.sync()["events"], saved["events"])
+        self.assertEqual(saved["events"][:1], first["events"])
+        self.assertEqual([(e["id"], e["actor"], e["call"]) for e in saved["events"]],
+                         [(1, "Ari", "Keep open"), (2, "Jo", "Narrow the question")])
+
+    def test_clients_cannot_forge_records_references_or_edition(self):
+        (self.inbox / "readme.txt").write_bytes(b"Meet at the gate")
+        self.sync()
+        saved = self.append(1, judgment(refs=[1]))
+        for event in ({"type": "record", "doc": {"sha256": "0" * 64, "text": "Invented"}},
+                      {"type": "link", "key": "q1", "record": 3},
+                      judgment(refs=[3]), judgment(refs=[2]), judgment(refs=[True]),
+                      judgment(refs=[1, 1]), judgment(counter="d999"), judgment(key="w3"),
+                      judgment(type="challenge", call="Resolved"), judgment(id=42)):
+            with self.subTest(event=event), self.assertRaises(ValueError):
+                self.append(2, event)
+        with self.assertRaises(tracking.Stale):
+            tracking.dispatch(self.database, self.inbox, {
+                "action": "append", "edition": "unknown", "revision": 2, "event": judgment()})
+        self.assertEqual(self.sync(), saved)
+
+    def test_two_folders_sharing_one_database_have_separate_histories(self):
+        other = self.database.parent / "other"
+        other.mkdir()
+        for folder in (self.inbox, other):
+            (folder / "handoff.txt").write_bytes(b"New pickup details")
+        self.sync()
+        saved = self.append(1, judgment(refs=[1]))
+        isolated = self.sync(folder=other)
+        self.assertEqual(isolated["revision"], 1)
+        self.assertEqual(isolated["events"][0]["doc"], saved["events"][0]["doc"])
+        (other / "handoff.txt").write_bytes(b"Separate pickup information")
+        self.assertEqual(self.sync(1, other)["revision"], 2)
+        self.assertEqual(self.sync(), saved)
+
+    def test_followup_question_links_only_known_records_once(self):
+        (self.inbox / "van.txt").write_bytes(b"Van departs at dusk.")
+        self.sync()
+        opened = self.append(1, {"type": "question", "actor": "Jo", "question": "What time is dusk?",
+                                 "test": "Ask for a local departure time."})
+        link = {"type": "link", "key": "w2", "record": 1}
+        linked = self.append(opened["revision"], link)
+        with self.assertRaises(ValueError):
+            self.append(linked["revision"], link)
+        self.assertEqual(self.append(3, judgment(key="w2", refs=[1]))["revision"], 4)
+
+
+class ArrivalTests(unittest.TestCase):
+    def test_saved_arrivals_match_fingerprints_and_extracted_content(self):
+        guide = json.loads(tracking.GUIDE.read_text(encoding="utf-8"))
+        self.assertEqual([d["file"] for d in guide["arrivals"]], [
+            "01-overtime.pdf", "02-garden.md", "03-van.eml", "04-forward.eml",
+            "05-withdrawal.md", "06-worktables.eml"])
+        with tempfile.TemporaryDirectory() as tmp:
+            expected = []
+            for doc in guide["arrivals"]:
+                source = ARRIVALS / doc["file"]
+                self.assertEqual(sha256(source.read_bytes()).hexdigest(), doc["sha256"])
+                if source.suffix != ".pdf" or shutil.which("pdftotext"):
+                    shutil.copyfile(source, Path(tmp) / doc["file"])
+                    expected.append(doc)
+            actual, issues = intake.read_folder(Path(tmp))
+        self.assertEqual(issues, [])
+        self.assertEqual([r["file"] for r in actual], [d["file"] for d in expected])
+        for record, doc in zip(actual, expected):
+            with self.subTest(file=doc["file"]):
+                for field in ("kind", "title", "date", "sha256"):
+                    self.assertEqual(record[field], doc[field])
+                if doc["kind"] == "PDF":
+                    # Poppler builds can vary in spacing around the footer's page numbers.
+                    self.assertEqual(re.findall(r"\w+|[^\w\s]", record["text"]),
+                                     re.findall(r"\w+|[^\w\s]", doc["text"]))
+                else:
+                    self.assertEqual(record["text"], doc["text"])

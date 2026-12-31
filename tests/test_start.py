@@ -6,6 +6,7 @@ import http.client
 import io
 import json
 from pathlib import Path, PureWindowsPath
+import sqlite3
 import sys
 import tempfile
 from threading import Event, Thread
@@ -19,8 +20,8 @@ import start
 
 
 @contextmanager
-def running_server(path, profile=None, *, local_model=False):
-    httpd, key = server(path, profile=profile, local_model=local_model)
+def running_server(path, profile=None, **options):
+    httpd, key = server(path, profile=profile, **options)
     with httpd:
         worker = Thread(target=httpd.serve_forever, kwargs={"poll_interval": .02})
         worker.start()
@@ -96,6 +97,8 @@ class LauncherTests(unittest.TestCase):
             kdl = start.layout("python", "console.py", profile.lanes, profile)
             self.assertIn('"--project" "studio" "migration"', kdl)
             self.assertIn('name="studio/investigation/operator"', kdl)
+            with self.assertRaises(ValueError):
+                server(path, profile=profile, inbox=Path(tmp))
             with running_server(path, profile, local_model=True) as (address, key):
                 for route, fields, expected in [
                     ("/lane", {"action": "config"}, 200),
@@ -104,6 +107,7 @@ class LauncherTests(unittest.TestCase):
                     ("/lane", {"action": "history", "lane": "operations"}, 400),
                     ("/discovery", None, 404), ("/discovery.js", None, 404), ("/discovery.css", None, 404),
                     ("/discover", {"note": ""}, 404), ("/challenge", {}, 404),
+                    ("/watch.js", None, 404), ("/watch.css", None, 404), ("/changes", {}, 404),
                     ("/questions", None, 404), ("/questions.js", None, 404), ("/questions.css", None, 404),
                     ("/reply", {}, 404), ("/ask", {"question": "Who?"}, 404), ("/desk", None, 404),
                 ]:
@@ -159,7 +163,11 @@ class DiscoveryTransportTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.path = Path(temp.name) / "desk.sqlite3"
         self.model = Mock()
-        modules = patch.dict(sys.modules, discovery=self.model)
+        self.inbox = self.path.parent / "fictional documents"
+        self.inbox.mkdir()
+        self.tracking = Mock()
+        self.tracking.Stale = type("Stale", (ValueError,), {})
+        modules = patch.dict(sys.modules, discovery=self.model, tracking=self.tracking)
         modules.start()
         self.addCleanup(modules.stop)
         self.reading = {"note": "", "sources": "a" * 64}
@@ -170,7 +178,7 @@ class DiscoveryTransportTests(unittest.TestCase):
     def post(address, key, route, body, **headers):
         conn = http.client.HTTPConnection(*address, timeout=6)
         try:
-            conn.request("POST", route, json.dumps(body), {
+            conn.request("POST", route, body if isinstance(body, bytes) else json.dumps(body), {
                 "Authorization": "Bearer " + key, "Content-Type": "application/json", **headers})
             response = conn.getresponse()
             return response.status, json.loads(response.read())
@@ -183,6 +191,7 @@ class DiscoveryTransportTests(unittest.TestCase):
                     redirect_stdout(io.StringIO()):
                 self.assertEqual(start.main(), 0)
                 self.assertEqual(serve.call_args.kwargs["local_model"], "--local-model" in flags)
+                self.assertIsNone(serve.call_args.kwargs["inbox"])
         for flags in (["--project", "studio"], ["--zellij"], ["--tour"], ["--init", "demo"]):
             with patch.object(sys, "argv", ["start.py", "--local-model", *flags]), \
                     redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
@@ -201,11 +210,90 @@ class DiscoveryTransportTests(unittest.TestCase):
             finally:
                 conn.close()
             self.model.render_discovery.assert_called_once_with(offline=False)
-            self.assertFalse(self.post(address, key, "/lane", {"action": "config"})[1]["local_model"])
+            config = self.post(address, key, "/lane", {"action": "config"})[1]
+            self.assertFalse(config["local_model"])
+            self.assertFalse(config["watching"])
+            self.assertEqual(self.post(address, key, "/changes", {})[0], 404)
+            self.tracking.dispatch.assert_not_called()
             self.assertEqual(self.post(address, key, "/discover", self.reading)[0], 404)
             self.assertEqual(self.post(address, key, "/challenge", self.example)[0], 404)
         self.model.scan.assert_not_called()
         self.model.reconsider.assert_not_called()
+
+    def test_launch_selects_one_existing_inbox_for_sample_browser_only(self):
+        folder = str(self.inbox)
+        for flags in ([], ["--fresh"], ["--local-model"], ["--fresh", "--local-model"]):
+            with patch.object(sys, "argv", ["start.py", "--inbox", folder, *flags]), \
+                    patch.object(start, "serve") as serve, redirect_stdout(io.StringIO()):
+                self.assertEqual(start.main(), 0)
+                options = serve.call_args.kwargs
+                self.assertEqual(options["inbox"], self.inbox)
+                self.assertEqual(options.get("temporary", False), "--fresh" in flags)
+                self.assertEqual(options["local_model"], "--local-model" in flags)
+        for flags in ([""], [str(self.inbox / "missing")], [__file__], [folder, "--inbox", folder],
+                      [folder, "--project", "studio"], [folder, "--zellij"], [folder, "--tour"],
+                      [folder, "--init", "demo", "--lanes", "one", "two"]):
+            with patch.object(sys, "argv", ["start.py", "--inbox", *flags]), \
+                    redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                start.main()
+            self.assertEqual(error.exception.code, 2)
+        self.tracking.dispatch.assert_not_called()
+
+    def test_linked_inbox_refused_at_launch_and_after_folder_swap(self):
+        with running_server(self.path, inbox=self.inbox) as (address, key):
+            moved = self.inbox.rename(self.path.parent / "moved")
+            try:
+                self.inbox.symlink_to(moved, target_is_directory=True)
+            except OSError as error:
+                self.skipTest(f"Symlinks unavailable on this host ({error})")
+            self.assertEqual(self.post(address, key, "/changes", {"action": "poll"})[0], 422)
+            self.tracking.dispatch.assert_not_called()
+        with self.assertRaises(ValueError):
+            server(self.path, inbox=self.inbox)
+
+    def test_watching_does_not_poll_or_start_a_model_on_page_load(self):
+        self.model.render_discovery.return_value = "Sample only"
+        with running_server(self.path, inbox=self.inbox, temporary=True, local_model=True) as (address, key):
+            config = self.post(address, key, "/lane", {"action": "config"})[1]
+            self.assertTrue(config["watching"])
+            self.assertNotIn(self.inbox.name, json.dumps(config))
+            conn = http.client.HTTPConnection(*address, timeout=4)
+            try:
+                conn.request("GET", "/discovery")
+                page = conn.getresponse()
+                self.assertEqual((page.status, page.read()), (200, b"Sample only"))
+            finally:
+                conn.close()
+            self.model.render_discovery.assert_called_once_with(offline=False, watching=True, temporary=True,
+                                                               local_model=True)
+            self.tracking.dispatch.assert_not_called()
+            self.model.scan.assert_not_called()
+
+    def test_changes_requires_session_and_strict_bounded_json_without_paths(self):
+        self.tracking.dispatch.return_value = {"changed": False}
+        poll = {"action": "poll"}
+        with running_server(self.path, inbox=self.inbox) as (address, key):
+            self.assertEqual(self.post(address, "bad", "/changes", poll)[0], 403)
+            self.assertEqual(self.post(address, key, "/changes", poll, Origin="null")[0], 403)
+            for bad in ([], b"bad", b'{"action":"poll","action":"save"}', b'{"number":NaN}', b'"\xff"',
+                        {"path": "other"}, {"folder": "other"}, {"inbox": "other"}):
+                self.assertEqual(self.post(address, key, "/changes", bad)[0], 422)
+            for headers in ({"Content-Type": "text/plain"}, {"Content-Length": "65537"}):
+                self.assertEqual(self.post(address, key, "/changes", poll, **headers)[0], 422)
+            self.tracking.dispatch.assert_not_called()
+            boundary = json.dumps(poll).encode().ljust(65536)
+            self.assertEqual(self.post(address, key, "/changes", boundary), (200, {"changed": False}))
+            self.tracking.dispatch.assert_called_once_with(self.path, self.inbox, poll)
+            self.model.scan.assert_not_called()
+
+    def test_changes_errors_are_sanitized(self):
+        with running_server(self.path, inbox=self.inbox) as (address, key):
+            for failure, expected in ((self.tracking.Stale, 409), (ValueError, 422),
+                                      (OSError, 503), (sqlite3.Error, 503)):
+                self.tracking.dispatch.side_effect = failure("Private path")
+                status, response = self.post(address, key, "/changes", {"action": "poll"})
+                self.assertEqual(status, expected)
+                self.assertNotIn("Private path", response["error"])
 
     def test_bounded_authenticated_inputs_only(self):
         from research import request

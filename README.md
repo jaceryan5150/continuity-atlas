@@ -6,6 +6,8 @@ A vendor wants to resend a file. The person who used to approve it has left. You
 
 Continuity Atlas lets you check the records behind an answer, see what is missing and leave the next person a decision they can question. I built it on Linux after coming back to enough interrupted investigations to realize how often the next person was me.
 
+This early [MIT-licensed](LICENSE) project shows how I work. I like starting alongside the people who do the job, following one problem across the tools they already use, then building the missing piece. I’m looking for a team that values that kind of hands-on engineering and wants the next person to be able to question the result.
+
 ## Start here · One minute
 
 1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the five exercises.
@@ -15,6 +17,20 @@ Continuity Atlas lets you check the records behind an answer, see what is missin
 Choose **Read the dated records**. Decide what you would tell your coworker before you click **Show the sample reply**. Then check whether the reply names someone who *can* approve the request or gives permission for *this* delivery.
 
 ![Opening question with the records on file and a button to reveal the contracts desk’s reply](docs/welcome.png)
+
+## Take over a decision someone else made
+
+Choose **Review new records** on the first page. An observatory has promised 18 visitors a ride home. The person who spotted the problem has left you their reasoning. Can you take the next shift without calling them?
+
+1. Read the signed PDF. One vehicle is confirmed. How many people still need a ride?
+2. Read the next two records. If you think the return trip is covered, record **Resolved** and explain what you relied on.
+3. Save a handoff. A colleague can open it in a fresh exercise and read the next two records. One repeats an earlier message. The other changes the decision. Can they tell which one matters and why?
+
+![A new breakdown report brings a resolved transport decision back for review while keeping the original reasoning and bookings visible](docs/changes.png)
+
+**The same work can move between tools.** An office manager can review files in a browser. An engineer can use the terminal and Zellij to run checks in parallel. A local AI can suggest connections, and ordinary code watches for changed records and repeated text. The operator makes the call. **Prepare a check for a teammate** gives you a draft to use in the workspace or your usual ticket or messaging tool. You choose what to share.
+
+The [handoff guide](docs/changes.md) shows how to start a live folder, follow a question of your own and inspect the record after restarting. You can use this part without a model or subscription.
 
 ## What would you miss on a busy morning?
 
@@ -33,7 +49,7 @@ Choose **Explore the documents** or open `demo/discovery.html`. A local AI read 
 1. Read the transport question. The tour ends at 22:05. The last shuttle leaves at 21:40.
 2. Open **The AI left out a possible source**. Compare the date and seat count in the vehicle diary with the booking email. Select **Use this record in my challenge**. What still needs to happen before you promise 18 guests a ride home?
 3. Record your objection and choose **With one new note**. Look for the question about a library loan. Both readings used the same instructions. Nobody wrote a rule for shuttle times or library loans.
-4. **Download review notes** keeps the AI’s suggestion, the records it cited and your challenge together. Refreshing clears your work.
+4. **Download review notes** keeps the AI’s suggestion, the records it cited and your challenge together. In the offline exercise, save a handoff before refreshing to keep your original questions and challenges.
 
 The offline exercise replays saved model output. The [document guide](docs/discovery.md) shows how to try your own fictional note, run the model on this computer and ask it to reconsider an objection. You can check every file yourself.
 
@@ -89,6 +105,7 @@ A person, a script or a permitted AI tool can return a finding through the same 
 | `python3 start.py --tour` | Read a complete exchange in the terminal. |
 | `python3 run.py` | In `build`, inspect the two browser exercises, shift instructions, task spreadsheet and approved update. |
 | `python3 ci/package.py --target office` | Build the browser-only ZIP from the five bundled pages and the license. |
+| `python3 start.py --inbox arrivals` | Check the six incoming example files in one batch. Open **Review new records**. |
 | `python3 discovery.py` | Verify the 18 original files and the six PDF transcripts against the file list. |
 | `python3 validate.py` | Check the five files at four times, with and without the lead. |
 | `python3 -m unittest discover -s tests -v` | Test bad inputs, conflicting results, altered outputs and recovery after a restart. |

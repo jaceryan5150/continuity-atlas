@@ -1,0 +1,56 @@
+#open-updates { float:right; margin:0 0 10px 16px }
+#open-updates button { background:#ddede4; padding:9px 14px }
+#watch-title:focus,#watch-question:focus { outline:none }
+#updates .intro { max-width:85ch }
+#updates .inbox { background:var(--deep); color:white; padding:18px 24px; border-radius:14px; margin-top:20px }
+.inbox .line { gap:14px }
+#inbox-heading { font-size:18px; letter-spacing:-.25px }
+.inbox :is(summary,.link,small) { color:var(--mint) }
+.inbox .link { margin-top:8px }
+#inbox-info,#files p,#arrival-news { color:#d3e6e0; font-size:14px; margin-top:4px }
+#receive { background:var(--mint); color:var(--deep); padding:11px 18px; text-align:center }
+#receive:hover { background:white }
+#receive:disabled { cursor:default }
+#files { border-top:1px solid #496267; padding-top:12px; margin-top:14px }
+#files .record { margin-top:18px }
+#files .record strong { font-size:16px }
+#issues:not(:empty) { color:#ffda95; margin-top:12px }
+#watch-alert:not(:empty),#review-again { background:#fff1d4; padding:12px; border-radius:10px; margin-top:10px }
+#follow-list { display:grid; gap:8px }
+#follow-list button { text-align:left; background:white; display:block; border-radius:11px; border:1px solid var(--rule); padding:12px 15px; color:var(--ink); font-size:16px; overflow-wrap:anywhere; min-width:0 }
+#follow-list button small { display:block; font-size:13px; font-weight:480; margin-top:3px }
+#follow-list button:hover { border-color:var(--teal) }
+#follow-list button.needs { border-left:4px solid #df9f44 }
+#follow-list button[aria-current=true] { background:var(--deep); color:white }
+#follow-list [aria-current=true] small { color:var(--mint) }
+#watch-question { font:normal clamp(27px,2.7vw,37px)/1.12 Georgia,serif; letter-spacing:-.035em; margin:9px 0 18px }
+#new-topic { margin:17px 0 }
+#retention,#resume-tools { margin-top:9px }
+#resume-tools button { margin:4px 12px 4px 0 }
+#earlier { border-left:3px solid #a4beb7; padding-left:14px }
+#earlier p,#entries p { margin-top:5px }
+#signals { margin-top:18px }
+#signals section { background:#fff4dc; padding:15px 18px; margin-bottom:10px; border-radius:10px }
+#signals .record,#entries .record { font-size:14px; margin-block:10px }
+#signals .hint { margin-top:7px; font-size:13px }
+#entries section { padding-block:13px; border-bottom:1px solid var(--rule) }
+#entries small { display:block; margin-bottom:5px }
+#unresolved small { display:block; margin-top:6px }
+#basis { margin:8px 0 14px }
+#saved-call { margin-top:10px; font-weight:600; color:var(--teal) }
+#updates details[open] > summary { margin-bottom:10px }
+#updates .notes { border-top:1px solid var(--rule); padding-top:16px }
+@media(max-width:880px) {
+  #follow-list { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+  #follow-list button { padding:10px; font-size:14px }
+  #new-topic { margin:0; width:100% }
+  #updates .notes { width:100% }
+}
+@media(max-width:600px) {
+  #open-updates { float:none; margin:0 0 12px }
+  #updates .inbox { padding:16px }
+  #follow-list button small { font-size:12px }
+  #receive { width:100% }
+}
+
+#follow-suggestion { margin-top:12px }

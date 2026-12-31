@@ -29,6 +29,9 @@ corpus/d04.pdf corpus/d04.txt corpus/d05.md corpus/d06.eml corpus/d07.pdf corpus
 corpus/d08.eml corpus/d09.md corpus/d10.eml corpus/d11.pdf corpus/d11.txt corpus/d12.md
 corpus/d13.pdf corpus/d13.txt corpus/d14.eml corpus/d15.md corpus/d16.pdf corpus/d16.txt
 corpus/d17.eml corpus/d18.md
+tracking.py intake.py tests/test_tracking.py tests/test_intake.py web/watch.js web/watch.css
+arrivals/01-overtime.pdf arrivals/02-garden.md arrivals/03-van.eml arrivals/04-forward.eml
+arrivals/05-withdrawal.md arrivals/06-worktables.eml examples/changes.json docs/changes.md docs/changes.png
 docs/discovery.md docs/discovery.png examples/discovery.json examples/extra.json
 docs/console.md docs/decision.png docs/design.md docs/judgment.md docs/desk.png docs/platforms.md docs/preview.png
 docs/morning.md docs/morning.png docs/research.md docs/workshop.md docs/workspace.png docs/welcome.png

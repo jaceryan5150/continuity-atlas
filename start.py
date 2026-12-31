@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 import console
-from desk import serve
+from desk import inbox_folder, serve
 from projects import project
 from workspace import dispatch
 
@@ -88,11 +88,19 @@ def main():
     mode.add_argument("--init", metavar="NAME", help="create a blank local project and exit")
     parser.add_argument("--local-model", action="store_true",
                         help="enable on-demand discovery with local Ollama in the sample browser workspace")
+    parser.add_argument("--inbox", metavar="PATH", action="append",
+                        help="check one folder of fictional documents from the sample browser workspace")
     parser.add_argument("--lanes", nargs="+", help="two or more labels for --init")
     parser.add_argument("--project", metavar="NAME", help="open an existing local project")
     args = parser.parse_args()
-    if args.local_model and (args.project is not None or args.init is not None or args.zellij or args.tour):
-        parser.error("Use --local-model alone or with --fresh in the sample browser workspace")
+    if (args.local_model or args.inbox) and (args.project is not None or args.init is not None or args.zellij or args.tour):
+        parser.error("--inbox and --local-model are available only in the sample browser workspace")
+    if args.inbox and len(args.inbox) != 1:
+        parser.error("Choose only one folder with --inbox")
+    try:
+        inbox = inbox_folder(args.inbox[0]) if args.inbox else None
+    except (ValueError, OSError):
+        parser.error("Use --inbox with one existing folder of fictional documents. Linked folders are unavailable.")
     if (args.init is None) != (args.lanes is None):
         parser.error("Use --init NAME with --lanes one two")
     if args.project is not None and (args.fresh or args.tour or args.init is not None):
@@ -115,9 +123,10 @@ def main():
                     tour(Path(tmp))
                 else:
                     print("Temporary session. This session ends when you stop the server.")
-                    serve(Path(tmp) / "desk.sqlite3", "lanes", temporary=True, local_model=args.local_model)
+                    serve(Path(tmp) / "desk.sqlite3", "lanes", temporary=True,
+                          local_model=args.local_model, inbox=inbox)
         else:
-            serve(STATE / "desk.sqlite3", "lanes", local_model=args.local_model)
+            serve(STATE / "desk.sqlite3", "lanes", local_model=args.local_model, inbox=inbox)
     except KeyboardInterrupt:
         return 0
     except (ValueError, OSError) as exc:

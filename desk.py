@@ -27,6 +27,8 @@ ROUTES = {
     "/questions.css": ("questions.css", "text/css"),
     "/discovery.js": ("discovery.js", "text/javascript"),
     "/discovery.css": ("discovery.css", "text/css"),
+    "/watch.js": ("watch.js", "text/javascript"),
+    "/watch.css": ("watch.css", "text/css"),
 }
 
 
@@ -51,8 +53,29 @@ def recall(path, query_id):
     }
 
 
+def inbox_folder(value):
+    """Only an explicit local launch option can select the inbox."""
+    folder = Path(value)
+    if (not str(value).strip() or folder.is_symlink() or not folder.is_dir()
+            or (hasattr(folder, "is_junction") and folder.is_junction())):
+        raise ValueError("Choose one existing folder of fictional documents. Linked folders are unavailable.")
+    return folder.absolute()
+
+
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError
+    return fields
+
+
+def reject_constant(value):
+    raise ValueError
+
+
 class Handler(BaseHTTPRequestHandler):
-    def __init__(self, *args, database, key, profile, temporary, model_lock, **kwargs):
+    def __init__(self, *args, database, key, profile, temporary, model_lock, inbox, **kwargs):
+        self.inbox = inbox
         self.model_lock = model_lock
         self.profile = profile
         self.temporary = temporary
@@ -85,7 +108,11 @@ class Handler(BaseHTTPRequestHandler):
             from discovery import render_discovery
 
             try:
-                page = render_discovery(offline=False)
+                if self.inbox is None:
+                    page = render_discovery(offline=False)
+                else:
+                    page = render_discovery(offline=False, watching=True, temporary=self.temporary,
+                                            local_model=self.model_lock is not None)
             except (OSError, ValueError, TypeError, KeyError):
                 return self.respond(503, {"error": "The saved review could not be verified. Check the sample files."})
             return self.respond(200, page.encode(), "text/html")
@@ -108,6 +135,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(403, {"error": "Use the current desk link from the terminal."})
         if self.profile and self.path != "/lane":
             return self.respond(404, {"error": "Unknown route"})
+        if self.path == "/changes":
+            if self.inbox is None:
+                return self.respond(404, {"error": "Unknown route"})
+            return self.changes()
         live = self.path in {"/discover", "/challenge"}
         if live:
             if self.model_lock is None:
@@ -128,6 +159,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not self.profile and data["action"] == "config":
                     result["temporary"] = self.temporary
                     result["local_model"] = self.model_lock is not None
+                    result["watching"] = self.inbox is not None
                 if not self.profile and data["action"] == "history" and data["lane"] == "investigation":
                     db = sqlite3.connect(self.database.resolve().as_uri() + "?mode=ro", uri=True)
                     try:
@@ -166,6 +198,33 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(400, {"error": "Check the request, reviewed sources and local journal."})
         self.respond(200, result)
 
+    def changes(self):
+        import tracking
+
+        try:
+            lengths = self.headers.get_all("Content-Length", [])
+            if (len(lengths) != 1 or not lengths[0].isdecimal() or "Transfer-Encoding" in self.headers
+                    or self.headers.get_content_type() != "application/json"):
+                raise ValueError
+            size = int(lengths[0])
+            if not 0 < size <= 64 * 1024:
+                raise ValueError
+            body = self.rfile.read(size)
+            if len(body) != size:
+                raise ValueError
+            data = json.loads(body.decode("utf-8"), object_pairs_hook=unique_fields, parse_constant=reject_constant)
+            if not isinstance(data, dict) or {"path", "folder", "inbox"} & data.keys():
+                raise ValueError
+            inbox_folder(self.inbox)
+            result = tracking.dispatch(self.database, self.inbox, data)
+        except tracking.Stale:
+            return self.respond(409, {"error": "The documents have changed. Check the latest review and try again."})
+        except (ValueError, KeyError, TypeError, OverflowError, RecursionError):
+            return self.respond(422, {"error": "Check your review and the fictional documents in the selected folder."})
+        except (OSError, sqlite3.Error):
+            return self.respond(503, {"error": "Check access to the selected folder and local journal, then try again."})
+        self.respond(200, result)
+
     def review_sample(self, data):
         """Never include saved conversations or the browser key in a model request."""
         limits = {"note": 800, "sources": 64}
@@ -202,17 +261,22 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(200, result)
 
 
-def server(database, *, profile=None, temporary=False, local_model=False):
+def server(database, *, profile=None, temporary=False, local_model=False, inbox=None):
+    if inbox is not None:
+        if profile is not None:
+            raise ValueError("Choose the sample workspace to check a folder.")
+        inbox = inbox_folder(inbox)
     if profile is None:
         request(database)
     key = secrets.token_urlsafe(32)
     model_lock = Lock() if profile is None and local_model else None
-    handler = partial(Handler, database=database, key=key, profile=profile, temporary=temporary, model_lock=model_lock)
+    handler = partial(Handler, database=database, key=key, profile=profile, temporary=temporary,
+                      model_lock=model_lock, inbox=inbox)
     return ThreadingHTTPServer(("127.0.0.1", 0), handler), key
 
 
-def serve(path, view="", *, profile=None, temporary=False, local_model=False):
-    httpd, key = server(path, profile=profile, temporary=temporary, local_model=local_model)
+def serve(path, view="", *, profile=None, temporary=False, local_model=False, inbox=None):
+    httpd, key = server(path, profile=profile, temporary=temporary, local_model=local_model, inbox=inbox)
     with httpd:
         print(f"Open http://127.0.0.1:{httpd.server_port}/{view}#{key}", flush=True)
         print("Use non-sensitive examples only. Reopen this link after a reload. Press Ctrl+C to stop.")

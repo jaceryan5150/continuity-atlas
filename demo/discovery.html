@@ -117,6 +117,63 @@ footer p { margin-top:8px }
 #found { margin-top:10px }
 #history .pending { font-size:14px; color:var(--teal); font-weight:650 }
 </style>
+  <style>#open-updates { float:right; margin:0 0 10px 16px }
+#open-updates button { background:#ddede4; padding:9px 14px }
+#watch-title:focus,#watch-question:focus { outline:none }
+#updates .intro { max-width:85ch }
+#updates .inbox { background:var(--deep); color:white; padding:18px 24px; border-radius:14px; margin-top:20px }
+.inbox .line { gap:14px }
+#inbox-heading { font-size:18px; letter-spacing:-.25px }
+.inbox :is(summary,.link,small) { color:var(--mint) }
+.inbox .link { margin-top:8px }
+#inbox-info,#files p,#arrival-news { color:#d3e6e0; font-size:14px; margin-top:4px }
+#receive { background:var(--mint); color:var(--deep); padding:11px 18px; text-align:center }
+#receive:hover { background:white }
+#receive:disabled { cursor:default }
+#files { border-top:1px solid #496267; padding-top:12px; margin-top:14px }
+#files .record { margin-top:18px }
+#files .record strong { font-size:16px }
+#issues:not(:empty) { color:#ffda95; margin-top:12px }
+#watch-alert:not(:empty),#review-again { background:#fff1d4; padding:12px; border-radius:10px; margin-top:10px }
+#follow-list { display:grid; gap:8px }
+#follow-list button { text-align:left; background:white; display:block; border-radius:11px; border:1px solid var(--rule); padding:12px 15px; color:var(--ink); font-size:16px; overflow-wrap:anywhere; min-width:0 }
+#follow-list button small { display:block; font-size:13px; font-weight:480; margin-top:3px }
+#follow-list button:hover { border-color:var(--teal) }
+#follow-list button.needs { border-left:4px solid #df9f44 }
+#follow-list button[aria-current=true] { background:var(--deep); color:white }
+#follow-list [aria-current=true] small { color:var(--mint) }
+#watch-question { font:normal clamp(27px,2.7vw,37px)/1.12 Georgia,serif; letter-spacing:-.035em; margin:9px 0 18px }
+#new-topic { margin:17px 0 }
+#retention,#resume-tools { margin-top:9px }
+#resume-tools button { margin:4px 12px 4px 0 }
+#earlier { border-left:3px solid #a4beb7; padding-left:14px }
+#earlier p,#entries p { margin-top:5px }
+#signals { margin-top:18px }
+#signals section { background:#fff4dc; padding:15px 18px; margin-bottom:10px; border-radius:10px }
+#signals .record,#entries .record { font-size:14px; margin-block:10px }
+#signals .hint { margin-top:7px; font-size:13px }
+#entries section { padding-block:13px; border-bottom:1px solid var(--rule) }
+#entries small { display:block; margin-bottom:5px }
+#unresolved small { display:block; margin-top:6px }
+#basis { margin:8px 0 14px }
+#saved-call { margin-top:10px; font-weight:600; color:var(--teal) }
+#updates details[open] > summary { margin-bottom:10px }
+#updates .notes { border-top:1px solid var(--rule); padding-top:16px }
+@media(max-width:880px) {
+  #follow-list { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+  #follow-list button { padding:10px; font-size:14px }
+  #new-topic { margin:0; width:100% }
+  #updates .notes { width:100% }
+}
+@media(max-width:600px) {
+  #open-updates { float:none; margin:0 0 12px }
+  #updates .inbox { padding:16px }
+  #follow-list button small { font-size:12px }
+  #receive { width:100% }
+}
+
+#follow-suggestion { margin-top:12px }
+</style>
 </head>
 <body>
   <header>
@@ -126,6 +183,8 @@ footer p { margin-top:8px }
     </div>
   </header>
   <main class="wrap">
+    <div id="open-updates" hidden><button class="link" id="follow-button">Review new records →</button></div>
+    <div id="explore">
     <p class="kicker" id="inventory"></p>
     <h1>What did we overlook?</h1>
     <p class="intro">You’re planning visits to a fictional observatory. An AI read the office files together and suggested questions. Check its sources, challenge a guess or see how one new note changes the list.</p>
@@ -171,6 +230,7 @@ footer p { margin-top:8px }
               <div><h3>What could change it</h3><p id="doubt"></p></div>
             </div>
             <div class="proof"><h3>Suggested check</h3><p id="test"></p></div>
+            <button id="follow-suggestion" class="link" hidden>Follow this question on the next shift →</button>
             <div id="leads" hidden></div>
             <details id="original" open>
               <summary id="citations"></summary>
@@ -212,8 +272,83 @@ footer p { margin-top:8px }
         </details>
       </footer>
     </div>
+    </div>
+    <section id="updates" hidden aria-labelledby="watch-title">
+      <div class="line"><p class="kicker">Shift handoff · Fictional office</p><button class="link" id="return-review">Explore the original questions →</button></div>
+      <h1 tabindex="-1" id="watch-title">What needs another look?</h1>
+      <p class="intro" id="guidance">Sam left five questions and a record of what seemed safe to promise. Take over the shift. Read each new file, then decide whether you’d change the call.</p>
+      <section class="inbox">
+        <div class="line">
+          <div><strong id="inbox-heading"></strong><p id="inbox-info"></p></div>
+          <button id="receive">Read the next file →</button>
+        </div>
+        <p id="arrival-news" role="status"></p>
+        <div id="issues" role="alert"></div>
+        <details id="files"><summary id="file-count">All incoming records</summary>
+          <p>Check for missed connections here. You can link any distinct record to the selected question.</p>
+          <div id="file-list"></div>
+        </details>
+      </section>
+      <div id="watch-alert" role="alert"></div>
+      <div class="layout">
+        <aside>
+          <div class="line"><h2>Decisions</h2><small id="pending"></small></div>
+          <nav id="follow-list" aria-label="Watched questions"></nav>
+          <details id="new-topic"><summary>Follow another question</summary>
+            <form id="add-topic">
+              <label for="own-actor">Your name or role</label><input id="own-actor" maxlength="80" required>
+              <label for="own-question">What’s the question?</label><textarea id="own-question" maxlength="350" required></textarea>
+              <label for="own-test">What would settle it?</label><textarea id="own-test" maxlength="800" required></textarea>
+              <button class="solid">Start following</button>
+            </form>
+          </details>
+          <div class="notes">
+            <button class="link" id="export-log">Download shift history ↓</button>
+            <p class="hint" id="retention"></p>
+            <div id="resume-tools">
+              <button class="link" id="save-shift">Save a handoff ↓</button>
+              <button class="link" id="resume">Open a handoff ↑</button>
+              <input type="file" accept=".json" id="resume-file" hidden>
+            </div>
+          </div>
+        </aside>
+        <article id="case" aria-labelledby="watch-question">
+          <section class="story">
+            <div class="line"><p class="kicker" id="flag"></p><button class="link" id="source-question">See the AI reading →</button></div>
+            <h2 tabindex="-1" id="watch-question"></h2>
+            <section id="earlier"></section>
+            <div id="signals"></div>
+            <section class="proof" id="unresolved"></section>
+            <details id="trail"><summary>Read the original judgment and full history</summary><div id="entries"></div></details>
+            <details id="brief"><summary>Prepare a check for a teammate</summary>
+              <label for="outgoing">Review before sharing. Copy this into a conversation or another work tool.</label>
+              <textarea rows="6" readonly id="outgoing"></textarea><button class="link" id="select-brief">Select text</button>
+            </details>
+          </section>
+          <section class="operator">
+            <h2>Leave your judgment</h2>
+            <p class="hint">The original stays on file. A later record can bring this back even if you resolve it.</p>
+            <form id="judge">
+              <div class="pair">
+                <div><label for="operator">Your name or role</label><input id="operator" maxlength="80" placeholder="Shift lead" required></div>
+                <div><label for="decision">Your call</label><select id="decision"><option>Keep open</option><option>Narrow the question</option><option>Set aside</option><option>Resolved</option></select></div>
+              </div>
+              <label for="rationale">What do you think now, and why?</label>
+              <textarea required id="rationale" rows="2" maxlength="800"></textarea>
+              <label for="remaining">What is still open, or what would change your mind?</label>
+              <textarea id="remaining" rows="2" maxlength="800"></textarea>
+              <div id="basis" class="hint"></div>
+              <div id="review-again" hidden><p>New information arrived while you were writing. Read it before recording your call.</p><button type="button" class="link" id="accept-new">I’ve reviewed the latest records</button></div>
+              <button class="solid" id="save-judgment">Record my judgment</button>
+              <p role="status" id="saved-call"></p>
+            </form>
+          </section>
+        </article>
+      </div>
+      <footer><span>Matches suggest what to check. Only a person can change a judgment.</span><a id="watch-back" href="../START%20HERE.html">← Start here</a></footer>
+    </section>
   </main>
-  <script type="application/json" id="library">{"documents":[{"id":"d01","file":"d01.pdf","title":"North Gate shuttle","date":"2032-05-01","sha256":"e0c661ae0382f11dfd79053e77dc5b2532d138127a8ef9d57339e0687598637c","kind":"PDF","text":"Aster Vale Observatory 01 May 2032 VISITOR TRANSPORT North Gate shuttle The last town shuttle leaves North Gate at 21:40 each evening in May. Allow 15 minutes to walk from the dome to the stop. Show the driver your admission slip for the return journey to town. FICTIONAL TRAINING RECORD 1/1"},{"id":"d02","file":"d02.eml","title":"Late Light walk confirmations","date":"2032-05-02","sha256":"3bf8a0d59f594634e0ce88ffcbb8c13be0f9e27cfb659e6f4436021cc2a197e9","kind":"Email","text":"All 18 guests on the 18 May Late Light walk have their confirmations. The final telescope viewing at the dome ends at 22:05. Each guest chose the North Gate shuttle back to town when booking. Return fare is included in the ticket price."},{"id":"d03","file":"d03.md","title":"School cupboard count","date":"2032-05-03","sha256":"32eff390e5661aa8dc749849bfe2a40cad36144c087810b6d0c6fac2fd0e9903","kind":"Note","text":"# School cupboard count 03 May 2032 Counted fourteen sealed Star Dial packs in the school cupboard this morning. Three of those packs are set aside for the mobile exhibit through 20 May. Everything else on that shelf is available for school visits."},{"id":"d04","file":"d04.pdf","title":"Corona Hall seating plan","date":"2032-05-04","sha256":"0291e429a023d682aec1c87633989401990f1a1d4be23b5a699e8dd85f50bba7","kind":"PDF","text":"Aster Vale Observatory 04 May 2032 ROOM BOOKINGS Corona Hall seating plan Corona Hall seats 36 visitors in lecture rows with the tables folded. With worktables in place the room has 24 participant seats. Both layouts leave a separate demonstration table for the instructor. The hall attendant sets out the requested layout before each session. FICTIONAL TRAINING RECORD 1/1"},{"id":"d05","file":"d05.md","title":"Evening vehicle diary","date":"2032-05-05","sha256":"412e403d8883ab1b53c82c7068df8df6bd30aea9399337639a12b56776098185","kind":"Note","text":"# Evening vehicle diary 05 May 2032 A twelve-seat minibus is pencilled in for a 22:30 departure from the dome on 18 May. The transport desk will release the vehicle to the events team once the driver signs the overtime slip."},{"id":"d06","file":"d06.eml","title":"Meteor workshop registration","date":"2032-05-06","sha256":"b3fdd5ca59eb160fff11de994b8ed824813d89542ae660723ffceed5e9c9db87","kind":"Email","text":"Registration is complete for the 21 May Meteor workshop in Corona Hall. We have 28 participants in one session. Each person needs a seat at a worktable for the hands-on exercise. The instructor will bring a sample tray."},{"id":"d07","file":"d07.pdf","title":"Star Dial pack contents","date":"2032-05-07","sha256":"f76f13b08d3ee1015140d73137579bf5ddbb5a7281efa63e76899c37e8019628","kind":"PDF","text":"Aster Vale Observatory 07 May 2032 LEARNING SUPPLIES Star Dial pack contents Each sealed Star Dial pack contains two complete paper dials. Give every child one dial to assemble and take home. An adult can demonstrate the steps using the wall chart. Reserve loose brass fasteners for the repair tray. FICTIONAL TRAINING RECORD 1/1"},{"id":"d08","file":"d08.eml","title":"Cedar School visit","date":"2032-05-08","sha256":"81496341aeeea63c8785284167221dde6606041065411e3640751afdb7fc2e83","kind":"Email","text":"Cedar School confirmed 24 children and two accompanying teachers for the Star Dial activity on 16 May. The teachers will help the children assemble their dials. Both teachers already have copies of the wall chart."},{"id":"d09","file":"d09.md","title":"Garden walk labels","date":"2032-05-09","sha256":"a46772c6cc3b1420634f4873ed84df5b1d56c232ccda5b425109ac804e75c317","kind":"Note","text":"# Garden walk labels 09 May 2032 The blue slate labels for the garden walk arrived in good condition. We replaced the four faded markers by the sundial and left the spare labels in the grounds cupboard. The brass brackets can stay in place."},{"id":"d10","file":"d10.eml","title":"Fwd: Meteor workshop registration","date":"2032-05-10","sha256":"aecfa03ef5218c9dc3205e5df71494c88001117a2d7828fafd1d38a3035252d0","kind":"Email","text":"Registration is complete for the 21 May Meteor workshop in Corona Hall. We have 28 participants in one session. Each person needs a seat at a worktable for the hands-on exercise. The instructor will bring a sample tray."},{"id":"d11","file":"d11.pdf","title":"Skyline archive intake","date":"2032-05-11","sha256":"732acd0df6f6915f85daafa8d68d551a59394fa22ef08b5d8d6e3f3a7eb40658","kind":"PDF","text":"Aster Vale Observatory 11 May 2032 REGIONAL ARCHIVE Skyline archive intake The Skyline archive will accept the May plate scans until 14:00 UTC on 16 May. The last file must finish uploading before the intake window closes. Keep the confirmation number with the plate inventory. A separate receipt is issued for each batch. FICTIONAL TRAINING RECORD 1/1"},{"id":"d12","file":"d12.md","title":"Plate scanner shift","date":"2032-05-12","sha256":"5a08ba3f75f6ce1fd044c1ec080667245b87946cb11576e9a121e3239c57ba3f","kind":"Note","text":"# Plate scanner shift 12 May 2032 The scanner is booked for the Skyline batch on 16 May. We expect the last plate scan to finish at 10:30 observatory time. The archive upload starts when the operator checks the last scan against the inventory."},{"id":"d13","file":"d13.pdf","title":"May timekeeping guide","date":"2032-05-13","sha256":"1b40f6e010cbfccc55416d944ffa712c5e4ba0d50a3b80df8222167c714f7b4e","kind":"PDF","text":"Aster Vale Observatory 13 May 2032 OFFICE HANDBOOK May timekeeping guide Observatory time is five hours behind UTC throughout May. When it is noon at Aster Vale, it is 17:00 UTC. Use observatory time for the duty book, room bookings and public visit schedules. Include the time zone on notices for visiting teams. FICTIONAL TRAINING RECORD 1/1"},{"id":"d14","file":"d14.eml","title":"Loan supplies for Cedar School","date":"2032-05-13","sha256":"a9f89e8c824aebaa0b8b2c9fd111ca92dfcb61c4e3c99359880fa68c26557a77","kind":"Email","text":"The outreach van can lend four individual Star Dials for the Cedar School visit on 16 May. They are in the green box. Please send a runner to collect them from the van before it departs at 08:30 that morning."},{"id":"d15","file":"d15.md","title":"Library shelf rotation","date":"2032-05-14","sha256":"4895dc7c3ef78ac94f2f6a6d963d751ca1389e00b5cb9ec1c822fe18d9e9625f","kind":"Note","text":"# Library shelf rotation 14 May 2032 We moved the lunar atlases to the low shelves beside the windows. The reading room copies have a green circle inside the front cover. Visitors can still borrow the copies marked with a silver star."},{"id":"d16","file":"d16.pdf","title":"Display case delivery","date":"2032-05-14","sha256":"8c52df8432204f92e6d4a96134ce1c302844ee965aad56795a6d0971dc931886","kind":"PDF","text":"Aster Vale Observatory 14 May 2032 PARCEL SERVICE Display case delivery The parcel service will deliver the two glass display cases to the Aster Vale receiving room on 17 May between 10:30 and 11:30 observatory time. A receiving room employee must sign in person for both cases. The driver cannot leave them unattended. FICTIONAL TRAINING RECORD 1/1"},{"id":"d17","file":"d17.eml","title":"Receiving team briefing","date":"2032-05-15","sha256":"7e2485d8c8803f136f20be7771a0d1eb11a946b46f64182506728eb35c2673a2","kind":"Email","text":"The entire receiving team will be at the equipment briefing in the machine shop on 17 May from 10:15 until noon observatory time. The receiving room will be locked during the briefing. I will take the desk phone with me."},{"id":"d18","file":"d18.md","title":"South desk parcel cover","date":"2032-05-15","sha256":"980d56ae876672a9ad800ef16b9f5ee644ff64f86a1a2ac6a2c01c47fffaefd3","kind":"Note","text":"# South desk parcel cover 15 May 2032 When the receiving room is locked, the South desk can take ordinary post and small parcels that need no signature. Record the sender in the blue book. The receiving team collects the parcels when it returns."}],"first":{"model":"qwen3:4b-instruct-2507-q4_K_M","model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0","sources":"0d56ea30efb5bff8c9a88f26ca6ed83786ae07e9bc7fdf9a131b329ec9cdd9ea","prompt":"7709a50f1dc918d7e230662123a8ac9d577e28f398b3f54f7edb814a89e5efd7","items":[{"title":"Shuttle Timing Conflict","question":"Can guests reach the North Gate shuttle after 22:05?","why":"The last shuttle leaves at 21:40. The final telescope viewing ends at 22:05. Guests booked the shuttle back. No later shuttle is promised. The walk takes 15 minutes. Guests would arrive at the stop after 22:05, missing the shuttle.","doubt":"No record says a later shuttle exists or is planned. The evening vehicle diary mentions a 22:30 minibus on 18 May, but that is not for the same day or group.","test":"Ask the transport desk if any shuttle runs after 21:40 on 18 May or later. Check if the 22:30 minibus serves the North Gate stop. Result: If yes, it resolves the gap. If no, guests cannot return after 22:05.","refs":["d01","d02"]},{"title":"Corona Hall Seat Shortage","question":"Can 28 participants have worktable seats in Corona Hall?","why":"The workshop has 28 participants. Each needs a worktable seat. The room has only 24 seats with worktables. The instructor has a separate table. No extra seats are mentioned.","doubt":"No record says the room can hold 28 people or that extra seats are available. The layout is fixed at 24 participant seats.","test":"Ask the hall attendant how many worktable seats are available and if more can be set up. Result: If fewer than 28, the workshop cannot run as planned.","refs":["d04","d06"]},{"title":"Star Dial Supply Shortage","question":"Are there enough Star Dials for all Cedar School children?","why":"24 children are confirmed. Each needs one dial. The school cupboard has 14 sealed packs. Three are set aside for mobile exhibit. Only 11 packs remain. Each pack has two dials. That gives 22 dials. One dial is missing.","doubt":"The loan supplies note says four dials are available. But the school cupboard has only 11 packs. The total dials available are 22. The school needs 24. There is a shortfall of two dials.","test":"Count the dials in the school cupboard and verify the loan supply. Result: If total dials are less than 24, the school cannot have enough for all children.","refs":["d03","d07","d08","d14"]},{"title":"Display Case Delivery Delay","question":"Will the display cases arrive on time for the 17 May event?","why":"The cases are due 17 May between 10:30 and 11:30 observatory time. The receiving team is locked from 10:15 to noon on 17 May. The driver cannot leave them unattended. The team is not present to receive them during the lock period.","doubt":"No record says the team will be present or that the driver can leave them. The lockout period overlaps with delivery window. The team is not available to sign for them.","test":"Ask the receiving team if they will be present at 10:30 on 17 May. Result: If no, the driver cannot leave them. If yes, the delivery can proceed.","refs":["d16","d17"]},{"title":"Time Zone Misalignment","question":"Is observatory time used correctly in all schedules?","why":"The timekeeping guide says observatory time is five hours behind UTC. All public schedules and room bookings must use observatory time. The 16 May intake window is at 14:00 UTC. That is 09:00 observatory time. The scanner finishes at 10:30 observatory time. The upload starts after that check.","doubt":"No record confirms that the staff or public notices use observatory time. The intake window is given in UTC. The staff may not convert it correctly.","test":"Check a public notice or room booking to see if it uses observatory time. Result: If it uses UTC, the time is wrong. If it uses observatory time, it is correct.","refs":["d13","d11","d12"]}]},"reviews":[{"original":"7268944ed78a8c7ac685f1de69633a0f3e2fbbff0d77a8bb2dd825dc9eb5b06e","reading":"The shuttle leaves at 21:40 each evening. The final telescope viewing ends at 22:05. Guests choose the shuttle back to town. No record says the shuttle runs after 22:05. The objection asks if timing or choice might be misunderstood. No record contradicts the end time or choice.","test":"Check if any record mentions a shuttle, late-night transport, or alternative return after 22:05.","refs":["d01","d02","d03","d13"],"model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"},{"original":"e9d2b71c6d1a6b1f648d4d47e76b6f2e7a875b8e2ef28708553c64d1c4a141ca","reading":"The question assumes all 28 participants need worktable seats. d04 says Corona Hall has 24 participant seats with worktables. d06 says 28 participants are registered. This mismatch is not explained. No record says seats are shared or adjusted. The objection points to a possible misunderstanding of capacity.","test":"Check if the Meteor workshop registration (d06) includes any exceptions or shared seats.","refs":["d04","d06","d14","d16"],"model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"},{"original":"74345314f1f2ef30cdba7934244a32d0cfd9b104d1f86e10d2d2faca2da37fd9","reading":"The records show 14 sealed Star Dial packs in the cupboard, three set aside for mobile exhibit. Each pack has two dials. Cedar School has 24 children. The outreach van has four dials available for loan. The dials for children are not yet confirmed to be sufficient. The wall chart and repair tray details are noted but do not resolve the count.","test":"Check the exact number of dials needed and the total available from all sources including the cupboard, mobile exhibit, and van.","refs":["d03","d07","d08","d14"],"model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"},{"original":"883f1405d0e1f27e3df1845223a19d74ed7519ba16616692b70a5dd7b131efa6","reading":"The display cases are scheduled to arrive on 17 May between 10:30 and 11:30 observatory time. The receiving team is at the machine shop from 10:15 to noon, and the room is locked during that time. The driver cannot leave them unattended. No record shows the cases being delayed or the time being adjusted. The event is on 17 May, and the arrival window is before the team returns.","test":"Check if the receiving team returns after 11:30 observatory time on 17 May.","refs":["d16","d17","d13","d18"],"model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"},{"original":"547adb496e030d9ea6b311a8d2baf3f0c3bbf01ea6f68cd74a534c78e9382f8c","reading":"The question assumes observatory time is used everywhere. But only d13 states it is used for public schedules. d11 and d12 mention UTC times. d16 and d17 use observatory time for delivery and team times. No record says observatory time is used in all schedules. The objection is valid \u2014 there are exceptions.","test":"Check if any schedule or notice uses UTC instead of observatory time, especially those with dates or times before 16 May.","refs":["d11","d12","d13","d16"],"model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"}],"challenge":"What might we have misunderstood? Find any record or exception that changes this question.","copies":{"d10":"d06"},"extra":{"note":"I promised Cedar School a weeklong loan of the green-circle copy of the lunar atlas. Their teacher will take it to the school library after the visit.","first":{"model":"qwen3:4b-instruct-2507-q4_K_M","model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0","sources":"1bacf560bb928bc0a4260374fce29ef665b5f1671b78b192bcd30bff476aaa49","prompt":"7709a50f1dc918d7e230662123a8ac9d577e28f398b3f54f7edb814a89e5efd7","items":[{"title":"Shuttle Timing Conflict","question":"Can guests reach the North Gate shuttle after 22:05?","why":"The Late Light walk ends at 22:05. The last shuttle leaves at 21:40. Guests must walk 15 minutes to the stop. No shuttle runs after 21:40. The walk ends after the shuttle time, so guests cannot return by shuttle.","doubt":"No record says the walk ends earlier or that guests can use another transport.","test":"Ask the events team if any late-night shuttle runs exist after 21:40. Check the evening vehicle diary for 18 May or later.","refs":["d01","d02"]},{"title":"Workshop Seat Shortage","question":"Do we have enough seats for the Meteor workshop?","why":"The workshop has 28 participants. Only 24 seats are available in Corona Hall with worktables. Each participant needs a seat. The instructor brings a sample tray, not a seat.","doubt":"No record confirms if the room can be reconfigured or if extra seats are available.","test":"Ask the hall attendant if the room can be reconfigured to hold 28 people with worktables. Check the seating plan for capacity changes.","refs":["d04","d06"]},{"title":"Star Dial Supply Shortage","question":"Are there enough Star Dials for all Cedar School children?","why":"Cedar School has 24 children. Each child needs one dial. The van has only four dials for loan. The school cupboard has 14 packs, three of which are set aside. Only 11 packs are available. Each pack has two dials, so 22 dials total. The school needs 24 dials.","doubt":"No record confirms if dials can be shared or if extra packs are available.","test":"Count the dials in the school cupboard. Verify how many are available for loan. Confirm if the van has more dials.","refs":["d03","d07","d08","d14"]},{"title":"Display Case Delivery Delay","question":"Will the display cases arrive before the receiving team returns?","why":"The cases arrive on 17 May between 10:30 and 11:30. The receiving team is in the machine shop from 10:15 to 12:00. The team is locked in the room during the briefing. The driver cannot leave them unattended. The team returns after 12:00, so the cases may not be received in time.","doubt":"No record says the driver will wait or that the team will be present at the time of delivery.","test":"Ask the delivery driver if they will wait for the team to return. Confirm if the team will be back by 11:30.","refs":["d16","d17","d18"]},{"title":"Loan Promise Unverified","question":"Did the outreach team actually promise a weeklong loan of the lunar atlas?","why":"An operator\u2019s note says a weeklong loan of the green-circle copy was promised to Cedar School. The teacher will take it to the library. No record confirms the copy exists or is available. The library shelf rotation moved the atlases to low shelves. Copies with silver stars are still borrowable.","doubt":"The note is unverified. No record confirms the green-circle copy is in the library or available.","test":"Check the library shelf rotation to confirm the green-circle copy is present and marked. Ask the librarian if it is available for loan.","refs":["d14","d15","note"]}]}}}</script>
+  <script type="application/json" id="library">{"documents":[{"id":"d01","file":"d01.pdf","title":"North Gate shuttle","date":"2032-05-01","sha256":"e0c661ae0382f11dfd79053e77dc5b2532d138127a8ef9d57339e0687598637c","kind":"PDF","text":"Aster Vale Observatory 01 May 2032 VISITOR TRANSPORT North Gate shuttle The last town shuttle leaves North Gate at 21:40 each evening in May. Allow 15 minutes to walk from the dome to the stop. Show the driver your admission slip for the return journey to town. FICTIONAL TRAINING RECORD 1/1"},{"id":"d02","file":"d02.eml","title":"Late Light walk confirmations","date":"2032-05-02","sha256":"3bf8a0d59f594634e0ce88ffcbb8c13be0f9e27cfb659e6f4436021cc2a197e9","kind":"Email","text":"All 18 guests on the 18 May Late Light walk have their confirmations. The final telescope viewing at the dome ends at 22:05. Each guest chose the North Gate shuttle back to town when booking. Return fare is included in the ticket price."},{"id":"d03","file":"d03.md","title":"School cupboard count","date":"2032-05-03","sha256":"32eff390e5661aa8dc749849bfe2a40cad36144c087810b6d0c6fac2fd0e9903","kind":"Note","text":"# School cupboard count 03 May 2032 Counted fourteen sealed Star Dial packs in the school cupboard this morning. Three of those packs are set aside for the mobile exhibit through 20 May. Everything else on that shelf is available for school visits."},{"id":"d04","file":"d04.pdf","title":"Corona Hall seating plan","date":"2032-05-04","sha256":"0291e429a023d682aec1c87633989401990f1a1d4be23b5a699e8dd85f50bba7","kind":"PDF","text":"Aster Vale Observatory 04 May 2032 ROOM BOOKINGS Corona Hall seating plan Corona Hall seats 36 visitors in lecture rows with the tables folded. With worktables in place the room has 24 participant seats. Both layouts leave a separate demonstration table for the instructor. The hall attendant sets out the requested layout before each session. FICTIONAL TRAINING RECORD 1/1"},{"id":"d05","file":"d05.md","title":"Evening vehicle diary","date":"2032-05-05","sha256":"412e403d8883ab1b53c82c7068df8df6bd30aea9399337639a12b56776098185","kind":"Note","text":"# Evening vehicle diary 05 May 2032 A twelve-seat minibus is pencilled in for a 22:30 departure from the dome on 18 May. The transport desk will release the vehicle to the events team once the driver signs the overtime slip."},{"id":"d06","file":"d06.eml","title":"Meteor workshop registration","date":"2032-05-06","sha256":"b3fdd5ca59eb160fff11de994b8ed824813d89542ae660723ffceed5e9c9db87","kind":"Email","text":"Registration is complete for the 21 May Meteor workshop in Corona Hall. We have 28 participants in one session. Each person needs a seat at a worktable for the hands-on exercise. The instructor will bring a sample tray."},{"id":"d07","file":"d07.pdf","title":"Star Dial pack contents","date":"2032-05-07","sha256":"f76f13b08d3ee1015140d73137579bf5ddbb5a7281efa63e76899c37e8019628","kind":"PDF","text":"Aster Vale Observatory 07 May 2032 LEARNING SUPPLIES Star Dial pack contents Each sealed Star Dial pack contains two complete paper dials. Give every child one dial to assemble and take home. An adult can demonstrate the steps using the wall chart. Reserve loose brass fasteners for the repair tray. FICTIONAL TRAINING RECORD 1/1"},{"id":"d08","file":"d08.eml","title":"Cedar School visit","date":"2032-05-08","sha256":"81496341aeeea63c8785284167221dde6606041065411e3640751afdb7fc2e83","kind":"Email","text":"Cedar School confirmed 24 children and two accompanying teachers for the Star Dial activity on 16 May. The teachers will help the children assemble their dials. Both teachers already have copies of the wall chart."},{"id":"d09","file":"d09.md","title":"Garden walk labels","date":"2032-05-09","sha256":"a46772c6cc3b1420634f4873ed84df5b1d56c232ccda5b425109ac804e75c317","kind":"Note","text":"# Garden walk labels 09 May 2032 The blue slate labels for the garden walk arrived in good condition. We replaced the four faded markers by the sundial and left the spare labels in the grounds cupboard. The brass brackets can stay in place."},{"id":"d10","file":"d10.eml","title":"Fwd: Meteor workshop registration","date":"2032-05-10","sha256":"aecfa03ef5218c9dc3205e5df71494c88001117a2d7828fafd1d38a3035252d0","kind":"Email","text":"Registration is complete for the 21 May Meteor workshop in Corona Hall. We have 28 participants in one session. Each person needs a seat at a worktable for the hands-on exercise. The instructor will bring a sample tray."},{"id":"d11","file":"d11.pdf","title":"Skyline archive intake","date":"2032-05-11","sha256":"732acd0df6f6915f85daafa8d68d551a59394fa22ef08b5d8d6e3f3a7eb40658","kind":"PDF","text":"Aster Vale Observatory 11 May 2032 REGIONAL ARCHIVE Skyline archive intake The Skyline archive will accept the May plate scans until 14:00 UTC on 16 May. The last file must finish uploading before the intake window closes. Keep the confirmation number with the plate inventory. A separate receipt is issued for each batch. FICTIONAL TRAINING RECORD 1/1"},{"id":"d12","file":"d12.md","title":"Plate scanner shift","date":"2032-05-12","sha256":"5a08ba3f75f6ce1fd044c1ec080667245b87946cb11576e9a121e3239c57ba3f","kind":"Note","text":"# Plate scanner shift 12 May 2032 The scanner is booked for the Skyline batch on 16 May. We expect the last plate scan to finish at 10:30 observatory time. The archive upload starts when the operator checks the last scan against the inventory."},{"id":"d13","file":"d13.pdf","title":"May timekeeping guide","date":"2032-05-13","sha256":"1b40f6e010cbfccc55416d944ffa712c5e4ba0d50a3b80df8222167c714f7b4e","kind":"PDF","text":"Aster Vale Observatory 13 May 2032 OFFICE HANDBOOK May timekeeping guide Observatory time is five hours behind UTC throughout May. When it is noon at Aster Vale, it is 17:00 UTC. Use observatory time for the duty book, room bookings and public visit schedules. Include the time zone on notices for visiting teams. FICTIONAL TRAINING RECORD 1/1"},{"id":"d14","file":"d14.eml","title":"Loan supplies for Cedar School","date":"2032-05-13","sha256":"a9f89e8c824aebaa0b8b2c9fd111ca92dfcb61c4e3c99359880fa68c26557a77","kind":"Email","text":"The outreach van can lend four individual Star Dials for the Cedar School visit on 16 May. They are in the green box. Please send a runner to collect them from the van before it departs at 08:30 that morning."},{"id":"d15","file":"d15.md","title":"Library shelf rotation","date":"2032-05-14","sha256":"4895dc7c3ef78ac94f2f6a6d963d751ca1389e00b5cb9ec1c822fe18d9e9625f","kind":"Note","text":"# Library shelf rotation 14 May 2032 We moved the lunar atlases to the low shelves beside the windows. The reading room copies have a green circle inside the front cover. Visitors can still borrow the copies marked with a silver star."},{"id":"d16","file":"d16.pdf","title":"Display case delivery","date":"2032-05-14","sha256":"8c52df8432204f92e6d4a96134ce1c302844ee965aad56795a6d0971dc931886","kind":"PDF","text":"Aster Vale Observatory 14 May 2032 PARCEL SERVICE Display case delivery The parcel service will deliver the two glass display cases to the Aster Vale receiving room on 17 May between 10:30 and 11:30 observatory time. A receiving room employee must sign in person for both cases. The driver cannot leave them unattended. FICTIONAL TRAINING RECORD 1/1"},{"id":"d17","file":"d17.eml","title":"Receiving team briefing","date":"2032-05-15","sha256":"7e2485d8c8803f136f20be7771a0d1eb11a946b46f64182506728eb35c2673a2","kind":"Email","text":"The entire receiving team will be at the equipment briefing in the machine shop on 17 May from 10:15 until noon observatory time. The receiving room will be locked during the briefing. I will take the desk phone with me."},{"id":"d18","file":"d18.md","title":"South desk parcel cover","date":"2032-05-15","sha256":"980d56ae876672a9ad800ef16b9f5ee644ff64f86a1a2ac6a2c01c47fffaefd3","kind":"Note","text":"# South desk parcel cover 15 May 2032 When the receiving room is locked, the South desk can take ordinary post and small parcels that need no signature. Record the sender in the blue book. The receiving team collects the parcels when it returns."}],"first":{"model":"qwen3:4b-instruct-2507-q4_K_M","model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0","sources":"0d56ea30efb5bff8c9a88f26ca6ed83786ae07e9bc7fdf9a131b329ec9cdd9ea","prompt":"7709a50f1dc918d7e230662123a8ac9d577e28f398b3f54f7edb814a89e5efd7","items":[{"title":"Shuttle Timing Conflict","question":"Can guests reach the North Gate shuttle after 22:05?","why":"The last shuttle leaves at 21:40. The final telescope viewing ends at 22:05. Guests booked the shuttle back. No later shuttle is promised. The walk takes 15 minutes. Guests would arrive at the stop after 22:05, missing the shuttle.","doubt":"No record says a later shuttle exists or is planned. The evening vehicle diary mentions a 22:30 minibus on 18 May, but that is not for the same day or group.","test":"Ask the transport desk if any shuttle runs after 21:40 on 18 May or later. Check if the 22:30 minibus serves the North Gate stop. Result: If yes, it resolves the gap. If no, guests cannot return after 22:05.","refs":["d01","d02"]},{"title":"Corona Hall Seat Shortage","question":"Can 28 participants have worktable seats in Corona Hall?","why":"The workshop has 28 participants. Each needs a worktable seat. The room has only 24 seats with worktables. The instructor has a separate table. No extra seats are mentioned.","doubt":"No record says the room can hold 28 people or that extra seats are available. The layout is fixed at 24 participant seats.","test":"Ask the hall attendant how many worktable seats are available and if more can be set up. Result: If fewer than 28, the workshop cannot run as planned.","refs":["d04","d06"]},{"title":"Star Dial Supply Shortage","question":"Are there enough Star Dials for all Cedar School children?","why":"24 children are confirmed. Each needs one dial. The school cupboard has 14 sealed packs. Three are set aside for mobile exhibit. Only 11 packs remain. Each pack has two dials. That gives 22 dials. One dial is missing.","doubt":"The loan supplies note says four dials are available. But the school cupboard has only 11 packs. The total dials available are 22. The school needs 24. There is a shortfall of two dials.","test":"Count the dials in the school cupboard and verify the loan supply. Result: If total dials are less than 24, the school cannot have enough for all children.","refs":["d03","d07","d08","d14"]},{"title":"Display Case Delivery Delay","question":"Will the display cases arrive on time for the 17 May event?","why":"The cases are due 17 May between 10:30 and 11:30 observatory time. The receiving team is locked from 10:15 to noon on 17 May. The driver cannot leave them unattended. The team is not present to receive them during the lock period.","doubt":"No record says the team will be present or that the driver can leave them. The lockout period overlaps with delivery window. The team is not available to sign for them.","test":"Ask the receiving team if they will be present at 10:30 on 17 May. Result: If no, the driver cannot leave them. If yes, the delivery can proceed.","refs":["d16","d17"]},{"title":"Time Zone Misalignment","question":"Is observatory time used correctly in all schedules?","why":"The timekeeping guide says observatory time is five hours behind UTC. All public schedules and room bookings must use observatory time. The 16 May intake window is at 14:00 UTC. That is 09:00 observatory time. The scanner finishes at 10:30 observatory time. The upload starts after that check.","doubt":"No record confirms that the staff or public notices use observatory time. The intake window is given in UTC. The staff may not convert it correctly.","test":"Check a public notice or room booking to see if it uses observatory time. Result: If it uses UTC, the time is wrong. If it uses observatory time, it is correct.","refs":["d13","d11","d12"]}]},"reviews":[{"original":"7268944ed78a8c7ac685f1de69633a0f3e2fbbff0d77a8bb2dd825dc9eb5b06e","reading":"The shuttle leaves at 21:40 each evening. The final telescope viewing ends at 22:05. Guests choose the shuttle back to town. No record says the shuttle runs after 22:05. The objection asks if timing or choice might be misunderstood. No record contradicts the end time or choice.","test":"Check if any record mentions a shuttle, late-night transport, or alternative return after 22:05.","refs":["d01","d02","d03","d13"],"model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"},{"original":"e9d2b71c6d1a6b1f648d4d47e76b6f2e7a875b8e2ef28708553c64d1c4a141ca","reading":"The question assumes all 28 participants need worktable seats. d04 says Corona Hall has 24 participant seats with worktables. d06 says 28 participants are registered. This mismatch is not explained. No record says seats are shared or adjusted. The objection points to a possible misunderstanding of capacity.","test":"Check if the Meteor workshop registration (d06) includes any exceptions or shared seats.","refs":["d04","d06","d14","d16"],"model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"},{"original":"74345314f1f2ef30cdba7934244a32d0cfd9b104d1f86e10d2d2faca2da37fd9","reading":"The records show 14 sealed Star Dial packs in the cupboard, three set aside for mobile exhibit. Each pack has two dials. Cedar School has 24 children. The outreach van has four dials available for loan. The dials for children are not yet confirmed to be sufficient. The wall chart and repair tray details are noted but do not resolve the count.","test":"Check the exact number of dials needed and the total available from all sources including the cupboard, mobile exhibit, and van.","refs":["d03","d07","d08","d14"],"model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"},{"original":"883f1405d0e1f27e3df1845223a19d74ed7519ba16616692b70a5dd7b131efa6","reading":"The display cases are scheduled to arrive on 17 May between 10:30 and 11:30 observatory time. The receiving team is at the machine shop from 10:15 to noon, and the room is locked during that time. The driver cannot leave them unattended. No record shows the cases being delayed or the time being adjusted. The event is on 17 May, and the arrival window is before the team returns.","test":"Check if the receiving team returns after 11:30 observatory time on 17 May.","refs":["d16","d17","d13","d18"],"model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"},{"original":"547adb496e030d9ea6b311a8d2baf3f0c3bbf01ea6f68cd74a534c78e9382f8c","reading":"The question assumes observatory time is used everywhere. But only d13 states it is used for public schedules. d11 and d12 mention UTC times. d16 and d17 use observatory time for delivery and team times. No record says observatory time is used in all schedules. The objection is valid \u2014 there are exceptions.","test":"Check if any schedule or notice uses UTC instead of observatory time, especially those with dates or times before 16 May.","refs":["d11","d12","d13","d16"],"model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"}],"challenge":"What might we have misunderstood? Find any record or exception that changes this question.","copies":{"d10":"d06"},"extra":{"note":"I promised Cedar School a weeklong loan of the green-circle copy of the lunar atlas. Their teacher will take it to the school library after the visit.","first":{"model":"qwen3:4b-instruct-2507-q4_K_M","model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0","sources":"1bacf560bb928bc0a4260374fce29ef665b5f1671b78b192bcd30bff476aaa49","prompt":"7709a50f1dc918d7e230662123a8ac9d577e28f398b3f54f7edb814a89e5efd7","items":[{"title":"Shuttle Timing Conflict","question":"Can guests reach the North Gate shuttle after 22:05?","why":"The Late Light walk ends at 22:05. The last shuttle leaves at 21:40. Guests must walk 15 minutes to the stop. No shuttle runs after 21:40. The walk ends after the shuttle time, so guests cannot return by shuttle.","doubt":"No record says the walk ends earlier or that guests can use another transport.","test":"Ask the events team if any late-night shuttle runs exist after 21:40. Check the evening vehicle diary for 18 May or later.","refs":["d01","d02"]},{"title":"Workshop Seat Shortage","question":"Do we have enough seats for the Meteor workshop?","why":"The workshop has 28 participants. Only 24 seats are available in Corona Hall with worktables. Each participant needs a seat. The instructor brings a sample tray, not a seat.","doubt":"No record confirms if the room can be reconfigured or if extra seats are available.","test":"Ask the hall attendant if the room can be reconfigured to hold 28 people with worktables. Check the seating plan for capacity changes.","refs":["d04","d06"]},{"title":"Star Dial Supply Shortage","question":"Are there enough Star Dials for all Cedar School children?","why":"Cedar School has 24 children. Each child needs one dial. The van has only four dials for loan. The school cupboard has 14 packs, three of which are set aside. Only 11 packs are available. Each pack has two dials, so 22 dials total. The school needs 24 dials.","doubt":"No record confirms if dials can be shared or if extra packs are available.","test":"Count the dials in the school cupboard. Verify how many are available for loan. Confirm if the van has more dials.","refs":["d03","d07","d08","d14"]},{"title":"Display Case Delivery Delay","question":"Will the display cases arrive before the receiving team returns?","why":"The cases arrive on 17 May between 10:30 and 11:30. The receiving team is in the machine shop from 10:15 to 12:00. The team is locked in the room during the briefing. The driver cannot leave them unattended. The team returns after 12:00, so the cases may not be received in time.","doubt":"No record says the driver will wait or that the team will be present at the time of delivery.","test":"Ask the delivery driver if they will wait for the team to return. Confirm if the team will be back by 11:30.","refs":["d16","d17","d18"]},{"title":"Loan Promise Unverified","question":"Did the outreach team actually promise a weeklong loan of the lunar atlas?","why":"An operator\u2019s note says a weeklong loan of the green-circle copy was promised to Cedar School. The teacher will take it to the library. No record confirms the copy exists or is available. The library shelf rotation moved the atlases to low shelves. Copies with silver stars are still borrowable.","doubt":"The note is unverified. No record confirms the green-circle copy is in the library or available.","test":"Check the library shelf rotation to confirm the green-circle copy is present and marked. Ask the librarian if it is available for loan.","refs":["d14","d15","note"]}]}},"follow":{"basis":"373ac6ab6799402139f562134e52f7e429084e5476cdbcfab1ccf1dbd4642a31","opening":[{"actor":"Sam \u00b7 sample shift lead","call":"Keep open","reason":"The minibus is pencilled in for the same evening. It has 12 seats for 18 guests, and the diary leaves the driver\u2019s approval open.","next":"Ask the transport desk to confirm the driver, pickup point and seats back to town for all 18 after 22:05.","counter":"d05"},{"actor":"Sam \u00b7 sample shift lead","call":"Keep open","reason":"The 36 seats are for a lecture. With worktables, the plan shows 24 places for 28 participants in one session.","next":"Ask the hall attendant and organizer for a plan that gives every participant a worktable seat on 21 May.","counter":""},{"actor":"Sam \u00b7 sample shift lead","call":"Keep open","reason":"Eleven available packs give us 22 dials for 24 children. The van can lend four, but I see no record of pickup.","next":"Name a runner to collect the loan before the van leaves at 08:30 on 16 May. Count 24 usable dials before the activity.","counter":"d14"},{"actor":"Sam \u00b7 sample shift lead","call":"Keep open","reason":"The cases need a receiving room signature. The South desk can only take parcels without one. The records give a delivery date but no event date.","next":"Confirm which receiving employee can unlock the room and sign between 10:30 and 11:30 on 17 May, or agree a new slot with the driver.","counter":"d18"},{"actor":"Sam \u00b7 sample shift lead","call":"Set aside","reason":"I\u2019d set aside the wider claim about all schedules. The urgent issue is the 16 May upload. It must finish before 09:00 local time, but scanning is due to finish at 10:30.","next":"Ask the scanner operator for a plan to finish uploading before 09:00 or get a later cutoff in writing from Skyline.","counter":""}],"arrivals":[{"file":"01-overtime.pdf","sha256":"c53ed2a47299f1c0b123a0242d33dc58c56930920faaafd1c593f81b44ea0e18","text":"Aster Vale Observatory 16 May 2032 VISITOR TRANSPORT Minibus overtime approval The driver signed the overtime slip and the transport desk allocated the minibus to the 18 May Late Light walk. The minibus will make one trip only, leaving the dome for town at 22:30 after the last North Gate shuttle. It has 12 guest seats for the 18 guests booked on the walk. SIGNED BY DRIVER Duty driver 07 / 16 May 2032 FICTIONAL TRAINING RECORD 1/1","kind":"PDF","title":"Minibus overtime approval","date":"2032-05-16","change":"The driver signed and the minibus is booked. Its one trip covers 12 of the 18 guests.","open":"Ask transport to confirm a ride from the dome to town for the other 6 after 22:05."},{"file":"02-garden.md","sha256":"57af2c2cdc09e5159da64df0704444d1a7d5180895175b2c39a20708fdb9d078","text":"# Garden shed keys 16 May 2032 The spare key for the garden shed is back on its hook in the grounds cupboard. We put a green ring on it so the gardeners can tell it apart from the greenhouse key.","kind":"Note","title":"Garden shed keys","date":"2032-05-16","change":"The grounds team returned the spare shed key and marked it green.","open":""},{"file":"03-van.eml","sha256":"63c517d963877870239515923999fb1a8e6ae06d5acbf0721dbb8ec09f438592","text":"We have confirmed a separate van with 6 guest seats for the remaining 6 guests on the 18 May Late Light walk. The van will leave the dome for town at 22:30 alongside the minibus.","kind":"Email","title":"Extra van for the Late Light walk","date":"2032-05-17","change":"The separate van adds 6 seats. Together the two vehicles now cover all 18 bookings on paper.","open":"Check that all 18 guests received the new pickup details for 22:30 at the dome instead of North Gate."},{"file":"04-forward.eml","sha256":"c96f9450099b8a8f7d04eea5edfc455e5d889d40eac56e891ce02e7a797ddd62","text":"We have confirmed a separate van with 6 guest seats for the remaining 6 guests on the 18 May Late Light walk. The van will leave the dome for town at 22:30 alongside the minibus.","kind":"Email","title":"Fwd: Extra van for the Late Light walk","date":"2032-05-17","change":"This forwards the same van booking. The seat count stays at 18.","open":""},{"file":"05-withdrawal.md","sha256":"b0621b48afdc7c857baeaf1325b8171a149b90bfd5b89e79242954b2e2ff1314","text":"# Transport desk handover 18 May 2032 The transport desk has withdrawn the van and all 6 extra seats for the 18 May Late Light walk after a breakdown. The 22:30 minibus from the dome to town still has 12 guest seats for the 18 booked guests.","kind":"Note","title":"Transport desk handover","date":"2032-05-18","change":"The van has been withdrawn. Only the 12 minibus seats remain confirmed, leaving 6 guests without a confirmed ride.","open":"Get written confirmation of 6 replacement seats after 22:05 and send the revised pickup details to the guests."},{"file":"06-worktables.eml","sha256":"89746bf6bc419221fd909aa50dc537239c5163baa714e1b784397c0c2490549c","text":"We have split the 21 May Meteor workshop in Corona Hall into two sessions of 14 participants each, at 10:00 and 14:00. Each participant still needs a seat at a worktable. We are waiting for the hall attendant to confirm the actual setup for both sessions.","kind":"Email","title":"Corona Hall worktables for the Meteor workshop","date":"2032-05-18","change":"The organizer split the workshop into two groups of 14. Each fits the 24 worktable places on the plan.","open":"Ask the hall attendant to confirm 14 worktable seats are ready for each session at 10:00 and 14:00 on 21 May."}],"edition":"7d69ca2a6236924d22713d3fd26ab9ff388d2aee273ce8b8e72b89b7a37362db"},"inbox":false,"temporary":false,"modelEnabled":true}</script>
   <script>"use strict";
 
 const get = id => document.getElementById(id);
@@ -221,6 +356,9 @@ const sample = JSON.parse(get("library").textContent);
 const online = location.protocol === "http:" && location.hostname === "127.0.0.1" && location.pathname === "/discovery";
 const token = online && /^#[a-zA-Z0-9_-]{43}$/.test(location.hash) ? location.hash.slice(1) : "";
 if (token) history.replaceState(null, "", location.pathname);
+
+const modelAvailable = token && sample.modelEnabled;
+let watcher;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -390,6 +528,7 @@ function showQuestion() {
   get("review").hidden = !q;
   if (!q) return;
   const {item, second} = q;
+  get("follow-suggestion").hidden = !sample.follow || active === runs[0];
   get("who").textContent = (active.saved ? "Saved AI suggestion" : "Local AI suggestion") + " · Unverified";
   for (const key of ["question","why","doubt","test"]) get(key).textContent = item[key];
   showLeads(item);
@@ -415,7 +554,7 @@ function showHistory() {
     if (entry.response) {
       box.append(element("p", entry.counter ? "Compared your objection with the cited records and your selection." :
         "Reread the whole collection.", "hint"), reply(entry.response));
-    } else if (token) {
+    } else if (modelAvailable) {
       const ask = button("Ask the local AI to reconsider", () => reconsider(entry));
       ask.className = "link ask";
       ask.disabled = busy;
@@ -442,6 +581,10 @@ get("objection").onsubmit = event => {
     get("reason").reportValidity();
     return;
   }
+  if (watcher && active === runs[0]) {
+    watcher.challenge(entry);
+    return;
+  }
   current().challenges.push(entry);
   current().draft = {};
   get("objection").reset();
@@ -464,7 +607,7 @@ get("browse").onclick = () => {
 
 // Each request is independent. Retain the original even when a later reading fails.
 async function request(path, data, apply, onStatus) {
-  if (!token || busy) return;
+  if (!modelAvailable || busy) return;
   busy = true;
   for (const node of document.querySelectorAll("#scan,.ask,#note")) node.disabled = true;
   get("status").textContent = "Reading the fictional files locally. This can take a few minutes.";
@@ -560,6 +703,7 @@ function handoff() {
       if (doc.sha256) lines.push("SHA-256 · " + doc.sha256);
     }
   }
+  if (watcher) lines.push(watcher.notes());
   return lines.join("\n") + "\n";
 }
 
@@ -574,11 +718,14 @@ get("download").onclick = () => {
 
 const counts = new Map();
 for (const doc of sample.documents) counts.set(doc.kind, (counts.get(doc.kind) || 0) + 1);
+if (sample.inbox) {
+  get("saved").textContent = "Download before you close the page to keep separate model readings. The follow-up history saves with the workspace.";
+}
 get("inventory").textContent = "Fictional files · " + Array.from(counts, ([kind, n]) => n + " " + kind + (n === 1 ? "" : "s")).join(" · ");
 get("copies").textContent = sample.documents.length + " original files · " +
   (sample.documents.length - Object.keys(sample.copies).length) + " distinct texts · Copies count once";
 get("skeptic").textContent = sample.challenge;
-if (token) {
+if (modelAvailable) {
   get("live").hidden = false;
   get("mode").textContent = "Saved readings · Local AI available";
   get("help").textContent += " After recording a challenge, you can ask the local AI to reconsider it.";
@@ -593,6 +740,522 @@ if (!sample.extra) {
 get("back").hidden = online || !sample.extra;
 chooseRun(runs[0]);
 get("app").hidden = false;
+</script>
+  <script>"use strict";
+
+// One projection for both the replay and the local folder. Human calls remain separate events.
+function followChanges(guide) {
+  const live = sample.inbox;
+  let log = [], selected = "q1", state, polling = false, loaded = !live;
+  const drafts = new Map();
+  const originals = runs[0].docs;
+  const formFields = ["operator", "decision", "rationale", "remaining"];
+  const canonical = text => text.toLowerCase().replace(/\s+/gu, " ").trim();
+  const noise = new Set(("that from have will there only record before after about this with during because them " +
+    "their when where should would which more than been could what need please check into also until date " +
+    "they each time same these still under were confirm have some other hour aster vale observatory " +
+    "fictional training information whether latest confirmed does names team desk office").split(" "));
+
+  function terms(text) {
+    return new Set((canonical(text).match(/\b\d{1,2}:\d{2}\b|[\p{L}\d]+(?:-[\p{L}\d]+)*/gu) || [])
+      .filter(word => word.length >= 4 && !noise.has(word) && !/^\d+$/.test(word)));
+  }
+
+  function match(topic, doc) {
+    const tokens = terms(doc.title + " " + doc.text);
+    const hits = [...tokens].filter(term => topic.words.has(term));
+    // A shared clock time or generic word alone should not create a reminder.
+    const anchors = hits.filter(w => /\p{L}/u.test(w) && !w.includes(":"));
+    const identifier = anchors.some(w => /\d/.test(w));
+    const direct = anchors.filter(w => topic.focus.has(w));
+    const relevant = direct.length >= 2 || (hits.length >= 3 && direct.some(w => w.length >= 6));
+    if (!identifier && !relevant) return "";
+    return "Shared wording or time · " + hits.slice(0, 6).join(", ");
+  }
+
+  function project(events) {
+    const topics = new Map(), files = [], copies = new Map();
+    for (const doc of originals.values()) {
+      if (!sample.copies[doc.id]) copies.set(canonical(doc.text), doc.id);
+    }
+    function topic(key, item, opening) {
+      const refs = [...new Set([...item.refs, opening.counter].filter(Boolean))];
+      const body = refs.map(id => originals.get(id).text).join(" ");
+      const words = terms([item.title, item.question, item.why, item.test, body,
+        opening.reason, opening.next].join(" "));
+      // Require overlap with the question, a source title or an operator's own words.
+      // Two incidental details in the body of an attachment are weak evidence.
+      const focus = terms([item.question, item.title, opening.reason, opening.next,
+        ...refs.map(id => originals.get(id).title)].join(" "));
+      topics.set(key, {key, item, refs, words, focus, opening, calls:[], links:[], last:opening});
+    }
+    sample.first.items.forEach((item, i) => topic("q" + (i+1), item, guide.opening[i]));
+    for (const entry of events) {
+      if (entry.type === "question") {
+        topic("w" + entry.id, {title:entry.question, question:entry.question, refs:[], test:entry.test},
+          {...entry, call:"Keep open", reason:"Added for follow-up.", next:entry.test});
+      }
+      if (entry.type === "record") {
+        const text = canonical(entry.doc.text);
+        const copy = copies.get(text);
+        if (!copy) copies.set(text, "#" + entry.id);
+        files.push({...entry, copy});
+      }
+    }
+    for (const t of topics.values()) {
+      const relevant = events.filter(e => e.key === t.key);
+      t.calls = relevant.filter(e => ["judgment", "challenge"].includes(e.type));
+      const seen = new Set();
+      for (const c of t.calls) {
+        if (c.type === "judgment") {
+          t.last = c;
+          c.refs.forEach(n => seen.add(n));
+        }
+        const counter = originals.get(c.counter);
+        for (const w of terms([c.reason, c.next, counter?.title || ""].join(" "))) {
+          t.words.add(w);
+          t.focus.add(w);
+        }
+      }
+      for (const file of files) {
+        if (file.copy) continue;
+        let why = match(t, file.doc);
+        if (relevant.some(e => e.type === "link" && e.record === file.id)) why = "Linked by an operator";
+        if (!why && seen.has(file.id)) why = "Cited in an earlier judgment";
+        if (why) t.links.push({...file, why});
+      }
+      t.fresh = t.links.filter(e => !seen.has(e.id));
+      t.challenges = t.calls.filter(c => c.type === "challenge" && c.id > (t.last.id || 0));
+      t.pending = Boolean(t.fresh.length || t.challenges.length);
+    }
+    return {topics, files};
+  }
+
+  function source(entry) {
+    return record({...entry.doc, id:"Log #" + entry.id});
+  }
+
+  function assessment(c, label) {
+    const box = element("section");
+    const time = c.at && "Logged " + new Date(c.at).toLocaleString("en-GB",
+      {dateStyle:"medium", timeStyle:"short", timeZone:"UTC"}) + " UTC";
+    box.append(element("small", [label, c.actor, time].filter(Boolean).join(" · ")),
+      element("h3", c.call), element("p", c.reason));
+    if (c.next) box.append(element("p", "Next check · " + c.next));
+    if (c.counter) box.append(element("small", "Also cited · " + c.counter));
+    if (c.refs?.length) box.append(element("small", "Reviewed log entries · " + c.refs.map(n => "#" + n).join(", ")));
+    return box;
+  }
+
+  function previewChange(link, prior) {
+    const section = element("section");
+    section.append(element("h3", "What changed · " + link.doc.title));
+    // These guide notes belong only to the staged example. Never apply them to an inbox.
+    if (link.doc.change) section.append(element("p", link.doc.change), element("small", "Practice guide · Verify against the file"));
+    if (!link.doc.change) {
+      // Show excerpts, never infer that a plan has been carried out.
+      const parts = link.doc.text.split(/(?<=[.!?])\s+/u);
+      const previous = terms(prior);
+      const score = part => [...terms(part)].filter(w => previous.has(w)).length;
+      const excerpt = parts.slice().sort((a,b) => score(b)-score(a))[0];
+      if (parts.length > 1 && score(excerpt)) {
+        section.append(element("p", "“" + excerpt + "”"));
+        const more = element("details");
+        more.append(element("summary", "Read the incoming record"), source(link));
+        section.append(more);
+      } else section.append(source(link));
+    } else section.append(source(link));
+    section.append(element("p", link.why, "hint"));
+    return section;
+  }
+
+  function renderTopic() {
+    const t = state.topics.get(selected);
+    const last = t.last;
+    get("source-question").hidden = !selected.startsWith("q");
+    get("watch-question").textContent = t.item.question;
+    get("flag").textContent = t.pending ? "Revisit this call" : "On file · " + last.call;
+    get("earlier").replaceChildren(assessment(last, last === t.opening ? "Opening judgment" : "Last judgment"));
+    get("signals").replaceChildren(...t.fresh.slice().reverse().map(link =>
+      previewChange(link,[last.reason,last.next,t.item.question].join(" "))),
+      ...t.challenges.map(c => assessment(c,"New challenge")));
+    const prompt = t.fresh.at(-1)?.doc.open;
+    const fallback = last.next || "No outstanding check recorded.";
+    const open = get("unresolved");
+    open.replaceChildren(element("h3", t.pending ? "What still needs checking" : "Next check on file"),
+      element("p", prompt || (t.pending && !last.next ? "Does this change the basis for closing the question?" : fallback)));
+    if (prompt) open.append(element("small","Practice guide · Check this suggestion against the records."));
+    else if (t.pending) open.append(element("small","Compare the new evidence with the last call. A match alone settles nothing."));
+    const trail = get("entries");
+    trail.replaceChildren(assessment(t.opening,"Original judgment"), ...t.refs.map(id => record(originals.get(id))));
+    const history = [...t.links, ...t.calls].sort((a,b) => a.id-b.id);
+    for (const event of history) {
+      if (event.type === "record") {
+        trail.append(element("small","Received · " + event.at + " · " + event.why), source(event));
+      } else {
+        trail.append(assessment(event, event.type === "challenge" ? "Challenge" : "Judgment"));
+      }
+    }
+    get("outgoing").value = [t.item.question, "Previous call · " + last.call + " — " + last.reason,
+      ...t.fresh.map(r => "New record · " + r.doc.file + " — " + r.doc.text),
+      ...t.challenges.map(c => "Challenge · " + c.reason), "Please check · " + open.querySelector("p").textContent,
+      "Please reply with what you verified and what is still uncertain."].join("\n\n");
+    get("basis").textContent = t.links.length ? "This call will cite " + t.links.map(e => "#" + e.id).join(", ") +
+      ". Check the full history above." : "This call will keep the earlier evidence on file.";
+    const draft = drafts.get(selected);
+    const changed = draft && draft.revision !== log.length;
+    get("review-again").hidden = !changed;
+    get("save-judgment").disabled = Boolean(changed) || !loaded || polling;
+    if (!draft) get("judge").reset();
+    else for (const id of formFields) get(id).value = draft[id];
+  }
+
+  function pick(key) {
+    selected = key;
+    get("saved-call").textContent = "";
+    get("trail").open = get("brief").open = false;
+    render();
+    get("watch-question").focus();
+  }
+
+  function render() {
+    state = project(log);
+    const topics = [...state.topics.values()];
+    const pending = topics.filter(t => t.pending).length;
+    const files = state.files;
+    get("pending").textContent = pending + " to revisit";
+    get("follow-button").textContent = "Review new records" + (pending ? " · " + pending + " to revisit" : "") + " →";
+    get("follow-list").replaceChildren(...topics.sort((a,b) => Number(b.pending)-Number(a.pending)).map(t => {
+      const b = button(t.item.title, () => pick(t.key));
+      b.dataset.key = t.key;
+      b.classList.toggle("needs", t.pending);
+      b.setAttribute("aria-current", String(t.key === selected));
+      const label = t.pending ? "Revisit · was “" + t.last.call + "”" : t.last.call;
+      b.append(element("small", label));
+      return b;
+    }));
+    const currentTopic = state.topics.get(selected);
+    get("file-count").textContent = "All incoming records · " + files.length;
+    get("file-list").replaceChildren(...files.slice().reverse().map(file => {
+      const box = source(file);
+      const links = topics.filter(t => t.links.some(l => l.id === file.id));
+      const caption = file.copy ? "Same text as " + file.copy + " · Counted once" :
+        links.length ? "Worth checking · " + links.map(t => t.item.title).join(", ") : "No automatic match";
+      box.append(element("p", caption));
+      if (!file.copy && !links.includes(currentTopic)) {
+        const link = button("Link to “" + currentTopic.item.title + "”", () =>
+          append({type:"link", key:selected, record:file.id}));
+        link.className = "link";
+        box.append(link);
+      }
+      return box;
+    }));
+    if (!live) {
+      get("inbox-heading").textContent = "Incoming files · " + files.length + " of " + guide.arrivals.length;
+      get("inbox-info").textContent = files.length < guide.arrivals.length ?
+        "Read one at a time. The next person can pick up where you stop." : "All files received. Review the outstanding calls.";
+      get("receive").disabled = files.length === guide.arrivals.length;
+      get("receive").textContent = get("receive").disabled ? "All files received" : "Read the next file →";
+    }
+    renderTopic();
+  }
+
+  function showBoard(open) {
+    get("explore").hidden = open;
+    get("updates").hidden = !open;
+    get("open-updates").hidden = open;
+    if (open) {
+      render();
+      get("watch-title").focus();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function received(file) {
+    const matches = [...state.topics.values()].filter(t => t.links.some(r => r.id === file.id));
+    if (file.copy) return file.doc.title + " · Same text as " + file.copy + ". Counted once.";
+    if (!matches.length) return file.doc.title + " · No automatic match. Check all incoming records if needed.";
+    return file.doc.title + " · Revisit " + matches.map(t => t.item.title).join(", ") + ".";
+  }
+
+  function apply(events, follow = false) {
+    const count = state.files.length;
+    log = events;
+    // Keep in-tab model replies beside the original objections across polls.
+    runs[0].questions.forEach((q,i) => {
+      const old = new Map(q.challenges.map(c => [c.id,c]));
+      q.challenges = events.filter(e => e.type === "challenge" && e.key === "q" + (i+1))
+        .map(e => old.get(e.id) || {...e});
+    });
+    if (active === runs[0]) {
+      showTopics();
+      showHistory();
+    }
+    render();
+    const incoming = state.files.slice(count);
+    if (incoming.length) {
+      get("arrival-news").textContent = incoming.map(received).join(" ");
+      const end = incoming.at(-1);
+      const match = [...state.topics.values()].find(t => t.fresh.some(e => e.id === end.id));
+      if (follow && match && !drafts.has(selected) && selected !== match.key) {
+        selected = match.key;
+        get("saved-call").textContent = "";
+        render();
+      }
+    }
+  }
+
+  function notice(message) {
+    get("watch-alert").textContent = message;
+    if (!get("explore").hidden) get("status").textContent = message;
+  }
+
+  async function sync(event, done) {
+    if (polling || !token) {
+      if (event) notice("Still checking the folder. Try saving again in a moment.");
+      return;
+    }
+    polling = true;
+    get("receive").disabled = get("save-judgment").disabled = true;
+    let again = false;
+    try {
+      const data = {action:event ? "append" : "sync", revision:log.length, edition:guide.edition};
+      if (event) data.event = event;
+      const result = await fetch("/changes", {
+        method:"POST", redirect:"error", mode:"same-origin", credentials:"omit",
+        headers:{"Content-Type":"application/json", Authorization:"Bearer " + token}, body:JSON.stringify(data)
+      });
+      const response = await result.json();
+      if (!result.ok) {
+        again = result.status === 409 && Boolean(event);
+        notice(response.error);
+        return;
+      }
+      loaded = true;
+      get("issues").textContent = response.issues.join(" ");
+      get("inbox-info").textContent = "Last checked " + new Date().toLocaleTimeString() +
+        " · Checking every 10 seconds while this page is open.";
+      if (event) notice("");
+      if (response.events) apply(response.events);
+      if (done) done();
+    } catch {
+      notice("The folder check didn’t finish. Reopen the workspace if the local server has stopped.");
+    } finally {
+      polling = false;
+      get("receive").disabled = false;
+      get("save-judgment").disabled = !loaded || !get("review-again").hidden;
+      if (again) sync();
+    }
+  }
+
+  function append(event, done) {
+    if (live) return sync(event, done);
+    if (log.length >= 2000) return notice("Practice history full. Download the history and start a new exercise.");
+    const entry = {...event, id:log.length+1, at:new Date().toISOString()};
+    apply([...log, entry], event.type === "record");
+    if (done) done();
+  }
+
+  function challenge(entry) {
+    const q = current();
+    const key = "q" + (active.index + 1);
+    append({...entry, key, type:"challenge", refs:[], actor:"Discovery operator"}, () => {
+      q.draft = {};
+      if (q === current()) {
+        get("objection").reset();
+        counterRecord();
+        get("history").lastElementChild?.scrollIntoView({block:"nearest"});
+      }
+    });
+  }
+
+  function remember() {
+    const fields = Object.fromEntries(formFields.map(id => [id, get(id).value]));
+    drafts.set(selected, {...fields, revision:drafts.get(selected)?.revision ?? log.length});
+    get("saved-call").textContent = "";
+  }
+  get("judge").oninput = remember;
+  get("accept-new").onclick = () => {
+    drafts.get(selected).revision = log.length;
+    renderTopic();
+  };
+  get("judge").onsubmit = e => {
+    e.preventDefault();
+    const key = selected;
+    remember();
+    const draft = drafts.get(key);
+    if (draft.revision !== log.length || !loaded) return renderTopic();
+    const actor = draft.operator.trim(), reason = draft.rationale.trim(), next = draft.remaining.trim();
+    if (!actor || !reason || (!next && draft.decision !== "Resolved")) {
+      get("saved-call").textContent = "Enter your role, reasoning and a next check for any unfinished work.";
+      return;
+    }
+    const refs = state.topics.get(key).links.map(r => r.id);
+    append({type:"judgment", key, actor, reason, next, call:draft.decision, counter:"", refs}, () => {
+      drafts.delete(key);
+      if (selected === key) {
+        renderTopic();
+        get("saved-call").textContent = "Judgment recorded. Earlier calls are still in the history.";
+      }
+    });
+  };
+
+  get("add-topic").onsubmit = e => {
+    e.preventDefault();
+    const [actor,question,test] = ["own-actor","own-question","own-test"].map(id => get(id).value.trim());
+    if (!actor || !question || !test) return notice("Enter your role, question and next check.");
+    append({type:"question",actor,question,test}, () => {
+      get("new-topic").open = false;
+      get("add-topic").reset();
+      pick("w" + log.length);
+    });
+  };
+
+  function notes() {
+    const lines = ["","SHIFT HISTORY · Fictional practice", "Source edition · " + guide.edition,
+      "Recorded in order of arrival. Matches require review."];
+    for (const t of state.topics.values()) {
+      lines.push("", t.item.question, t.pending ? "Revisit · " + t.last.call : t.last.call,
+        "Original sources · " + (t.refs.join(", ") || "Operator question"));
+      for (const c of [t.opening, ...t.calls]) {
+        lines.push([c.type || "Opening judgment", c.actor, c.at, c.call].filter(Boolean).join(" · "), c.reason);
+        if (c.next) lines.push("Next check · " + c.next);
+        if (c.counter) lines.push("Other evidence · " + c.counter);
+        if (c.refs?.length) lines.push("Reviewed records · " + c.refs.map(id => "#" + id).join(", "));
+      }
+      for (const r of t.links) lines.push("#" + r.id + " · " + r.why);
+      if (t.fresh.length) lines.push("Awaiting review · " + t.fresh.map(r => "#" + r.id).join(", "));
+    }
+    lines.push("", "Original records");
+    for (const id of new Set([...state.topics.values()].flatMap(t => t.refs))) {
+      const doc = originals.get(id);
+      lines.push(id + " · " + doc.file + " · " + doc.date, doc.text, doc.sha256);
+    }
+    lines.push("", "Incoming files");
+    for (const {id,doc,at,copy} of state.files) {
+      lines.push(["#" + id,doc.file,doc.title,doc.date,"Logged " + at].join(" · "), doc.text, doc.sha256);
+      if (copy) lines.push("Same text as " + copy);
+      if (doc.change) lines.push("Practice guide · " + doc.change, doc.open);
+    }
+    return lines.join("\n");
+  }
+
+  function download(name, text, type) {
+    const link = element("a");
+    link.href = URL.createObjectURL(new Blob([text], {type}));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  }
+
+  // A practice handoff carries record IDs only. Rehydrate evidence from the verified page.
+  function serialize() {
+    return JSON.stringify({edition:guide.edition, events:log.map(e => e.type === "record" ?
+      {id:e.id, type:e.type, at:e.at, file:e.doc.file} : e)}, null, 2);
+  }
+
+  function restore(data) {
+    const fields = (obj, keys) => Object.keys(obj).sort().join(" ") === keys.split(" ").sort().join(" ");
+    const valid = condition => { if (!condition) throw Error("Invalid handoff"); };
+    const text = (value, max=800) => typeof value === "string" && value.length <= max;
+    valid(!live && !log.length && fields(data, "edition events") && data.edition === guide.edition &&
+      Array.isArray(data.events) && data.events.length <= 2000);
+    let n = 0;
+    const keys = new Set(state.topics.keys()), docs = new Set();
+    return data.events.map((e,i) => {
+      valid(e.id === i+1 && text(e.at,35) && new Date(e.at).toISOString() === e.at);
+      if (e.type === "record") {
+        const doc = guide.arrivals[n++];
+        valid(fields(e,"id type at file") && doc && doc.file === e.file);
+        docs.add(e.id);
+        return {id:e.id,type:e.type,at:e.at,doc};
+      }
+      if (e.type === "question") {
+        valid(fields(e,"id type at actor question test") && text(e.actor,80) && text(e.question,350) && text(e.test));
+        keys.add("w"+e.id);
+      } else {
+        valid(keys.has(e.key));
+        if (e.type === "link") valid(fields(e,"id type at key record") && docs.has(e.record));
+        else {
+          valid(fields(e,"id type at key actor call reason next counter refs") &&
+            ["judgment","challenge"].includes(e.type) && text(e.actor,80) && e.actor.trim() &&
+            text(e.reason) && e.reason.trim() && text(e.next) &&
+            ["Keep open","Narrow the question","Set aside","Resolved"].includes(e.call) &&
+            (e.counter === "" || originals.has(e.counter)) && Array.isArray(e.refs) &&
+            e.refs.every(id => docs.has(id)) && new Set(e.refs).size === e.refs.length);
+          if (e.type === "challenge") valid(!e.refs.length && e.key.startsWith("q") && e.call !== "Resolved");
+          else valid(e.next.trim() || e.call === "Resolved");
+        }
+      }
+      return e;
+    });
+  }
+
+  get("export-log").onclick = () => download("shift-history.txt", notes(), "text/plain;charset=utf-8");
+  get("save-shift").onclick = () => download("shift-handoff.json", serialize(), "application/json");
+  get("resume").onclick = () => get("resume-file").click();
+  get("resume-file").onchange = async event => {
+    const input = event.target, file = input.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 16000000 || drafts.size || runs[0].questions.some(q => Object.keys(q.draft).length)) throw Error();
+      apply(restore(JSON.parse(await file.text())));
+      notice("Opened an editable practice handoff. Check who recorded each call before relying on it.");
+    } catch {
+      notice("Open a matching handoff in a fresh copy of this exercise. Existing history and drafts stay intact.");
+    } finally {
+      input.value = "";
+    }
+  };
+
+  get("select-brief").onclick = () => get("outgoing").select();
+  get("follow-button").onclick = () => {
+    if (active === runs[0]) selected = "q" + (active.index+1);
+    showBoard(true);
+  };
+  get("follow-suggestion").onclick = () => {
+    const item = current().item;
+    if (!get("own-question").value && !get("own-test").value) {
+      get("own-question").value = item.question;
+      get("own-test").value = item.test;
+    }
+    showBoard(true);
+    get("new-topic").open = true;
+    get("own-actor").focus();
+  };
+  get("return-review").onclick = () => showBoard(false);
+  get("source-question").onclick = () => {
+    runs[0].index = Number(selected.slice(1))-1;
+    chooseRun(runs[0]);
+    showBoard(false);
+  };
+  get("retention").textContent = live ? (sample.temporary ? "Temporary history. Stop the server to clear it." :
+    "Saved on this computer for this folder.") : "Save a handoff before closing. The next operator can open it in a fresh exercise.";
+  get("resume-tools").hidden = live;
+  get("watch-back").hidden = online;
+  get("receive").onclick = () => {
+    if (live) return sync();
+    const doc = guide.arrivals[state.files.length];
+    if (doc) append({type:"record", doc});
+  };
+  render();
+  showBoard(live || location.hash === "#updates");
+  if (live) {
+    get("inbox-heading").textContent = "Selected folder · Local files only";
+    get("receive").textContent = "Check now";
+    get("guidance").textContent = "Compare the original calls with new records from your selected folder. Add your own question or link a missed file. Names and roles are self-reported.";
+    if (token) {
+      sync();
+      setInterval(() => { if (!polling) sync(); }, 10000);
+    } else {
+      get("receive").disabled = true;
+      notice("Reopen Review new records from the workspace to reconnect to the local history.");
+    }
+  }
+  return {challenge, notes, serialize, restore};
+}
+
+if (sample.follow) watcher = followChanges(sample.follow);
 </script>
 </body>
 </html>

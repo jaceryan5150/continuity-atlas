@@ -117,6 +117,62 @@ check(["d05","Narrow the question","second trip","Count only confirmed","overtim
 check(!performance.getEntriesByType("resource").some(r => r.name.startsWith("http")), "Network request");
 """
 
+FOLLOW = """
+function expect(ok, message) { if (!ok) throw Error(message); }
+function change(id, value) {
+  get(id).value = value;
+  get(id).dispatchEvent(new Event("input", {bubbles:true}));
+}
+const step = () => get("receive").click();
+const view = key => get("follow-list").querySelector("[data-key="+key+"]").click();
+const needs = () => [...get("follow-list").querySelectorAll(".needs")].map(n=>n.dataset.key).sort().join(",");
+get("follow-button").click();
+expect(needs()==="" && get("earlier").innerText.includes("Sam"), "Missing opening call");
+expect(!watcher.notes().includes("withdrawn the van"), "Future record in opening handoff");
+step();
+expect(needs()==="q1" && get("signals").innerText.includes("12") && get("unresolved").innerText.includes("6"),
+       "Wrong scope of signed slip");
+step();
+expect(needs()==="q1" && get("arrival-news").innerText.includes("No automatic match"), "Unrelated note promoted");
+step();
+change("operator","Ari");
+change("rationale","Both vehicles now listed. <b>Check</b>.");
+change("decision","Resolved");
+get("judge").requestSubmit();
+expect(needs()==="" && get("earlier").innerText.includes("Ari") && !get("earlier").querySelector("b"),
+       "Operator decision missing or rendered markup");
+step();
+expect(needs()==="" && get("arrival-news").innerText.includes("Counted once"), "Forward changed status");
+change("rationale","Draft for next shift");
+step();
+expect(needs()==="q1" && get("signals").innerText.includes("withdrawn") &&
+       get("save-judgment").disabled && get("rationale").value.includes("Draft"), "Unseen withdrawal could be cleared");
+get("accept-new").click();
+change("operator","Jo");
+change("remaining","Confirm replacement seats.");
+change("rationale","The second vehicle is unavailable.");
+get("judge").requestSubmit();
+expect(needs()==="" && get("earlier").innerText.includes("Jo"), "Second review failed");
+step();
+expect(needs()==="q2" && get("unresolved").innerText.includes("14"), "Wrong workshop review");
+view("q1");
+get("trail").open=true;
+expect(["Sam","Ari","Jo","withdrawn"].every(word=>get("entries").innerText.includes(word)), "Lost judgment");
+expect(get("outgoing").value.includes("replacement seats"), "Handoff lost next check");
+expect(watcher.notes().includes("Counted once") || watcher.notes().includes("Same text as"), "Missing copy receipt");
+const saved = JSON.parse(watcher.serialize());
+expect(saved.events.length===8 && !saved.events[0].doc, "Unbound handoff");
+get("new-topic").open=true;
+change("own-actor","Morgan");
+change("own-question","Who keeps the spare garden shed key?");
+change("own-test","Check where the key is kept.");
+get("add-topic").requestSubmit();
+expect(needs()==="q2,w9" && get("signals").innerText.includes("green ring"), "New question missed earlier evidence");
+view("q5");
+get("file-list").querySelector("button").click();
+expect(needs()==="q2,q5,w9", "Could not link a missed record");
+"""
+
 REPLAY = """
 function move(selector) {
   find(selector).click();
@@ -238,7 +294,7 @@ def main():
     if not chrome:
         raise SystemExit("Set CHROME_BIN to a Chrome or Chromium executable.")
     for name, checks in (("START HERE.html", WELCOME), ("demo/questions.html", MORNING),
-                         ("demo/discovery.html", DISCOVERY), ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
+                         ("demo/discovery.html", DISCOVERY), ("demo/discovery.html", FOLLOW), ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
         exercise(chrome, name, checks)
         print(f"Passed browser checks for {name}")
 

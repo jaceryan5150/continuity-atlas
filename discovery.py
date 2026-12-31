@@ -220,7 +220,8 @@ def second_pass(first, *, folder=library.CORPUS):
     return result
 
 
-def render_discovery(*, offline=True, folder=library.CORPUS, snapshot=None):
+def render_discovery(*, offline=True, folder=library.CORPUS, snapshot=None, watching=False,
+                     temporary=False, local_model=False):
     records = library.load(folder)
     extra = None
     if snapshot is None:
@@ -237,12 +238,19 @@ def render_discovery(*, offline=True, folder=library.CORPUS, snapshot=None):
     copies = {r["id"]: canonical[r["text"].casefold()] for r in records
               if r["id"] != canonical[r["text"].casefold()]}
     sample = {"documents": records, **snapshot, "challenge": CHALLENGE, "copies": copies, "extra": extra}
+    if extra:
+        import tracking
+        sample["follow"] = tracking.setup(snapshot["first"], records)
+        sample["inbox"] = watching
+        sample["temporary"] = temporary
+        sample["modelEnabled"] = local_model if watching else True
     template = (ROOT / "web/discovery.html").read_text(encoding="utf-8")
     if offline:
-        css = (ROOT / "web/discovery.css").read_text(encoding="utf-8")
-        js = (ROOT / "web/discovery.js").read_text(encoding="utf-8")
-        template = (template.replace('<link rel="stylesheet" href="/discovery.css">', f"<style>{css}</style>")
-                    .replace('<script src="/discovery.js"></script>', f"<script>{js}</script>"))
+        for name in ("discovery", "watch"):
+            css = (ROOT / f"web/{name}.css").read_text(encoding="utf-8")
+            js = (ROOT / f"web/{name}.js").read_text(encoding="utf-8")
+            template = (template.replace(f'<link rel="stylesheet" href="/{name}.css">', f"<style>{css}</style>")
+                        .replace(f'<script src="/{name}.js"></script>', f"<script>{js}</script>"))
     encoded = json.dumps(sample, separators=(",", ":")).replace("<", r"\u003c")
     return template.replace("/* LIBRARY */", encoded)
 

@@ -69,6 +69,12 @@ The [launcher](../start.py) selects the example or a named project. It renders n
 
 The [handoff test](workshop.md) demonstrates how an operator launches the comparison worker and recovers both readings. A new deployment could use the same operator interface with its own checkers, each returning an observation, a reference and an explicit limit on the conclusion.
 
+## Decisions over time
+
+The [follow-up exercise](changes.md) starts with the original five questions and separately authored opening judgments. The browser uses one matching function for a saved practice sequence and an explicitly selected local inbox. It compares incoming text with the question, related sources and operators’ reasoning. A candidate match asks for review. It cannot change the last human disposition. Neither folder imports nor judgments feed the release engine.
+
+The [local journal](../tracking.py) appends files, judgments, challenges, questions and manual links under the selected folder and sample edition. Incoming files are identified by content hash. A call refers to the log entries reviewed with it. If another tab records a change before the call is committed, the server refuses the stale write and keeps the new evidence.
+
 ## Implementation plan
 
 **Working today.** A single command validates the three synthetic manifests, replays the event log, derives the graph for two staffing scenarios, and emits the operator and bulletin files. The reference exercise has one release goal. It models prerequisites and demonstrated cover at the level of a single action.

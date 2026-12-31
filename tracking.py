@@ -1,0 +1,131 @@
+"""Local, append-only follow-ups for a particular discovery edition and selected folder."""
+
+from contextlib import closing
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import sqlite3
+
+from atlas import require
+import discovery
+
+ROOT = Path(__file__).resolve().parent
+GUIDE = ROOT / "examples" / "changes.json"
+CALLS = {"Keep open", "Narrow the question", "Set aside", "Resolved"}
+
+
+class Stale(ValueError):
+    """A new record or another operator's entry arrived during review."""
+
+
+def _text(value, maximum=800, required=True):
+    return (isinstance(value, str) and len(value) <= maximum and (not required or bool(value.strip()))
+            and value.replace("\n", " ").replace("\r", " ").replace("\t", " ").isprintable())
+
+
+def _decision(data, ids):
+    require(_text(data["actor"], 80) and _text(data["reason"])
+            and _text(data["next"], required=False) and _text(data["call"], 40)
+            and data["call"] in CALLS and data["counter"] in ["", *ids], "Check the decision")
+
+
+def setup(first, records):
+    """Bind the fictional handoff to exact questions and the evidence available at the start."""
+    guide = json.loads(GUIDE.read_text(encoding="utf-8"))
+    require(guide["basis"] == discovery.digest(first)
+            and len(guide["opening"]) == len(first["items"]), "Review the opening judgments")
+    ids = [r["id"] for r in records]
+    for entry in guide["opening"]:
+        require(set(entry) == {"actor", "call", "reason", "next", "counter"}, "Invalid opening call")
+        _decision(entry, ids)
+    for doc in guide["arrivals"]:
+        name = doc["file"]
+        require(Path(name).name == name and name not in (".", ".."), "Invalid arrival")
+        path = ROOT / "arrivals" / name
+        require(not path.is_symlink() and sha256(path.read_bytes()).hexdigest() == doc["sha256"],
+                "Review the new edition of the example record")
+    return {**guide, "edition": discovery.digest(guide)}
+
+
+def _check(event, events, questions, ids):
+    require(isinstance(event, dict) and isinstance(event.get("type"), str), "Missing entry")
+    kind = event["type"]
+    if kind == "question":
+        require(set(event) == {"type", "actor", "question", "test"}
+                and _text(event["actor"], 80) and _text(event["question"], 350)
+                and _text(event["test"]), "Enter the question and the check still needed")
+        return
+    keys = {f"q{i+1}" for i in range(questions)}
+    keys.update(f'w{e["id"]}' for e in events if e["type"] == "question")
+    require(isinstance(event.get("key"), str) and event["key"] in keys, "Unknown question")
+    docs = {e["id"] for e in events if e["type"] == "record"}
+    if kind == "link":
+        require(set(event) == {"type", "key", "record"} and type(event["record"]) is int
+                and event["record"] in docs and not any(e["type"] == "link" and e["key"] == event["key"]
+                and e["record"] == event["record"] for e in events), "Check the selected record")
+        return
+    require(kind in {"judgment", "challenge"}
+            and set(event) == {"type", "key", "actor", "call", "reason", "next", "counter", "refs"},
+            "Unexpected fields")
+    _decision(event, ids)
+    refs = event["refs"]
+    require(isinstance(refs, list) and all(type(n) is int and n in docs for n in refs)
+            and len(set(refs)) == len(refs), "Check the cited records")
+    if kind == "judgment":
+        require(event["call"] == "Resolved" or event["next"].strip(), "What do we still need to check?")
+    else:
+        require(not refs and event["key"].startswith("q") and event["call"] != "Resolved",
+                "A challenge cannot sign off a review")
+
+
+def _history(db, stream):
+    return [json.loads(row[0]) for row in db.execute(
+        "SELECT body FROM followups WHERE stream = ? ORDER BY seq", (stream,))]
+
+
+def dispatch(database, inbox, data):
+    """Import arrivals before accepting a call. A stale call never acknowledges unseen records."""
+    import intake
+    require(isinstance(data, dict) and data.get("action") in ("sync", "append"), "Unknown request")
+    append = data["action"] == "append"
+    require(set(data) == ({"action", "edition", "revision", "event"} if append else
+                          {"action", "edition", "revision"})
+            and type(data["revision"]) is int and data["revision"] >= 0, "Check the revision")
+    records = discovery.library.load()
+    first = json.loads(discovery.SNAPSHOT.read_text(encoding="utf-8"))["first"]
+    discovery.verify_reading(records, first)
+    edition = setup(first, records)["edition"]
+    if data["edition"] != edition:
+        raise Stale("The sample changed")
+    stream = discovery.digest([str(Path(inbox).absolute()), edition])
+    with closing(sqlite3.connect(database, timeout=5)) as db:
+        db.execute("""CREATE TABLE IF NOT EXISTS followups (
+            stream TEXT NOT NULL, seq INTEGER NOT NULL, body TEXT NOT NULL,
+            PRIMARY KEY (stream, seq))""")
+        initial = _history(db, stream)
+        known = {e["doc"]["sha256"] for e in initial if e["type"] == "record"}
+        arrivals, issues = intake.read_folder(inbox, known=known)
+        # PDF extraction is outside the transaction. Two tabs can see the same arrival.
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            history = _history(db, stream)
+            known = {e["doc"]["sha256"] for e in history if e["type"] == "record"}
+
+            def add(event):
+                seq = len(history) + 1
+                entry = {**event, "id": seq, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+                db.execute("INSERT INTO followups VALUES (?, ?, ?)", (stream, seq, json.dumps(entry)))
+                history.append(entry)
+
+            for doc in arrivals:
+                if doc["sha256"] not in known:
+                    add({"type": "record", "doc": doc})
+                    known.add(doc["sha256"])
+            stale = data["revision"] != len(history) or len(initial) != len(history)
+            if append and not stale:
+                _check(data["event"], history, len(first["items"]), [r["id"] for r in records])
+                add(data["event"])
+        if append and stale:
+            raise Stale("Review what changed before recording your call")
+        return {"revision": len(history), "events": history if append or stale else None, "issues": issues}
