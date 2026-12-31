@@ -32,6 +32,16 @@ Choose **Review new records** on the first page. An observatory has promised 18 
 
 The [handoff guide](docs/changes.md) shows how to start a live folder, follow a question of your own and inspect the record after restarting. You can use this part without a model or subscription.
 
+## The van fell through. Who else needs to know?
+
+Choose **Trace the effects across the office** on the first page, or keep going until you reach the breakdown. Six guests have lost their ride. Does someone now have to stay late? Can you book a replacement? Would you change the finish time you gave the guests?
+
+![The van breakdown connects to guest notices, closing cover, replacement cost and the viewing schedule. The closing checklist is separate from the possibility of a late pickup.](docs/office.png)
+
+Choose **Closing cover → Challenge this connection**. Explain why a late pickup is still uncertain and what would change your mind. Save your view, then **Read the staffing email**. Someone can stay until 23:30. How many seats did that add?
+
+The four starting connections come from a [review of fictional records](examples/office.json). You can check the dated sources, dispute a connection or leave a narrower question. In a live folder, new files with similar wording can also surface for review. The [walkthrough](docs/changes.md) shows what gets saved for the next person.
+
 ## What would you miss on a busy morning?
 
 Choose **Open the morning review** on the first page, or open `demo/questions.html` directly. The office has five things worth checking. Nobody had to type a question to find them.

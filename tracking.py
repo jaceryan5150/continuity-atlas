@@ -48,9 +48,34 @@ def setup(first, records):
     return {**guide, "edition": discovery.digest(guide)}
 
 
+def _connection(event, events, ids):
+    """A review must identify the exact withdrawal and a link in this office edition."""
+    from office_links import office_data
+
+    require(set(event) == {"type", "trigger", "edge", "version", "actor", "view", "reason", "next", "cite"}
+            and type(event["trigger"]) is int and event["trigger"] > 0
+            and isinstance(event["edge"], str) and isinstance(event["cite"], str)
+            and _text(event["actor"], 80) and _text(event["reason"]) and _text(event["next"])
+            and event["view"] in ("Challenge", "Narrow", "Keep for review", "Set aside"),
+            "Enter your name, your view of the connection, why and what to check next")
+    office = office_data()
+    require(type(event["version"]) is type(office["version"]) and event["version"] == office["version"]
+            and event["edge"] in office["edges"], "Check the connection and office edition")
+    records = {e["id"]: e["doc"]["sha256"] for e in events if e["type"] == "record"}
+    require(event["trigger"] in records and records[event["trigger"]] == office["trigger"],
+            "Select the recorded withdrawal")
+    citations = {""}
+    citations.update(f"source:{key}" for key in ids)
+    citations.update(f"office:{name}" for name in office["sources"])
+    citations.update(f"entry:{number}" for number in records)
+    require(event["cite"] in citations, "Check the cited evidence")
+
+
 def _check(event, events, questions, ids):
     require(isinstance(event, dict) and isinstance(event.get("type"), str), "Missing entry")
     kind = event["type"]
+    if kind == "connection":
+        return _connection(event, events, ids)
     if kind == "question":
         require(set(event) == {"type", "actor", "question", "test"}
                 and _text(event["actor"], 80) and _text(event["question"], 350)

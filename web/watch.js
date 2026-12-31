@@ -6,6 +6,9 @@ function followChanges(guide) {
   let log = [], selected = "q1", state, polling = false, loaded = !live;
   const drafts = new Map();
   const originals = runs[0].docs;
+  const triggerIndex = guide.arrivals.findIndex(doc => doc.sha256 === sample.office.trigger);
+  const isReply = doc => doc.sha256 === sample.office.reply.sha256;
+  const progress = () => state.files.filter(file => !isReply(file.doc)).length;
   const formFields = ["operator", "decision", "rationale", "remaining"];
   const canonical = text => text.toLowerCase().replace(/\s+/gu, " ").trim();
   const noise = new Set(("that from have will there only record before after about this with during because them " +
@@ -29,6 +32,8 @@ function followChanges(guide) {
     if (!identifier && !relevant) return "";
     return "Shared wording or time · " + hits.slice(0, 6).join(", ");
   }
+
+  const office = officeReview(sample.office, {live, originals, append, pick, terms, arrivals:guide.arrivals});
 
   function project(events) {
     const topics = new Map(), files = [], copies = new Map();
@@ -76,7 +81,8 @@ function followChanges(guide) {
       }
       for (const file of files) {
         if (file.copy) continue;
-        let why = match(t, file.doc);
+        // This reviewed staffing email affects closing only. Keep operator questions and links available.
+        let why = t.key.startsWith("q") && isReply(file.doc) ? "" : match(t, file.doc);
         if (relevant.some(e => e.type === "link" && e.record === file.id)) why = "Linked by an operator";
         if (!why && seen.has(file.id)) why = "Cited in an earlier judgment";
         if (why) t.links.push({...file, why});
@@ -177,6 +183,7 @@ function followChanges(guide) {
 
   function render() {
     state = project(log);
+    office.render(log, state.files);
     const topics = [...state.topics.values()];
     const pending = topics.filter(t => t.pending).length;
     const files = state.files;
@@ -196,8 +203,14 @@ function followChanges(guide) {
     get("file-list").replaceChildren(...files.slice().reverse().map(file => {
       const box = source(file);
       const links = topics.filter(t => t.links.some(l => l.id === file.id));
+      const leads = office.matches(file.id);
+      const labels = [
+        ...(isReply(file.doc) ? ["Staffing email · Closing cover"] : []),
+        ...leads.map(title => "Possible connection · " + title),
+        ...links.map(t => t.item.title)
+      ];
       const caption = file.copy ? "Same text as " + file.copy + " · Counted once" :
-        links.length ? "Worth checking · " + links.map(t => t.item.title).join(", ") : "No automatic match";
+        labels.length ? "Worth checking · " + labels.join(", ") : "No automatic match";
       box.append(element("p", caption));
       if (!file.copy && !links.includes(currentTopic)) {
         const link = button("Link to “" + currentTopic.item.title + "”", () =>
@@ -208,10 +221,13 @@ function followChanges(guide) {
       return box;
     }));
     if (!live) {
-      get("inbox-heading").textContent = "Incoming files · " + files.length + " of " + guide.arrivals.length;
-      get("inbox-info").textContent = files.length < guide.arrivals.length ?
+      const count = progress();
+      get("office-jump").hidden = count > 0 || triggerIndex < 0;
+      get("inbox-heading").textContent = "Incoming files · " + count + " of " + guide.arrivals.length +
+        (count < files.length ? " + staffing email" : "");
+      get("inbox-info").textContent = count < guide.arrivals.length ?
         "Read one at a time. The next person can pick up where you stop." : "All files received. Review the outstanding calls.";
-      get("receive").disabled = files.length === guide.arrivals.length;
+      get("receive").disabled = count === guide.arrivals.length;
       get("receive").textContent = get("receive").disabled ? "All files received" : "Read the next file →";
     }
     renderTopic();
@@ -229,10 +245,14 @@ function followChanges(guide) {
   }
 
   function received(file) {
+    if (isReply(file.doc)) return file.doc.title + (get("office").hidden ?
+      " · Staffing email received." : " · Check closing cover under Across the office.");
     const matches = [...state.topics.values()].filter(t => t.links.some(r => r.id === file.id));
     if (file.copy) return file.doc.title + " · Same text as " + file.copy + ". Counted once.";
-    if (!matches.length) return file.doc.title + " · No automatic match. Check all incoming records if needed.";
-    return file.doc.title + " · Revisit " + matches.map(t => t.item.title).join(", ") + ".";
+    const leads = office.matches(file.id);
+    if (!matches.length && !leads.length) return file.doc.title + " · No automatic match. Check all incoming records if needed.";
+    return file.doc.title + (matches.length ? " · Revisit " + matches.map(t => t.item.title).join(", ") : "") +
+      (leads.length ? " · Possible connection across the office · " + leads.join(", ") : "") + ".";
   }
 
   function apply(events, follow = false) {
@@ -388,6 +408,8 @@ function followChanges(guide) {
       const doc = originals.get(id);
       lines.push(id + " · " + doc.file + " · " + doc.date, doc.text, doc.sha256);
     }
+    const connections = office.notes();
+    if (connections) lines.push(connections);
     lines.push("", "Incoming files");
     for (const {id,doc,at,copy} of state.files) {
       lines.push(["#" + id,doc.file,doc.title,doc.date,"Logged " + at].join(" · "), doc.text, doc.sha256);
@@ -408,7 +430,8 @@ function followChanges(guide) {
   // A practice handoff carries record IDs only. Rehydrate evidence from the verified page.
   function serialize() {
     return JSON.stringify({edition:guide.edition, events:log.map(e => e.type === "record" ?
-      {id:e.id, type:e.type, at:e.at, file:e.doc.file} : e)}, null, 2);
+      {id:e.id, type:e.type, at:e.at, file:e.doc.file,
+        ...(isReply(e.doc) ? {version:sample.office.version} : {})} : e)}, null, 2);
   }
 
   function restore(data) {
@@ -417,17 +440,25 @@ function followChanges(guide) {
     const text = (value, max=800) => typeof value === "string" && value.length <= max;
     valid(!live && !log.length && fields(data, "edition events") && data.edition === guide.edition &&
       Array.isArray(data.events) && data.events.length <= 2000);
-    let n = 0;
+    let n = 0, trigger = 0, seenReply = false;
     const keys = new Set(state.topics.keys()), docs = new Set();
     return data.events.map((e,i) => {
       valid(e.id === i+1 && text(e.at,35) && new Date(e.at).toISOString() === e.at);
       if (e.type === "record") {
-        const doc = guide.arrivals[n++];
-        valid(fields(e,"id type at file") && doc && doc.file === e.file);
+        const extra = e.file === sample.office.reply.file;
+        if (extra) valid(trigger > 0 && !seenReply && e.version === sample.office.version);
+        const doc = extra ? sample.office.reply : guide.arrivals[n++];
+        valid(fields(e,extra ? "id type at file version" : "id type at file") && doc && doc.file === e.file);
+        if (doc.sha256 === sample.office.trigger) trigger = e.id;
+        if (extra) seenReply = true;
         docs.add(e.id);
         return {id:e.id,type:e.type,at:e.at,doc};
       }
-      if (e.type === "question") {
+      if (e.type === "connection") {
+        valid(fields(e,"id type at trigger edge version actor view reason next cite") &&
+          text(e.actor,80) && e.actor.trim() && text(e.reason) && e.reason.trim() &&
+          text(e.next) && e.next.trim() && office.valid(e,trigger,docs));
+      } else if (e.type === "question") {
         valid(fields(e,"id type at actor question test") && text(e.actor,80) && text(e.question,350) && text(e.test));
         keys.add("w"+e.id);
       } else {
@@ -450,6 +481,8 @@ function followChanges(guide) {
 
   get("export-log").onclick = () => download("shift-history.txt", notes(), "text/plain;charset=utf-8");
   get("save-shift").onclick = () => download("shift-handoff.json", serialize(), "application/json");
+  get("office-handoff").hidden = live;
+  get("office-handoff").onclick = () => get("save-shift").click();
   get("resume").onclick = () => get("resume-file").click();
   get("resume-file").onchange = async event => {
     const input = event.target, file = input.files[0];
@@ -492,11 +525,19 @@ function followChanges(guide) {
   get("watch-back").hidden = online;
   get("receive").onclick = () => {
     if (live) return sync();
-    const doc = guide.arrivals[state.files.length];
+    const doc = guide.arrivals[progress()];
     if (doc) append({type:"record", doc});
   };
+  function jumpToOffice() {
+    if (live || progress() || triggerIndex < 0) return;
+    for (const doc of guide.arrivals.slice(0,triggerIndex+1)) append({type:"record",doc});
+    get("office-title").focus();
+    get("office").scrollIntoView();
+  }
+  get("office-jump").onclick = jumpToOffice;
   render();
-  showBoard(live || location.hash === "#updates");
+  showBoard(live || ["#updates","#office"].includes(location.hash));
+  if (location.hash === "#office") jumpToOffice();
   if (live) {
     get("inbox-heading").textContent = "Selected folder · Local files only";
     get("receive").textContent = "Check now";

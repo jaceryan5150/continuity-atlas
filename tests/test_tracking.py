@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 import discovery
 import intake
+from office_links import office_data
 import tracking
 
 
@@ -46,6 +47,80 @@ class TrackingTests(unittest.TestCase):
     def append(self, revision, event):
         return tracking.dispatch(self.database, self.inbox,
                                  {"action": "append", "edition": self.edition, "revision": revision, "event": event})
+
+    def connection(self):
+        return {"type": "connection", "trigger": 1, "edge": "notice", "version": office_data()["version"],
+                "actor": "Ari", "view": "Challenge", "reason": "The email may cover another group.",
+                "next": "Ask the organizer for the guest list.", "cite": "office:01-guests.eml"}
+
+    def test_connection_views_append_for_each_operator_without_replacing_the_first(self):
+        proposal = self.connection()
+        shutil.copyfile(ARRIVALS / "05-withdrawal.md", self.inbox / "renamed.md")
+        self.sync()
+        first = self.append(1, proposal)
+        second = dict(proposal, actor="Jo", view="Narrow", reason="Six guests still need seats.",
+                      next="Ask which six need a ride.", cite="source:d02")
+        with self.assertRaises(tracking.Stale):
+            self.append(1, second)
+        self.append(2, second)
+        self.append(3, dict(proposal, view="Keep for review", cite="entry:1"))
+        saved = self.append(4, dict(proposal, view="Set aside", cite=""))
+        self.assertEqual(saved, self.sync())
+        self.assertEqual(saved["events"][:2], first["events"])
+        self.assertEqual([(e["actor"], e["view"], e["cite"]) for e in saved["events"][1:]], [
+            ("Ari", "Challenge", "office:01-guests.eml"), ("Jo", "Narrow", "source:d02"),
+            ("Ari", "Keep for review", "entry:1"), ("Ari", "Set aside", "")])
+
+    def test_connection_requires_the_actual_withdrawal_before_the_review(self):
+        proposal = self.connection()
+        with self.assertRaises(ValueError):
+            self.append(0, proposal)
+        notice = self.inbox / "05-withdrawal.md"
+        notice.write_bytes(b"Same name but a different notice")
+        self.sync()
+        with self.assertRaises(ValueError):
+            self.append(1, proposal)
+        shutil.copyfile(ARRIVALS / notice.name, notice)
+        with self.assertRaises(tracking.Stale):
+            self.append(1, dict(proposal, trigger=2))
+        self.assertEqual(self.sync()["revision"], 2)
+        with self.assertRaises(ValueError):
+            self.append(2, proposal)
+        self.assertEqual(self.append(2, dict(proposal, trigger=2))["revision"], 3)
+
+    def test_later_reply_is_only_citable_after_arrival_as_a_record(self):
+        proposal = dict(self.connection(), edge="closing")
+        shutil.copyfile(ARRIVALS / "05-withdrawal.md", self.inbox / "notice.md")
+        self.sync()
+        with self.assertRaises(ValueError):
+            self.append(1, dict(proposal, cite="office:05-relief.eml"))
+        with self.assertRaises(ValueError):
+            self.append(1, dict(proposal, cite="entry:2"))
+        shutil.copyfile(tracking.ROOT / "office/05-relief.eml", self.inbox / "reply.eml")
+        self.sync()
+        accepted = self.append(2, dict(proposal, cite="entry:2"))
+        self.assertEqual(accepted["events"][-1]["cite"], "entry:2")
+
+    def test_connection_rejects_forged_evidence_fields_and_authority(self):
+        proposal = self.connection()
+        shutil.copyfile(ARRIVALS / "05-withdrawal.md", self.inbox / "notice.md")
+        self.sync()
+        saved = self.append(1, judgment())
+        for field, bad_values in (
+            ("trigger", [True, 0, -1, 1.0, "1", 2, 3]),
+            ("edge", ["other", []]), ("view", ["Resolved", "Approve", []]),
+            ("version", ["old", None]), ("actor", [" ", "a" * 81]),
+            ("reason", ["", "a" * 801]), ("next", ["  ", "a" * 801]),
+            ("cite", ["source:d99", "office:../01-guests.eml", "office:unknown", "entry:2",
+                      "entry:3", "entry:01", "entry:-1", "entry:1 ", "source:d02,entry:1", None, []]),
+            ("key", ["q1"]), ("refs", [[1]]), ("id", [3]),
+        ):
+            for value in bad_values:
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    self.append(2, {**proposal, field: value})
+        with self.assertRaises(ValueError):
+            self.append(2, {key: value for key, value in proposal.items() if key != "cite"})
+        self.assertEqual(self.sync(), saved)
 
     def test_repeat_and_same_name_edits_preserve_both_versions(self):
         path = self.inbox / "shift.md"

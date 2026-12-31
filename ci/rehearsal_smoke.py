@@ -173,6 +173,116 @@ get("file-list").querySelector("button").click();
 expect(needs()==="q2,q5,w9", "Could not link a missed record");
 """
 
+OFFICE = """
+function expect(ok, message) { if (!ok) throw Error(message); }
+const events = () => JSON.parse(watcher.serialize()).events;
+const branch = key => get("office-branches").querySelector("button[data-edge=" + key + "]").click();
+const details = () => get("office-detail").textContent;
+function review(actor, view, reason, next, cite) {
+  get("office-challenge").open = true;
+  for (const [key, value] of Object.entries({actor, view, reason, next, cite})) {
+    const field = get("office-" + key);
+    field.value = value;
+    field.dispatchEvent(new Event("input", {bubbles:true}));
+    expect(field.value === value, "Unavailable review choice " + key);
+  }
+  get("office-review").requestSubmit();
+}
+get("follow-button").click();
+for (let i = 0; i < 5; i++) {
+  expect(get("office").hidden, "Showed connections before the withdrawal");
+  get("receive").click();
+}
+expect(!get("office").hidden && get("office-branches").querySelectorAll("button[data-edge]").length === 4,
+       "Missing office connections");
+for (const [key, edge] of Object.entries(sample.office.edges)) {
+  branch(key);
+  const source = sample.office.sources[edge.source];
+  expect([edge.documented, edge.inferred, edge.missing, edge.owner, edge.check, source.text,
+          sample.follow.arrivals[4].text].every(part => details().includes(part)),
+         "Missing explanation or source for " + key);
+}
+branch("closing");
+expect(!details().includes("23:30") && !watcher.notes().includes(sample.office.reply.text),
+       "Leaked the later staffing email");
+review("Ari", "Challenge", "  ", "Confirm departure.", "entry:5");
+expect(events().length === 5, "Accepted an empty reason");
+review("Ari", "Challenge", "The ride might arrive <em>early</em>.", "Check the booking.", "office:02-closing.md");
+const first = events().at(-1);
+expect(first.type === "connection" && first.edge === "closing" && first.trigger === 5 &&
+       first.cite === "office:02-closing.md" && first.version === sample.office.version &&
+       get("office-history").textContent.includes(first.reason) && !get("office-history").querySelector("em"),
+       "Lost the operator's objection or treated it as markup");
+branch("notice");
+expect(!get("office-history").textContent.includes(first.reason), "Objection moved to another connection");
+branch("closing");
+get("office-challenge").open = true;
+get("office-reason").value = "A draft before relief was confirmed.";
+get("office-reason").dispatchEvent(new Event("input", {bubbles:true}));
+expect(!get("office-reply").hidden, "No way to read the later email");
+const pendingBefore = get("pending").innerText;
+get("office-reply").click();
+expect(get("pending").innerText === pendingBefore, "Staffing changed an unrelated decision");
+expect(details().includes("23:30") && get("office-history").textContent.includes(first.reason) &&
+       !get("receive").disabled, "Reply erased a challenge or consumed the workshop arrival");
+expect(get("follow-list").querySelector('[data-key="q1"].needs'), "Staffing settled the ride");
+expect(!get("office-stale").hidden && get("office-save").disabled &&
+       get("office-reason").value.includes("A draft"), "Earlier draft could bypass the new evidence");
+get("office-accept").click();
+review("Jo", "Narrow", "Cover ends at 23:30.", "Check the last departure.", "entry:7");
+const second = events().at(-1);
+branch("cost");
+expect(!details().includes(sample.office.reply.text), "Staffing changed an unrelated cost check");
+expect(second.type === "connection" && second.actor === "Jo" && second.view === "Narrow" &&
+       second.cite === "entry:7" && watcher.notes().includes(first.reason) && watcher.notes().includes(second.next),
+       "Missing earlier or later view in handoff");
+get("receive").click();
+const expected = sample.follow.arrivals.map(doc => doc.file);
+expected.splice(5, 0, sample.office.reply.file);
+expect(events().filter(e => e.type === "record").map(e => e.file).join() === expected.join() &&
+       get("receive").disabled && get("follow-list").querySelector('[data-key="q2"].needs'),
+       "Final workshop file was lost or duplicated");
+
+// A newly written note with two distinctive terms can surface without an authored file ID.
+const quote = {title:"Another quote", text:"A replacement vehicle needs purchase authorization.", sha256:"new"};
+const similar = officeCandidates(sample.office, sample.follow.arrivals,
+  [{id:10,doc:quote}, {id:11,doc:quote,copy:"#10"},
+   {id:12,doc:{title:"News",text:"Late Light walk",sha256:"other"}}, {id:13,doc:sample.office.reply}],
+  text => new Set(text.toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 4)));
+expect([...similar.values()].flat().length === 1 && similar.get("cost")[0].file.id === 10 &&
+       similar.get("cost")[0].why.includes("replacement"), "Possible connection ignored, duplicated or overclaimed");
+"""
+
+OFFICE_RESUME = """
+function expect(ok, message) { if (!ok) throw Error(message); }
+const at = "2032-05-18T17:00:00.000Z";
+const arrival = (doc, index) => ({type:"record", id:index+1, at, file:doc.file,
+  ...(doc === sample.office.reply ? {version:sample.office.version} : {})});
+const files = sample.follow.arrivals.map(arrival);
+const review = {type:"connection", id:6, at, trigger:5, edge:"closing", version:sample.office.version,
+  actor:"Jo", view:"Challenge", reason:"Pickup could be early.", next:"Check pickup.", cite:"office:02-closing.md"};
+const saved = {edition:sample.follow.edition, events:[...files.slice(0,5), review,
+  arrival(sample.office.reply,6), {...files[5], id:8}]};
+function reject(events, message) {
+  let rejected = false;
+  try { watcher.restore({...saved, events}); } catch { rejected = true; }
+  expect(rejected, message);
+}
+for (const invalid of [{trigger:4}, {edge:"unknown"}, {version:"old"}, {view:"Approved"}, {reason:" "},
+                       {cite:"office:05-relief.eml"}, {cite:"entry:7"}, {cite:"source:d999"}, {approved:true}]) {
+  const edited = saved.events.slice();
+  edited[5] = {...review, ...invalid};
+  reject(edited, "Accepted a forged connection " + JSON.stringify(invalid));
+}
+reject([...files.slice(0,5), {...arrival(sample.office.reply,5), version:"old"}], "Accepted a changed staffing email");
+reject([arrival(sample.office.reply,0)], "Accepted a staffing reply before withdrawal");
+reject([...saved.events, arrival(sample.office.reply,8)], "Accepted a duplicate staffing reply");
+const restored = watcher.restore(saved);
+expect(restored[5].reason === review.reason && restored[6].doc.sha256 === sample.office.reply.sha256 &&
+       restored[7].doc.sha256 === sample.follow.arrivals[5].sha256, "Lost the review or evidence during restore");
+"""
+
+
 REPLAY = """
 function move(selector) {
   find(selector).click();
@@ -294,7 +404,9 @@ def main():
     if not chrome:
         raise SystemExit("Set CHROME_BIN to a Chrome or Chromium executable.")
     for name, checks in (("START HERE.html", WELCOME), ("demo/questions.html", MORNING),
-                         ("demo/discovery.html", DISCOVERY), ("demo/discovery.html", FOLLOW), ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
+                         ("demo/discovery.html", DISCOVERY), ("demo/discovery.html", FOLLOW),
+                         ("demo/discovery.html", OFFICE), ("demo/discovery.html", OFFICE_RESUME),
+                         ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
         exercise(chrome, name, checks)
         print(f"Passed browser checks for {name}")
 

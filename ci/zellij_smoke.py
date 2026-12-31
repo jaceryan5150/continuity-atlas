@@ -142,13 +142,16 @@ if __name__ == "__main__":
     try:
         exercise(tmp, executable)
     finally:
-        # Windows can retain process handles briefly after kill-session returns.
+        # After kill-session the server can still remove its own pane directories.
+        # Windows may also retain process handles briefly.
         deadline = time.monotonic() + 8
         while True:
             try:
                 shutil.rmtree(tmp)
                 break
-            except OSError:
-                if os.name != "nt" or time.monotonic() >= deadline:
+            except OSError as error:
+                if not tmp.exists() and isinstance(error, FileNotFoundError):
+                    break
+                if (os.name != "nt" and not isinstance(error, FileNotFoundError)) or time.monotonic() >= deadline:
                     raise
                 time.sleep(0.2)

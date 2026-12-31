@@ -6,6 +6,7 @@
   <title>Explore the documents · Continuity Atlas</title>
   <link rel="stylesheet" href="/discovery.css">
   <link rel="stylesheet" href="/watch.css">
+  <link rel="stylesheet" href="/office.css">
 </head>
 <body>
   <header>
@@ -114,6 +115,7 @@
           <div><strong id="inbox-heading"></strong><p id="inbox-info"></p></div>
           <button id="receive">Read the next file →</button>
         </div>
+        <button class="link" id="office-jump" hidden>Skip ahead to the van breakdown →</button>
         <p id="arrival-news" role="status"></p>
         <div id="issues" role="alert"></div>
         <details id="files"><summary id="file-count">All incoming records</summary>
@@ -122,6 +124,50 @@
         </details>
       </section>
       <div id="watch-alert" role="alert"></div>
+      <section id="office" hidden aria-labelledby="office-title">
+        <div class="line">
+          <p class="kicker">Across the office · Late Light walk · 18 May</p>
+          <button class="link" id="office-toggle" aria-expanded="true" aria-controls="office-body">Hide connections</button>
+        </div>
+        <h2 id="office-title" tabindex="-1">The van fell through. Who else needs to know?</h2>
+        <p class="intro">The breakdown left 12 seats for 18 guests. Six still needed a ride. Pick a connection to check the reasoning or challenge it.</p>
+        <div id="office-body">
+          <p id="office-root">Van withdrawn <span>6 seats lost</span></p>
+          <div id="office-branches" role="group" aria-label="Possible effects across the office"></div>
+          <div id="office-detail"></div>
+          <div id="office-history" aria-live="polite"></div>
+          <details id="office-challenge">
+            <summary>Challenge this connection</summary>
+            <form id="office-review">
+              <p class="hint">Explain what you see differently. Your view stays alongside the original and applies only to this connection.</p>
+              <div class="pair">
+                <div><label for="office-actor">Your name or role</label><input required maxlength="80" id="office-actor" placeholder="Duty lead"></div>
+                <div><label for="office-view">Your view</label><select id="office-view"><option>Challenge</option><option>Narrow</option><option>Keep for review</option><option>Set aside</option></select></div>
+              </div>
+              <label for="office-cite">Which record supports your view? (optional)</label>
+              <select id="office-cite"></select>
+              <div class="pair">
+                <div><label for="office-reason">What did we miss, and why does it matter?</label>
+                  <textarea id="office-reason" required rows="2" maxlength="800"></textarea></div>
+                <div><label for="office-next">What would settle it? Who should check?</label>
+                  <textarea id="office-next" required rows="2" maxlength="800"></textarea></div>
+              </div>
+              <div id="office-stale" hidden>
+                <p>The history changed while you were writing. Check the latest information first.</p>
+                <button type="button" class="link" id="office-accept">I’ve reviewed the changes</button>
+              </div>
+              <button class="solid" id="office-save">Save my view</button>
+            </form>
+          </details>
+          <p id="office-message" role="status"></p>
+          <div class="line office-end">
+            <small>Four reviewed connections · Nobody has been contacted.</small>
+            <button class="link" id="office-reply" hidden>Read the staffing email →</button>
+            <button class="link" id="office-handoff" hidden>Save a handoff ↓</button>
+            <button class="link" id="office-return">Review the transport decision ↓</button>
+          </div>
+        </div>
+      </section>
       <div class="layout">
         <aside>
           <div class="line"><h2>Decisions</h2><small id="pending"></small></div>
@@ -182,6 +228,7 @@
   </main>
   <script type="application/json" id="library">/* LIBRARY */</script>
   <script src="/discovery.js"></script>
+  <script src="/office.js"></script>
   <script src="/watch.js"></script>
 </body>
 </html>

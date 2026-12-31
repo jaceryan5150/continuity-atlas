@@ -19,6 +19,22 @@ After the third file, choose **Leave your judgment**. Enter a fictional role and
 
 **Save a handoff** carries the original five questions, challenges against that reading, follow-up records, added questions, links and judgments. It leaves out unsaved drafts and separate AI runs. The file can be edited, and the names are self-reported. It uses the same version of the exercise to recover the source text. **Download shift history** gives you the readable text version. Keep the files private.
 
+## What else changes when the van breaks down?
+
+Choose **Trace the effects across the office** on the first page or read the fifth file in **Review new records**. The [withdrawal](../arrivals/05-withdrawal.md) leaves six guests without a confirmed ride. The four connections come from a human review of the office records. The map opens only for an exact copy of the withdrawal file. AI does not decide which duties apply.
+
+1. Choose **Closing cover**. The [checklist](../office/02-closing.md) says the duty lead stays until the last guest leaves. Cover runs through 22:45. The guests might still be waiting then. These records give no actual departure time.
+2. Choose **Challenge this connection**. Enter a fictional name or role. Try **Narrow**, cite the checklist and explain why the delay is uncertain. For the next check, try “Ask the duty office who can stay if pickup runs past 22:45.” Choose **Save my view**.
+3. Choose **Read the staffing email**. In a live folder, copy [office/05-relief.eml](../office/05-relief.eml) into the inbox after the withdrawal. Relief is confirmed through 23:30. Check when the last guest leaves. The six guests still need a ride.
+
+Check the other three connections too. The [visitor desk](../office/01-guests.eml) must contact booking leads and log replies. [Written authorization](../office/03-costs.md) applies only if the replacement costs money. The [viewing](../office/04-schedule.eml) still ends at 22:05 unless the events lead changes it.
+
+In the live folder, try adding a new text file that says “Finance requested a quote for a replacement vehicle. Purchase authorization is pending.” Under **Replacement cost**, open **Possible connection**. You can see which words matched and cite this note in a challenge. It could describe a different event. The missing approval stays missing.
+
+The [matching code](../web/office.js) looks for at least two distinct words found in one office record and absent from the other three. It skips the reviewed files and repeated text. Matches can be coincidental and a paraphrase can slip through. The staffing reply has to match the reviewed file exactly to update the closing details. A suggested connection never changes the documented facts.
+
+Use **Save a handoff** to pass on your view in the offline exercise. Reopen it through **Review new records → Open a handoff** on a fresh page. Anyone can edit the file. Check the cited records before relying on it. Saving a view sends no notices and approves no spending.
+
 ## Check a folder as files arrive
 
 Use the full project and Python 3.10 or later. On Windows use `py -3` in place of `python3`. Install Poppler's `pdftotext` for live PDF extraction. The office ZIP works offline without it.

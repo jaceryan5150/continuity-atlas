@@ -1,0 +1,64 @@
+{
+  "trigger": "b0621b48afdc7c857baeaf1325b8171a149b90bfd5b89e79242954b2e2ff1314",
+  "files": {
+    "01-guests.eml": "40c59be347686d1fd331345ada1ea98b3b434c6c9de7fd2eee7528491e3dcda6",
+    "02-closing.md": "231f0c13606193f57e03958e4188b459d7c156784bbd8ef231753ee05fe9a7a6",
+    "03-costs.md": "6be0b2545b5c02c76823e62b4171de7f4f732f70846aa09a3b57f8d94f74118d",
+    "04-schedule.eml": "78a975297e2a66b5d75f933f9b6676eba832d4c45abd884e3831e8b6791c8ab5",
+    "05-relief.eml": "97785597f7715b57a91fc82ec94c6df3bec688316d9c149788ca9b3639852509"
+  },
+  "reply": "05-relief.eml",
+  "edges": {
+    "notice": {
+      "title": "Guest notices",
+      "kind": "Documented",
+      "summary": "Contact the booking leads",
+      "source": "01-guests.eml",
+      "documented": "The visitor desk must contact each booking party’s lead when the vehicle changes and log the replies.",
+      "inferred": "Some groups may still be planning to board the cancelled van or use the original shuttle stop.",
+      "missing": "Who received the revised instructions? The withdrawal note includes no contact log.",
+      "owner": "Visitor desk",
+      "check": "Compare the booking list with dated replies. Call the leads still missing and confirm the pickup point."
+    },
+    "closing": {
+      "title": "Closing cover",
+      "kind": "Inferred",
+      "summary": "Someone may need to stay late",
+      "source": "02-closing.md",
+      "documented": "The duty lead stays until the last guest leaves the dome. Scheduled cover runs through 22:45.",
+      "inferred": "Six guests could still be waiting at 22:45 if the replacement ride is late. The breakdown alone tells us nothing about their actual departure time.",
+      "missing": "When will the last guest leave, and who can stay if the wait runs past 22:45?",
+      "owner": "Duty office",
+      "check": "Confirm the final pickup time and name the person who will cover the dome until everyone leaves.",
+      "after": {
+        "summary": "Relief confirmed until 23:30",
+        "documented": "A relief lead confirmed the 22:45 handoff and cover through 23:30. The email covers staffing only.",
+        "inferred": "If the last guest leaves by 23:30, the agreed cover should be enough.",
+        "missing": "No actual departure time is recorded here. Cover beyond 23:30 is still uncertain.",
+        "check": "Check the last guest’s departure against 23:30. Arrange more cover if needed. Keep the ride for six under review."
+      }
+    },
+    "cost": {
+      "title": "Replacement cost",
+      "kind": "Missing",
+      "summary": "Is there a paid booking?",
+      "source": "03-costs.md",
+      "documented": "If a replacement costs money, the transport desk needs written authorization from the finance duty manager before booking.",
+      "inferred": "A paid vehicle is one possible solution. An available in-house ride could make this step unnecessary.",
+      "missing": "The withdrawal gives no replacement quote, booking or written approval. The cost and even the need to spend are unknown.",
+      "owner": "Transport desk and finance duty manager",
+      "check": "Ask which vehicle is proposed and whether it costs anything. If it does, obtain the quote and written authorization before booking."
+    },
+    "schedule": {
+      "title": "Viewing schedule",
+      "kind": "Documented",
+      "summary": "Keep the 22:05 finish",
+      "source": "04-schedule.eml",
+      "documented": "The final viewing ends at 22:05. A later ride leaves that time unchanged. Only the events lead can change the viewing.",
+      "inferred": "Staff may need to help guests wait after viewing ends. That does not extend the viewing itself.",
+      "missing": "The withdrawal contains no decision from the events lead to change the finish time.",
+      "owner": "Events lead",
+      "check": "Keep 22:05 in the guest instructions unless the events lead issues a revised finish time."
+    }
+  }
+}
