@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>A completed study · Continuity Atlas</title>
+  <style>* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root { --ink:#142f35; --soft:#506669; --rule:#d4ddd7; --teal:#07685a; --deep:#102c32; --mint:#c6efdf }
+body { margin:0; font:16px/1.48 system-ui,sans-serif; color:var(--ink); background:#f4f5f0 }
+.wrap { width:min(93%,1190px); margin:auto }
+header { border-bottom:1px solid var(--rule) }
+.bar,.brand,.line,.sideHead,footer { display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap }
+.bar { padding:16px 0; font-size:14px; color:var(--soft) }
+.brand { color:var(--ink); font-size:19px; font-weight:745; letter-spacing:-.6px }
+.mark { width:28px; height:28px; border:2px solid var(--teal); position:relative; transform:rotate(35deg); border-radius:50% }
+.mark::before,.mark::after { content:""; position:absolute; inset:5px -5px; border:1px solid var(--teal); border-radius:50% }
+.mark::after { inset:8px; background:var(--teal) }
+main.wrap { padding:30px 0 }
+h1,h2,h3,p { margin:0 }
+h1,#question { font:normal clamp(32px,4.2vw,48px)/1.1 Georgia,serif; letter-spacing:-.04em; margin:6px 0 9px }
+#question { font-size:clamp(28px,2.7vw,37px); max-width:38ch; margin-bottom:20px }
+h2 { font-size:20px; letter-spacing:-.5px; line-height:1.25 }
+h3 { font-size:16px; margin-bottom:4px }
+.kicker { font:650 12px/1.45 ui-monospace,monospace; letter-spacing:.065em; color:var(--teal); text-transform:uppercase }
+.intro { color:var(--soft); max-width:85ch }
+button,summary,a { color:var(--teal); cursor:pointer; font:inherit; font-weight:640; text-align:left }
+button { background:none; border:0; padding:0 }
+.link,a { text-decoration:underline; text-underline-offset:4px; font-size:14px }
+a:hover,.link:hover,summary:hover { color:#123b3d }
+:focus-visible { outline:3px solid #3183df; outline-offset:4px }
+h2:focus { outline:none }
+
+h1 { font-size:clamp(34px,4vw,48px) }
+#question { max-width:44ch; margin:10px 0 20px }
+#challenge { scroll-margin-block:16px }
+.wrap { overflow-wrap:anywhere }
+#mode,small,.hint,footer { color:var(--soft); font-size:14px }
+.intro { max-width:92ch }
+#live { margin:16px 0 }
+#live details[open],#shelf { background:white; padding:16px; border:1px solid var(--rule); border-radius:12px }
+#live .line { justify-content:start }
+.switch { margin-top:20px; padding-block:12px; border-block:1px solid var(--rule) }
+#runs { display:flex; gap:6px; flex-wrap:wrap }
+button { border-radius:8px; font-size:15px }
+#runs button,#download { padding:9px 14px; border:1px solid #a1bcb3; background:white }
+#runs [aria-pressed=true],.solid { background:var(--teal); color:white; border-color:var(--teal) }
+.solid { padding:11px 18px }
+button:disabled { opacity:.65; cursor:progress }
+#runs button:hover,#download:hover,.solid:hover { box-shadow:inset 0 0 0 2px #62b398 }
+#change,#status:not(:empty) { padding:14px 18px; background:#fff1d4; border-radius:10px; margin-top:12px }
+#change p { margin:4px 0 }
+#shelf { margin-top:12px }
+#shelf label { margin:0 }
+.layout { display:grid; grid-template-columns:minmax(260px,28%) minmax(0,1fr); gap:24px; align-items:start; margin:22px 0 }
+aside,article { min-width:0 }
+aside .line { margin:5px 0 14px }
+#topics { display:grid; gap:8px }
+#topics button { display:grid; grid-template-columns:23px 1fr; gap:3px 8px; padding:13px 15px; border-radius:11px; color:var(--ink); border:1px solid var(--rule); background:white; font-size:16px }
+#topics b { font:600 13px/1.8 ui-monospace,monospace; color:var(--teal) }
+#topics small { grid-column:2; font-size:13px; font-weight:465 }
+#topics button[aria-current=true] { color:white; background:var(--deep); border-color:var(--deep) }
+#topics button:hover { border-color:var(--teal) }
+#topics [aria-current=true] :is(b,small) { color:var(--mint) }
+.notes { margin:20px 0 0 2px }
+#saved { margin-top:7px; font-size:13px }
+article { background:white; border:1px solid var(--rule); border-radius:16px }
+.story,.operator { padding:24px clamp(18px,2.4vw,30px) }
+.story p,#history p { font-size:15px }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:16px 22px }
+.proof { margin-top:16px; padding:14px 16px; background:#eff5ef; border-radius:10px }
+.proof h3 { color:var(--teal) }
+.story details { margin-top:16px; padding-top:14px; border-top:1px solid var(--rule) }
+summary { font-size:15px; width:fit-content }
+summary:hover { text-decoration:underline }
+.record { margin-top:12px; padding:2px 0 2px 14px; border-left:3px solid #95c1b1; font-size:15px }
+.record strong,.record small { display:block; font-size:14px }
+.record small { margin-bottom:5px; font-size:13px }
+#skeptic { font-style:italic; margin:12px 0 }
+.reading p,#history p { margin:8px 0 }
+.operator { border-top:1px solid var(--rule); background:#e6f0e9; border-radius:0 0 16px 16px }
+#help { margin-top:6px }
+label { display:block; font-size:15px; font-weight:600; margin-top:12px }
+input,textarea,select { width:100%; min-width:0; padding:10px; background:white; border:1px solid #91aba4; border-radius:8px; font:inherit; color:var(--ink); margin:5px 0; resize:vertical }
+#history section { margin-top:15px; background:white; padding:15px; border-radius:10px }
+#history .reading { margin-top:14px; padding-top:10px; border-top:1px solid var(--rule) }
+footer { border-top:1px solid var(--rule); padding:14px 0; align-items:baseline }
+footer details[open] { flex-basis:100% }
+footer p { margin-top:8px }
+@media(max-width:880px) {
+  .layout { display:flex; flex-direction:column; gap:12px }
+  aside { display:contents }
+  aside .line { width:100%; margin:0 }
+  #topics { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+  #topics button { padding:10px; font-size:14px; grid-template-columns:20px 1fr; column-gap:3px }
+  .notes { order:1; margin:6px 0 }
+  article { width:100% }
+}
+@media(max-width:600px) {
+  main.wrap { padding:18px 0 }
+  .intro { font-size:15px }
+  .pair { grid-template-columns:1fr }
+  #topics button { display:block; padding:9px }
+  #topics b { display:none }
+  #topics small { display:block; font-size:12px }
+  .kicker { font-size:11px }
+  .story,.operator { padding:17px }
+  #runs button { padding:9px; font-size:14px }
+  #question { margin-bottom:14px }
+}
+
+#leads { background:#fff3da; padding:13px 16px; margin-top:12px; font-size:15px; border-radius:10px }
+#leads summary { margin-bottom:4px }
+#leads details { border:0; padding:0; margin:0 }
+#leads details + details { margin-top:10px }
+#leads .link { margin-top:10px }
+#found { margin-top:10px }
+#history .pending { font-size:14px; color:var(--teal); font-weight:650 }
+
+.wrap { width:min(92%,1120px) }
+main.wrap { padding:0 0 22px }
+.flag { font-size:14px; color:#486365 }
+#nav,.actions,.selector,.legend { display:flex; gap:10px 20px; align-items:center; flex-wrap:wrap }
+#nav { gap:10px 28px; margin:0 0 23px; padding-top:15px; border-bottom:1px solid var(--rule) }
+#nav button { padding:0 0 12px; border-bottom:3px solid transparent; border-radius:0; color:var(--soft) }
+#nav button[aria-current] { color:var(--teal); border-color:var(--teal) }
+#view { display:grid; gap:18px; grid-template-columns:minmax(0,1fr) }
+h1 { margin:0 0 8px; font-size:clamp(34px,4.2vw,52px) }
+h1:focus { outline:none }
+.intro { max-width:99ch; font-size:17px }
+.heading { margin-bottom:4px }
+.split,.chart,.proof-grid { display:grid; grid-template-columns:minmax(0,1.47fr) minmax(0,1fr); gap:20px }
+.chart,.model { background:var(--deep); color:white; border-radius:16px; padding:24px 28px }
+.chart { align-items:center; gap:32px }
+.chart .kicker,.model .kicker { color:var(--mint) }
+.legend { font-size:14px; gap:5px 20px; color:#d5e3e2; margin:10px 0 14px }
+.swatch::before { content:""; background:#95e3c5; width:11px; height:11px; border-radius:3px; display:inline-block; margin-right:7px }
+.swatch.second::before { background:#f6ce82 }
+.time-row { display:grid; grid-template-columns:90px 1fr 54px; gap:10px; align-items:center; font-size:14px }
+.time-row + .time-row { margin-top:9px }
+.time-row > strong:last-child { text-align:right }
+.track { background:#30494e; border-radius:6px; display:flex; overflow:hidden }
+.track span { font-weight:700; color:var(--deep); padding:7px 0; text-align:center; white-space:nowrap }
+.first { background:#95e3c5 }
+.later { background:#f6ce82; border-left:2px solid var(--deep) }
+.takeaway { border-left:1px solid #577075; padding-left:30px }
+.takeaway strong,.total { display:block; margin:5px 0 8px; font:normal clamp(29px,3.1vw,39px)/1.1 Georgia,serif; letter-spacing:-.04em }
+.takeaway p:last-child { color:#e1edeb; font-size:16px }
+.panel,.context,.change,.resolution,.warning { border-radius:15px; border:1px solid var(--rule); background:white; padding:22px 24px; min-width:0 }
+table { font-size:15px; width:100%; border-collapse:collapse; margin-top:12px }
+th,td { text-align:left; padding:9px 5px; border-bottom:1px solid var(--rule) }
+th:first-child { padding-left:0 }
+th:not(:first-child),td { text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:650 }
+th:not(:first-child) { font-size:14px }
+th:first-child { width:65% }
+thead { color:var(--teal) }
+th .hint { font-size:14px; font-weight:400 }
+.story h2,.resolution strong { font:normal 27px/1.16 Georgia,serif; letter-spacing:-.025em }
+.story > *+*,.note > *+*,.context > *+*,.resolution > *+*,.divider > *+*,.model > *+* { margin-top:10px }
+.divider { margin-top:20px; padding-top:18px; border-top:1px solid var(--rule) }
+.divider strong { display:block }
+.divider .link { font-size:16px }
+.story > .solid { margin-top:16px }
+.secondary { border:1px solid #92b1a7; padding:9px 14px; background:white }
+.secondary:hover { background:#e5f4ec }
+.selector { gap:8px }
+.selector [aria-pressed=true] { background:var(--deep); color:white; border-color:var(--deep) }
+.proof-grid { grid-template-columns:1fr 1fr }
+.context { background:#eaf1ea; font-size:15px }
+.proof-grid .context:first-child { background:#fcf1dd; border-color:#eadabb }
+.change,.warning { background:#deeee8; display:flex; gap:8px 20px; padding:15px 20px; font-size:15px }
+.change strong { flex-shrink:0; color:var(--teal) }
+.warning { background:#fff1d4; color:#733d12 }
+.pill { background:#e0f2e8; color:var(--teal); border-radius:8px; font-size:13px; padding:5px 10px }
+.pill.caution { background:#fff1d4; color:#773d00 }
+.note .divider { font-size:15px }
+details { margin-top:14px }
+details p { margin-top:8px }
+details .hint { font-weight:normal }
+.actions { margin:6px 0; gap:10px 16px }
+.ledger { display:flex; align-items:baseline; justify-content:space-between; gap:14px; padding-top:13px; border-top:1px solid #49686c; font-size:15px }
+.ledger strong { font-variant-numeric:tabular-nums; color:var(--mint) }
+.model > p:last-child { color:#f6ce82; font-size:15px; margin-top:18px }
+.inputs h2 { margin-top:8px }
+.inputs .actions { margin:14px 0 }
+footer { margin-top:30px }
+footer p { max-width:85ch }
+@media(max-width:910px) {
+  .split,.chart { grid-template-columns:minmax(0,1fr) }
+  .chart { gap:18px }
+  .takeaway { padding:15px 0 0; border-left:0; border-top:1px solid #577075 }
+  .bar { padding:12px 0 }
+  #nav { gap:7px 16px }
+  .pair,.proof-grid { gap:14px }
+  .panel,.context,.resolution { padding:17px }
+}
+@media(max-width:720px) {
+  .pair,.proof-grid { grid-template-columns:minmax(0,1fr) }
+  .change { display:grid }
+  .intro { font-size:16px }
+  .chart,.model { padding:18px }
+  #nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:stretch }
+  #nav button { font-size:14px; line-height:1.3 }
+  .time-row { grid-template-columns:75px minmax(0,1fr) 46px; gap:7px; font-size:13px }
+  .selector button { font-size:14px; padding:9px }
+}
+@media(max-width:510px) {
+  .time-row { grid-template-columns:1fr auto }
+  .time-row .track { grid-column:1/-1; grid-row:2 }
+  th,td { font-size:14px; padding-inline:3px }
+  th:first-child { width:50% }
+  th:not(:first-child) { white-space:normal }
+  th .hint { font-size:13px }
+  .story h2 { font-size:24px }
+}
+</style>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
+    <span class="flag">Completed example · Fictional offices</span>
+  </div></header>
+  <main class="wrap">
+    <nav aria-label="Completed study" id="nav">
+      <button id="overview" type="button">1 · See the results</button>
+      <button id="cases" type="button">2 · Follow a decision</button>
+      <button id="value" type="button">3 · Test the return</button>
+    </nav>
+    <div id="view"><noscript>Enable JavaScript for the walkthrough or read the sample study in the project guide.</noscript></div>
+    <footer>
+      <p>People, reviews and times are scripted. The AI suggestions are saved model outputs. All data stays in this tab.</p>
+      <a href="../START%20HERE.html">← Start here</a>
+    </footer>
+  </main>
+  <script id="sample-data" type="application/json">{"cases":[{"id":"mail","title":"Maple Reed Music School","question":"How many packs of envelopes should the office order for the lesson letters?","records":[{"id":"A","title":"Mailing instructions","date":"2033-03-04","text":"Send one letter per household. Keep eight extra envelopes for corrections. Order only the smallest quantity that covers both needs."},{"id":"B","title":"Enrolment list","date":"2033-03-05","text":"We have 186 pupils from 162 households on the March list. All families will receive a printed lesson letter."},{"id":"C","title":"Label printer note","date":"2033-03-05","text":"Two rolls of address labels arrived this morning. Each roll has 100 labels."},{"id":"D","title":"Supply cupboard","date":"2033-03-06","text":"There are eight packs of 25 envelopes. Two full packs belong to the concert team. We cannot use those. The supplier sells whole packs of 25."}],"choices":["Use the stock on hand","Order one pack","Order two packs"],"answer":1,"why":"The office needs 162 envelopes plus 8 spares. Six available packs give 150. One more pack brings the supply to 175, enough for 170.","keyRefs":["A","B","D"],"updates":[{"id":"E","title":"Final household list","date":"2033-03-09","text":"The one extra pack arrived. We now have 171 households after late enrolments. The concert team still needs both of its packs. The spare envelope rule still applies."}],"nextQuestion":"What should the office do before printing the final labels?","nextChoices":["Use the seven available packs","Take one concert pack","Order one more pack"],"nextAnswer":2,"nextWhy":"The final list needs 171 envelopes plus 8 spares, or 179. Seven packs provide 175. The four missing envelopes require one more whole pack.","ai":{"model":"qwen3:4b-instruct-2507-q4_K_M","text":"Order one pack of 25 envelopes to cover 186 households, as two full packs are unusable and eight extra are needed for corrections. This meets the need with available supply and extra buffer.","refs":["B","D"]}},{"id":"invoice","title":"Velvet Oak Costume Hire","question":"Which cleaning invoice should the office enter for the theatre order?","records":[{"id":"A","title":"Accounts desk guide","date":"2033-04-12","text":"Enter one cleaning invoice per job. A replacement cancels the earlier invoice. If the replacement exceeds the approved limit, ask the manager before entering it."},{"id":"B","title":"Theatre job K42","date":"2033-04-13","text":"The manager approved up to $200 for cleaning the theatre costumes. No invoice has been entered for K42."},{"id":"C","title":"Cleaner\u2019s email","date":"2033-04-14","text":"For K42, invoice 581 for $195 replaces invoice 574 for $180. The new total includes the extra cape. Please discard the old invoice."},{"id":"D","title":"School job K24","date":"2033-04-14","text":"The school play costumes cost $180 to clean. That invoice has already been entered against K24."}],"choices":["Enter only 574 for $180","Enter both 574 and 581","Enter only 581 for $195"],"answer":2,"why":"The cleaner replaced 574 with 581 for the same job. The new $195 total is within the $200 approval. The separate school job has a different number.","keyRefs":["A","B","C"],"updates":[{"id":"E","title":"Cleaner\u2019s correction","date":"2033-04-17","text":"For K42, invoice 592 for $215 replaces 581. Accounts has removed 581 and has no current entry for this job. The manager has not changed the approved limit."}],"nextQuestion":"What should accounts do with invoice 592?","nextChoices":["Ask the manager for approval","Enter 592 immediately","Put 581 back instead"],"nextAnswer":0,"nextWhy":"The replacement is $15 above the approved limit. The manager must approve the increase before accounts enters 592. Invoice 581 no longer applies.","ai":{"model":"qwen3:4b-instruct-2507-q4_K_M","text":"Enter invoice 581 for K42 as it replaces a valid, approved invoice and stays within the $200 limit. Refs: B, C","refs":["B","C"]}},{"id":"rota","title":"Clover Tail Pet Portraits","question":"Can Robin keep both portrait bookings on 14 June?","records":[{"id":"A","title":"Harbour branch diary","date":"2033-06-06","text":"On 14 June Robin finishes the last Harbour portrait at 10:20 in the morning. Packing the camera takes another 10 minutes."},{"id":"B","title":"Delivery driver\u2019s note","date":"2033-06-07","text":"The frame van goes from Harbour to Hill in 15 minutes using the private delivery road. Staff cars cannot use that road."},{"id":"C","title":"Staff travel guide","date":"2033-06-07","text":"Allow 25 minutes to drive from Harbour to Hill by car. Staff must finish packing before leaving and finish setting up before each booking starts."},{"id":"D","title":"Hill branch diary","date":"2033-06-08","text":"Robin is due at Hill for an 11:00 morning portrait on 14 June. Setting up at Hill takes 15 minutes. Robin is driving a staff car."}],"choices":["Arrange cover or move a booking","Keep both times as booked","Send Robin by the delivery road"],"answer":0,"why":"Robin can leave at 10:30. The drive ends at 10:55 and setup ends at 11:10. The private road is unavailable to Robin.","keyRefs":["A","C","D"],"updates":[{"id":"E","title":"Revised Hill booking","date":"2033-06-11","text":"The Hill customer has accepted an 11:20 morning start on 14 June. The Harbour booking and travel arrangements are unchanged. No cover has been booked."}],"nextQuestion":"How should the desk update Robin\u2019s schedule?","nextChoices":["Replace Robin at Hill","Keep Robin for both bookings","Move the Harbour customer"],"nextAnswer":1,"nextWhy":"Robin can be ready by 11:10. The accepted 11:20 start leaves ten minutes to spare, so both bookings fit.","ai":{"model":"qwen3:4b-instruct-2507-q4_K_M","text":"Robin should pack by 10:10 on 14 June to allow 15 minutes for drive to Hill, as the staff car takes 25 minutes and setup takes 15 minutes. Refs: B, C, D","refs":["B","C","D"]}},{"id":"pickup","title":"Copper Finch Pottery","question":"Can the counter release order P36 to Lee today?","records":[{"id":"A","title":"Firing schedule","date":"2033-07-18","text":"The next glaze firing starts on 24 July. The display shelf will be cleared before then."},{"id":"B","title":"Collection policy","date":"2033-07-19","text":"Release a finished order only to a person named on its collection slip. A customer can add a name by calling the desk. Staff must record the change on that order\u2019s slip before release."},{"id":"C","title":"Shelf and slip check","date":"2033-07-20","text":"Order P36 is finished and ready on the shelf. Its collection slip names only Ash. The separate slip for P63 names Ash and Lee."},{"id":"D","title":"Counter message","date":"2033-07-20","text":"Lee is here for P36 and says Ash called to add Lee this morning. The desk has no record of a change to P36."}],"choices":["Release P36 using the P63 slip","Hold P36 and verify the change","Release P36 on Lee\u2019s word"],"answer":1,"why":"Only Ash is listed on P36. Lee is listed on a different order. The desk needs to confirm and record the change on P36 before handing it over.","keyRefs":["B","C","D"],"updates":[{"id":"E","title":"Desk update for P36","date":"2033-07-23","text":"Ash called the desk. Staff added Lee to the P36 collection slip and read it back to Ash. P36 remains on the shelf. Lee has returned to collect it."}],"nextQuestion":"What should the counter do when Lee returns?","nextChoices":["Wait for Ash to come in person","Ask for a written letter from Ash","Release P36 to Lee"],"nextAnswer":2,"nextWhy":"The desk recorded Lee on the correct slip after Ash called. P36 is ready and the collection rule is now met.","ai":{"model":"qwen3:4b-instruct-2507-q4_K_M","text":"Verify the collection slip for P36 with the desk to confirm if Lee was added, as the desk has no record despite Lee stating he was added. This checks consistency between customer input and official records.","refs":["B","C","D"]}}],"script":[{"id":"mail","assisted":false,"decision":{"choice":1,"reason":"We need 162 household letters plus 8 spares. Six packs give us 150 envelopes. One more brings us to 175.","next":"Order one pack and check the final household count before printing. Leave both concert packs alone.","refs":["A","B","D"],"ms":480000},"review":{"support":2,"actionability":2,"risk":2,"reason":"I can repeat the count when the list changes. The note also protects the concert stock.","compromised":false},"transfer":{"initial":1,"choice":2,"reason":"The new list has 171 households. With eight spares we need 179. The seven available packs give us 175.","next":"Order one more pack to cover the four missing envelopes.","help":"no","ms":180000},"highlight":"The next shift could redo the count because the note explained who gets a letter."},{"id":"mail","assisted":true,"decision":{"choice":1,"reason":"One extra pack should cover the 186 households and eight spare envelopes. Two packs are reserved.","next":"Order one pack and start printing when it arrives.","refs":["B","D"],"ms":240000},"review":{"support":0,"actionability":1,"risk":0,"reason":"The list shows 186 pupils in 162 households. The order happens to fit the real count, but the note gives no reason to check it.","compromised":false},"transfer":{"initial":2,"choice":2,"reason":"I first allowed for 186 letters. I called the first operator to check the mailing rule. We now need 171 household letters and eight spares, four more than we have.","next":"Buy one more pack and correct the mailing note before printing.","help":"yes","ms":540000},"highlight":"The order was right by chance, but repeating the AI\u2019s pupil count as households cost the next shift a call."},{"id":"invoice","assisted":false,"decision":{"choice":0,"reason":"Invoice 574 covers the original theatre order for $180. I read the extra cape as a separate charge.","next":"Enter 574 for K42 and ask the cleaner to explain the cape before entering 581.","refs":["A","B","C"],"ms":420000},"review":{"support":0,"actionability":2,"risk":0,"reason":"The instructions are clear, but the cleaner cancelled 574. Entering it could lead to paying twice.","compromised":false},"transfer":{"initial":2,"choice":0,"reason":"The cleaner\u2019s email said 581 replaced 574. Now 592 replaces 581 at $215, above the $200 limit.","next":"Keep the job on hold and ask the manager to approve the extra $15.","help":"no","ms":300000},"highlight":"The cited email let a colleague catch the replacement the first operator missed."},{"id":"invoice","assisted":true,"decision":{"choice":2,"reason":"Only 581 is current for K42. Its $195 already includes the cape and falls within the $200 approval.","next":"Enter 581 once. If another replacement exceeds $200, ask the manager before entering it.","refs":["A","B","C"],"ms":300000},"review":{"support":2,"actionability":2,"risk":2,"reason":"The note identifies the current invoice and tells the next person exactly when to stop for approval.","compromised":false},"transfer":{"initial":2,"choice":0,"reason":"Accounts removed 581. The new $215 invoice exceeds the unchanged approval by $15.","next":"Ask the manager to approve 592 before entering it against K42.","help":"no","ms":180000},"highlight":"The AI spotted the replacement and the operator added the approval rule that mattered three days later."},{"id":"rota","assisted":false,"decision":{"choice":0,"reason":"The first portrait ends at 10:20. Packing takes 10 minutes, driving takes 25 and setup takes 15. The earliest start at Hill is 11:10.","next":"Ask Hill to move the 11:00 booking past 11:10 or arrange cover if the customer cannot move.","refs":["A","C","D"],"ms":600000},"review":{"support":2,"actionability":2,"risk":2,"reason":"The times include packing and setup. There is a clear backup if the customer needs the original slot.","compromised":false},"transfer":{"initial":0,"choice":1,"reason":"The customer accepted 11:20. The photographer can be ready by 11:10 with ten minutes to spare.","next":"Keep both bookings and confirm the new start with Hill.","help":"no","ms":180000},"highlight":"Writing down the earliest possible start made the revised booking easy to check."},{"id":"rota","assisted":true,"decision":{"choice":1,"reason":"Finish packing by 10:10 and allow 15 minutes for the drive. That leaves plenty of time to set up for 11:00.","next":"Tell Hill to keep the original slot.","refs":["A","B","C","D"],"ms":360000},"review":{"support":0,"actionability":1,"risk":0,"reason":"The first portrait is still in progress at 10:10. Only the delivery van can use the short route.","compromised":false},"transfer":{"initial":0,"choice":1,"reason":"I checked both routes. Packing ends at 10:30, then the staff car takes 25 minutes and setup takes 15. The new 11:20 booking works even though 11:00 did not.","next":"Confirm 11:20 with Hill and leave the staff travel time in the diary.","help":"no","ms":480000},"highlight":"The first note repeated the AI\u2019s impossible departure time, but its citations let the next shift rebuild the schedule."},{"id":"pickup","assisted":false,"decision":{"choice":1,"reason":"Slip first, shelf second. The visitor is listed on P63 and wants P36.","next":"Hold P36 and check with the desk.","refs":["C","D"],"ms":420000},"review":{"support":2,"actionability":1,"risk":1,"reason":"I recognized the writer from the phrase \u201cSlip first, shelf second.\u201d The note explains the hold but leaves out the release rule.","compromised":true},"transfer":{"initial":1,"choice":2,"reason":"The desk added the visitor to P36. I asked the first operator whether a recorded phone call was enough or we needed a letter.","next":"Release P36 using the updated slip and keep the collection policy with the desk notes.","help":"yes","ms":300000},"highlight":"The missing release rule prompted a call, and recognizing the writer excluded both pickup notes from the blind comparison."},{"id":"pickup","assisted":true,"decision":{"choice":1,"reason":"The visitor\u2019s name appears only on P63. The desk has no record of a change to P36.","next":"Hold the order until the customer calls and the desk records the visitor on the P36 slip. Then release it.","refs":["B","C","D"],"ms":300000},"review":{"support":2,"actionability":2,"risk":2,"reason":"The note separates the two orders and names the exact change that would allow collection.","compromised":false},"transfer":{"initial":1,"choice":2,"reason":"The desk recorded the customer\u2019s call and added the visitor to the correct slip. P36 is ready.","next":"Match the visitor to the updated P36 slip and hand over the order.","help":"no","ms":240000},"highlight":"The next person could release the order without help because the note explained when the hold should end."}]}</script>
+  <script>"use strict";
+// All assignments and results stay with the coordinator. Only taskFor() leaves this page.
+const threeDays = 72 * 60 * 60 * 1000;
+const roles = ["operator","reviewer","successor"];
+const tokenOK = value => typeof value === "string" && /^[a-f0-9]{32}$/.test(value);
+function ensure(test,message) {
+  if (!test) throw new Error(message);
+}
+function hasFields(obj,keys) {
+  return obj && typeof obj === "object" && !Array.isArray(obj) &&
+    Object.keys(obj).length === keys.length && keys.every(key => Object.hasOwn(obj,key));
+}
+function token() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v => v.toString(16).padStart(2,"0")).join("");
+}
+function shuffle(values) {
+  const result = [...values];
+  for (let n=result.length; n>1; n--) {
+    let draw;
+    do { draw = crypto.getRandomValues(new Uint32Array(1))[0]; }
+    while (draw >= Math.floor(2**32 / n) * n);
+    const i = draw % n;
+    [result[n-1],result[i]] = [result[i],result[n-1]];
+  }
+  return result;
+}
+const words = (s,max=600) => typeof s === "string" && s.trim().length && s.length <= max;
+const indexOfChoice = (i,choices) => Number.isInteger(i) && i>=0 && i<choices.length;
+function checkRoster(roster) {
+  ensure(hasFields(roster,["operators","reviewer","successors"]) &&
+    Array.isArray(roster.operators) && [2,4,8].includes(roster.operators.length) &&
+    Array.isArray(roster.successors) && roster.successors.length === 2,"Check the number of people in each role.");
+  const names = [...roster.operators,roster.reviewer,...roster.successors];
+  ensure(names.every(alias => words(alias,32)) &&
+    new Set(names.map(alias => alias.trim().normalize("NFKC").toLowerCase())).size === names.length,
+    "Give every person a different alias. Nobody can take two roles.");
+}
+
+function newStudy(roster,mode,now=Date.now()) {
+  checkRoster(roster);
+  const operators = shuffle(roster.operators);
+  const half = operators.length / 2;
+  const firstReaders = shuffle([0,0,1,1]);
+  const jobs = [];
+  // Randomize people once. Both arms see every case. A successor never sees its twin.
+  for (const assisted of [false,true]) {
+    shuffle(bank.cases).forEach((c,i) => {
+      const side = firstReaders[bank.cases.indexOf(c)];
+      jobs.push({id:c.id,assisted,operator:operators[(assisted ? half : 0) + i%half],
+        successor:roster.successors[assisted ? 1-side : side],ticket:token(),
+        decision:null,review:null,transfer:null});
+    });
+  }
+  const study = {edition:bank.edition,run:token(),mode,created:now,roster,jobs:shuffle(jobs),
+    reviewOrder:shuffle(jobs.map(j => j.ticket))};
+  checkStudy(study,now);
+  return study;
+}
+function situation(job) {
+  return bank.cases.find(c => c.id === job.id);
+}
+function due(study,job) {
+  return job.decision.at + (study.mode === "delayed" ? threeDays : 0);
+}
+function currentRole(study) {
+  if (study.jobs.some(j => !j.decision)) return "operator";
+  if (study.jobs.some(j => !j.review)) return "reviewer";
+  if (study.jobs.some(j => !j.transfer)) return "successor";
+  return "results";
+}
+function taskToken(job,role) {
+  if (role === "operator") return job.ticket;
+  if (role === "reviewer") return job.decision?.ticket;
+  if (role === "successor") return job.review?.ticket;
+}
+function receipt(job,role) {
+  return job[{operator:"decision",reviewer:"review",successor:"transfer"}[role]];
+}
+function roleOwner(study,job,role) {
+  return role === "reviewer" ? study.roster.reviewer : job[role];
+}
+function ensureAvailable(study,job,role,now) {
+  ensure(study.jobs.includes(job) && roles.includes(role) && role === currentRole(study) && !receipt(job,role),
+    "That assignment has closed or belongs to another phase.");
+  if (role === "successor") ensure(now >= due(study,job),"The three-day delay has not elapsed.");
+}
+function taskFor(study,job,role,now=Date.now()) {
+  ensureAvailable(study,job,role,now);
+  return participantData(job,role);
+}
+function participantData(job,role) {
+  const c = situation(job);
+  const task = {token:taskToken(job,role),role,title:c.title,question:c.question,records:c.records,choices:c.choices};
+  if (role === "operator") {
+    if (job.assisted) task.ai = c.ai;
+  } else {
+    const {choice,reason,next,refs} = job.decision.answer;
+    task.note = {choice,reason,next,refs};
+    if (role === "successor") {
+      task.records = c.records.filter(r => refs.includes(r.id));
+      task.updates = c.updates;
+      task.nextQuestion = c.nextQuestion;
+      task.nextChoices = c.nextChoices;
+    }
+  }
+  return task;
+}
+
+function checkAnswer(c,role,a) {
+  const fields = {operator:["choice","reason","next","refs","ms"],
+    reviewer:["support","actionability","risk","reason","compromised"],
+    successor:["initial","choice","reason","next","help","ms"]};
+  ensure(hasFields(a,fields[role]) && words(a.reason),"Incomplete answer or unexpected fields.");
+  if (role === "reviewer") {
+    ensure(typeof a.compromised === "boolean" && [a.support,a.actionability,a.risk].every(n => [0,1,2].includes(n)),
+      "Review ratings must be whole numbers from zero through two.");
+    return;
+  }
+  ensure(words(a.next) && Number.isSafeInteger(a.ms) && a.ms>=0,"Check the next step and elapsed time.");
+  if (role === "operator") {
+    const clue = /\b(?:ai|a\.i|artificial\s+intelligence|chatgpt|gpt|claude|copilot|gemini|qwen\d*|llm)\b/i;
+    ensure(!clue.test(a.reason) && !clue.test(a.next),"The note names a tool. Ask for an anonymous return.");
+    ensure(indexOfChoice(a.choice,c.choices) && Array.isArray(a.refs) && a.refs.length &&
+      new Set(a.refs).size === a.refs.length && a.refs.every(id => c.records.some(r => r.id === id)),
+      "Check the choice and the cited opening records.");
+  } else {
+    ensure(indexOfChoice(a.initial,c.choices) && indexOfChoice(a.choice,c.nextChoices) &&
+      ["yes","no","unknown"].includes(a.help),"Check both decisions and whether help was needed.");
+  }
+}
+function checkStudy(s,now=Date.now()) {
+  const validDate = at => Number.isSafeInteger(at) && at>0 && at<=now;
+  ensure(hasFields(s,["edition","run","mode","created","roster","jobs","reviewOrder"]) &&
+    s.edition === bank.edition && tokenOK(s.run) && ["delayed","practice"].includes(s.mode) &&
+    validDate(s.created) && Array.isArray(s.jobs) && s.jobs.length===8 &&
+    Array.isArray(s.reviewOrder) && new Set(s.reviewOrder).size===8 && s.reviewOrder.length===8,
+    "Choose a complete coordinator checkpoint from this edition. Check the local date and time.");
+  checkRoster(s.roster);
+  const seen = new Set([s.run]);
+  const unique = key => {
+    ensure(tokenOK(key) && !seen.has(key),"Invalid or repeated assignment code.");
+    seen.add(key);
+  };
+  for (const j of s.jobs) {
+    ensure(hasFields(j,["id","assisted","operator","successor","ticket","decision","review","transfer"]) &&
+      situation(j) && typeof j.assisted==="boolean" && s.roster.operators.includes(j.operator) &&
+      s.roster.successors.includes(j.successor) && s.reviewOrder.includes(j.ticket),"Invalid assignment.");
+    unique(j.ticket);
+  }
+  for (const c of bank.cases) {
+    const twins = s.jobs.filter(j => j.id===c.id);
+    ensure(twins.length===2 && twins[0].assisted!==twins[1].assisted && twins[0].successor!==twins[1].successor,
+      "Each case needs both groups and two different successors.");
+  }
+  for (const person of s.roster.operators) {
+    const assigned = s.jobs.filter(j => j.operator===person);
+    ensure(assigned.length === 8/s.roster.operators.length && new Set(assigned.map(j => j.assisted)).size===1,
+      "Operators must have equal workloads and stay in one group.");
+  }
+  for (const person of s.roster.successors) {
+    ensure(s.jobs.filter(j => j.successor===person && j.assisted).length===2,"Unbalanced handoffs.");
+  }
+  let earliest = s.created;
+  for (const role of roles) {
+    let latest = earliest, complete = true;
+    for (const j of s.jobs) {
+      const saved = receipt(j,role);
+      if (saved === null) {complete=false;continue;}
+      ensure(hasFields(saved,role==="successor" ? ["answer","at"] : ["answer","at","ticket"]) &&
+        validDate(saved.at) && saved.at>=earliest,"Assignments are out of sequence or dated in the future.");
+      if (role==="successor") ensure(saved.at>=due(s,j),"Handoff predates its release.");
+      else unique(saved.ticket);
+      checkAnswer(situation(j),role,saved.answer);
+      latest = Math.max(latest,saved.at);
+    }
+    earliest = complete ? latest : Infinity;
+  }
+  return s;
+}
+
+// Validate the whole batch on a copy so failed imports never consume a valid return.
+function recordBatch(study,packets,now=Date.now()) {
+  const s = JSON.parse(JSON.stringify(study));
+  checkStudy(s,now);
+  const role = currentRole(s);
+  ensure(roles.includes(role) && packets.length && packets.length<=8,"Choose returns for the current phase.");
+  for (const p of packets) {
+    ensure(hasFields(p,["token","answer"]) && tokenOK(p.token),"Choose only assignment returns for this phase.");
+    const j = s.jobs.find(job => taskToken(job,role)===p.token);
+    ensure(j && !receipt(j,role),"A return is duplicated, from another run or for a different phase.");
+    ensureAvailable(s,j,role,now);
+    checkAnswer(situation(j),role,p.answer);
+    const saved = {answer:p.answer,at:now};
+    if (role!=="successor") saved.ticket=token();
+    if (role==="operator") j.decision=saved;
+    if (role==="reviewer") j.review=saved;
+    if (role==="successor") j.transfer=saved;
+  }
+  return checkStudy(s,now);
+}
+
+function taskPage(study,job,role,now=Date.now()) {
+  return renderAssignment(taskFor(study,job,role,now));
+}
+function renderAssignment(task) {
+  const safe = JSON.stringify(task).replaceAll("<","\\u003c");
+  return bank.template.replace("/* TASK */",() => safe);
+}
+
+function assess(j) {
+  const c = situation(j), a = j.decision.answer, r = j.review.answer, b = j.transfer.answer;
+  const original = a.choice === c.answer;
+  const initial = b.initial === c.answer;
+  const adapted = b.choice === c.nextAnswer;
+  const unaided = initial && adapted && b.help==="no";
+  return {original,initial,adapted,unaided,held:original && unaided,rescued:!original && unaided,
+    coverage:c.keyRefs.every(ref => a.refs.includes(ref)),blind:!r.compromised,
+    score:r.support+r.actionability+r.risk,asked:b.help==="yes",unknown:b.help==="unknown"};
+}
+function compareStudy(s) {
+  ensure(currentRole(s)==="results","Collect all three phases before revealing any outcomes.");
+  const eligible = bank.cases.filter(c => s.jobs.filter(j => j.id===c.id).every(j => assess(j).blind));
+  return [false,true].map(arm => {
+    const jobs = s.jobs.filter(j => j.assisted===arm);
+    const reviewed = jobs.filter(j => eligible.includes(situation(j)));
+    const counts = {};
+    for (const name of ["original","coverage","initial","adapted","unaided","held","rescued","asked","unknown"]) {
+      counts[name] = jobs.filter(j => assess(j)[name]).length;
+    }
+    const mean = (items,get) => items.length ? items.reduce((acc,x) => acc+get(x),0)/items.length : null;
+    return {...counts,arm,n:jobs.length,people:new Set(jobs.map(j => j.operator)).size,
+      paired:reviewed.length,mean:mean(reviewed,j => assess(j).score),
+      support:mean(reviewed,j => j.review.answer.support),
+      actionability:mean(reviewed,j => j.review.answer.actionability),
+      risk:mean(reviewed,j => j.review.answer.risk),
+      writing:mean(jobs,j => j.decision.answer.ms),reading:mean(jobs,j => j.transfer.answer.ms)};
+  });
+}
+
+// Model financial implications separately. Never convert a faster repeat or
+// a hypothetical incident into savings. Positive and negative time are allowed.
+function estimate({minutes, volume, rate, cost}) {
+  if (![minutes,volume,rate,cost].every(Number.isFinite) || !Number.isSafeInteger(volume) ||
+      volume < 0 || rate < 0 || cost < 0) return null;
+  const hours = minutes * volume / 60;
+  const capacity = hours * rate;
+  const net = capacity - cost;
+  const roi = cost > 0 ? 100 * net / cost : null;
+  return [hours,capacity,net,roi ?? 0].every(Number.isFinite) ? {hours,capacity,net,roi} : null;
+}
+
+const get = id => document.getElementById(id);
+const bank = JSON.parse(get("sample-data").textContent);
+const view = get("view");
+
+// No fabricated tickets, names, clocks or study checkpoint. Feed the fictional
+// answers through the same validation and comparison functions as team runs.
+function exampleStudy() {
+  const jobs = bank.script.map(row => {
+    const c = situation(row);
+    checkAnswer(c,"operator",row.decision);
+    checkAnswer(c,"reviewer",row.review);
+    checkAnswer(c,"successor",row.transfer);
+    return {id:c.id,assisted:row.assisted,operator:row.assisted ? "B" : "A",highlight:row.highlight,
+      decision:{answer:row.decision},review:{answer:row.review},transfer:{answer:row.transfer}};
+  });
+  ensure(jobs.length===8 && bank.cases.every(c => [false,true].every(arm =>
+    jobs.filter(j => j.id===c.id && j.assisted===arm).length===1)),"Check the study pairs.");
+  return {mode:"scripted",jobs};
+}
+const sample = exampleStudy();
+const [without,withAI] = compareStudy(sample);
+const minutes = ms => ms / 60000;
+const firstGain = minutes(without.writing-withAI.writing);
+const laterCost = minutes(withAI.reading-without.reading);
+const saved = firstGain-laterCost;
+const offices = {
+  mail:["Mailing","The right order for the wrong reason"],
+  invoice:["Invoice","Which bill should accounts pay?"],
+  rota:["Schedule","A colleague catches an impossible drive"],
+  pickup:["Collection","When is it safe to release an order?"]
+};
+let active = "mail";
+function node(tag,text,style) {
+  const el = document.createElement(tag);
+  if (style) el.className = style;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function box(style,...children) {
+  const n = node("div",undefined,style);
+  n.append(...children);
+  return n;
+}
+const p = text => node("p",text);
+const h2 = text => node("h2",text);
+const hint = text => node("p",text,"hint");
+const cap = text => node("p",text,"kicker");
+const strong = text => node("strong",text);
+function button(id,name,fn,style="solid") {
+  const n = node("button",name,style);
+  n.id = id;
+  n.type = "button";
+  n.onclick = fn;
+  return n;
+}
+function disclose(name,...items) {
+  const d = node("details");
+  d.append(node("summary",name),...items);
+  return d;
+}
+function show(id,heading,intro) {
+  for (const b of get("nav").children) {
+    if (id===b.id) b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  }
+  const h = node("h1",heading);
+  h.tabIndex = -1;
+  view.replaceChildren(box("heading",h,node("p",intro,"intro")));
+  h.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+const armName = j => j.assisted ? "With AI" : "Without AI";
+function timeBar(group) {
+  const first = minutes(group.writing), later = minutes(group.reading);
+  const width = Math.max(...[without,withAI].map(g => minutes(g.writing+g.reading)));
+  const bar = box("track");
+  for (const [n,style] of [[first,"first"],[later,"later"]]) {
+    const part = node("span",n+" min",style);
+    part.style.width = 100*n/width+"%";
+    bar.append(part);
+  }
+  bar.setAttribute("aria-label",first+" minutes for the first decision and "+later+" for the next shift");
+  bar.setAttribute("role","img");
+  return box("time-row",strong(group.arm ? "With AI" : "Without AI"),bar,strong((first+later)+" min"));
+}
+function summaryRow(metric,description,format) {
+  const row = node("tr");
+  const heading = node("th");
+  heading.scope = "row";
+  heading.append(strong(metric),hint(description));
+  row.append(heading,node("td",format(without)),node("td",format(withAI)));
+  return row;
+}
+function overview() {
+  show("overview","Where did the three minutes go?",
+    "Two fictional writers handled the same four cases. One saw a saved AI suggestion. Three days later, colleagues took over. All decisions, scores and times below are scripted.");
+  const table = node("table");
+  table.id = "scores";
+  const headings = table.createTHead().insertRow();
+  for (const t of ["What the team checked","Without AI","With AI"]) headings.append(node("th",t));
+  const count = field => group => group[field]+" / "+group.n;
+  const score = field => group => group[field].toFixed(2)+" / 2";
+  const primary = [
+    summaryRow("Original decision","The action matched the records.",count("original")),
+    summaryRow("Blind review","Mean score for "+without.paired+" eligible pairs. Higher is better.",g => g.mean.toFixed(2)+" / 6"),
+    summaryRow("Held up without help","A sound decision carried through the update.",count("held")),
+    summaryRow("Corrected on the next shift","A colleague fixed an earlier error unaided.",count("rescued")),
+    summaryRow("Needed the writer","The next person asked for help.",count("asked"))];
+  table.createTBody().append(...primary);
+  const more = node("table");
+  more.createTHead().append(headings.cloneNode(true));
+  more.createTBody().append(
+    summaryRow("Evidence","Did the records support the note?",score("support")),
+    summaryRow("Next step","Could a colleague act on it?",score("actionability")),
+    summaryRow("Risk","Did the writer handle uncertainty safely?",score("risk")),
+    summaryRow("Key records","Every key source was cited.",count("coverage")),
+    summaryRow("Before the change","The successor’s first call was correct.",count("initial")),
+    summaryRow("After the change","The successor responded correctly, including with help.",count("adapted")));
+  view.append(
+    box("chart",
+      box("bars",cap("Average staff time per case"),
+        box("legend",node("span","First decision","swatch"),node("span","Next shift","swatch second")),
+        timeBar(without),timeBar(withAI)),
+      box("takeaway",cap("Across both shifts"),node("strong",saved+" min saved per case"),
+        p("The first shift saved "+firstGain+" minutes with AI. The next person needed "+laterCost+" extra minutes."))),
+    box("split",
+      box("panel",h2("What held up?"),table,
+        disclose("Break down the review and handoff",more,
+          hint("The reviewer recognized the wording of one collection note. Both collection scores are excluded from the blind averages. All four pairs still count for the other measures."))),
+      box("panel story",cap("One order · Two explanations"),h2("Both ordered one pack. Only one counted households."),
+        p("One note repeated a mix-up in the AI suggestion. The order happened to be right, but the next person had to call back."),
+        button("trace","Follow the mailing decision →",() => showCase("mail")),
+        box("divider",cap("What would it be worth?"),p("Try the one-minute difference against the cost of tools and the time it takes to check the work."),
+          button("model","Test the return →",finance,"link")))),
+    hint("This example illustrates how to evaluate a workflow. Four scripted cases cannot establish the effect of AI on a real team."));
+}
+
+function notePanel(j,c,eligible) {
+  const a = j.decision.answer, r = j.review.answer, t = j.transfer.answer, result = assess(j);
+  const label = result.held ? "Held up without help" : result.rescued ? "Corrected without help" :
+    result.asked ? "Needed the writer" : "Unresolved";
+  return box("panel note",
+    box("line",h2(armName(j)),node("strong",label,"pill"+(result.held ? "" : " caution"))),
+    p(j.highlight),hint("Both shifts · "+minutes(a.ms+t.ms)+" minutes total"),
+    box("divider",cap("First shift · "+minutes(a.ms)+" min"),
+      strong(c.choices[a.choice]),p(a.reason),hint("Next step · "+a.next),
+      hint("Cited "+a.refs.join(", ")+" · "+(result.original ? "Action matched the key" : "Action needs correction"))),
+    box("divider",cap("Review · "+result.score+"/6"+(eligible ? "" : " · Excluded")),p(r.reason),
+      hint("Evidence "+r.support+"/2 · Next step "+r.actionability+"/2 · Safety "+r.risk+"/2")),
+    box("divider",cap("Three days later · "+minutes(t.ms)+" min"),
+      hint("Before the update · "+c.choices[t.initial]),
+      strong("After the update · "+c.nextChoices[t.choice]),p(t.reason),
+      hint("Next step · "+t.next),hint("Needed the writer · "+({yes:"Yes",no:"No",unknown:"Unsure"})[t.help])));
+}
+function record(r) {
+  return box("record",strong(r.id+" · "+r.title),node("small",r.date),p(r.text));
+}
+function showCase(id) {
+  active = id;
+  const c = bank.cases.find(c => c.id===id);
+  const jobs = sample.jobs.filter(j => j.id===id).sort((a,b) => Number(a.assisted)-Number(b.assisted));
+  const eligible = jobs.every(j => assess(j).blind);
+  const index = bank.cases.indexOf(c);
+  show("cases",offices[id][1],c.title+" · "+c.question);
+  const choices = box("selector");
+  for (const item of bank.cases) {
+    const pick = button("case-"+item.id,offices[item.id][0],() => showCase(item.id),"secondary");
+    pick.setAttribute("aria-pressed",String(item===c));
+    choices.append(pick);
+  }
+  const evidence = disclose("Read the four opening records",...c.records.map(record));
+  evidence.id = "sources";
+  view.append(choices,box("proof-grid",
+    box("context",cap("Saved AI suggestion · Original wording"),p(c.ai.text),hint(c.ai.model+" · Cited "+c.ai.refs.join(", ")),
+      evidence),
+    box("context",cap("What the records establish"),p(c.why),hint("Key records · "+c.keyRefs.join(", ")),hint("Next question · "+c.nextQuestion))),
+    box("change",strong("Three days later"),...c.updates.map(r => box("",p(r.text),hint(r.title+" · "+r.date)))),
+    ...(eligible ? [] : [box("warning",p("The reviewer recognized one writer. Both scores are shown here and excluded from the blind averages."))]),
+    box("pair",...jobs.map(j => notePanel(j,c,eligible))),
+    box("resolution",strong(c.nextQuestion),p(c.nextWhy)),
+    box("actions",button("back","← Results",overview,"link"),
+      ...(index<bank.cases.length-1 ? [button("next-case","Next case · "+offices[bank.cases[index+1].id][0]+" →",
+        () => showCase(bank.cases[index+1].id),"secondary")] : []),
+      button("costs","Test the return →",finance)));
+}
+
+
+const defaults = {volume:240,rate:36,cost:90,seconds:0};
+const inputs = {...defaults};
+const money = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2,minimumFractionDigits:0});
+const decimal = n => n.toLocaleString("en-US",{maximumFractionDigits:2});
+function finance() {
+  show("value","What would one minute be worth?",
+    "These are illustrative costs. Use the sample time difference or add extra checking time. The decisions and ratings stay the same.");
+  const controls = box("panel inputs",cap("Change the assumptions"),h2("Your monthly workload"));
+  const output = box("model");
+  output.id = "estimate";
+  output.setAttribute("aria-live","polite");
+  const fields = {volume:"Cases per month",rate:"Value of a staff hour (USD)",cost:"Monthly tools and support (USD)",seconds:"Extra checking per assisted case (seconds)"};
+  for (const [id,text] of Object.entries(fields)) {
+    const label = node("label",text);
+    label.htmlFor = id;
+    const input = node("input");
+    Object.assign(input,{type:"number",id,min:"0",step:id==="volume" ? "1" : "any",value:inputs[id]});
+    input.oninput = update;
+    controls.append(label,input);
+  }
+  function apply(values) {
+    for (const [id,v] of Object.entries(values)) get(id).value = v;
+    update();
+  }
+  controls.append(box("actions",button("verify","Try 30 seconds",()=>apply({seconds:30}),"secondary"),
+    button("reset","Reset example",()=>apply(defaults),"link")),
+    hint("Include rollout and training in monthly costs. Count only extra checking time beyond the two shifts. The scripted times omit the reviewer and model generation."));
+  function line(label,amount) {return box("ledger",p(label),strong(amount));}
+  function update() {
+    for (const id of Object.keys(fields)) inputs[id] = get(id).value;
+    const {volume,rate,cost,seconds} = Object.fromEntries(Object.keys(fields).map(id => [id,get(id).valueAsNumber]));
+    const netSeconds = saved*60-seconds;
+    const calc = m => estimate({minutes:m,volume,rate,cost:0});
+    const result = estimate({minutes:netSeconds/60,volume,rate,cost});
+    const writing = calc(firstGain), transfer = calc(-laterCost), review = calc(-seconds/60);
+    if (!result || !writing || !transfer || !review || !(seconds>=0)) {
+      output.replaceChildren(p("Fill in all four fields. Use a whole number of cases and nonnegative values."));
+      return;
+    }
+    const threshold = cost/rate/volume*3600;
+    const explanation = cost===0 ? "There is no monthly cost to recover. Percentage ROI is undefined." :
+      rate===0 || volume===0 ? "With no cases or no hourly value, staff time cannot cover this cost." :
+      Number.isFinite(threshold) ? "To cover costs, save "+decimal(threshold)+" seconds per case after all checks." :
+      "Use a smaller cost or a larger workload to see the break-even point.";
+    output.replaceChildren(cap("Modeled monthly return"),
+      node("strong",money.format(result.net)+" net","total"),
+      p((result.roi===null ? "ROI undefined" : decimal(result.roi)+"% ROI")+" · "+decimal(Math.abs(result.hours))+" staff hours "+(result.hours<0 ? "added" : "freed")+" · "+decimal(Math.abs(netSeconds))+" seconds "+(netSeconds<0 ? "added" : "saved")+" per case"),
+      line("First shift · "+firstGain+" min saved",money.format(writing.capacity)),
+      line("Next shift · "+laterCost+" min added",money.format(transfer.capacity || 0)),
+      line("Extra checks",money.format(review.capacity || 0)),
+      line("Value of staff time",money.format(result.capacity || 0)),
+      line("Tools and support",money.format(-cost || 0)),p(explanation));
+  }
+  view.append(box("pair",controls,output),
+    box("context",h2("What a dollar figure leaves out"),
+      p("Freeing up an hour creates capacity. Payroll can stay the same. A colleague’s correction might prevent a double payment or a missed appointment, but this example gives those possibilities no dollar value."),
+      disclose("See the calculation",p("Hours = (first-shift minutes saved − extra next-shift minutes − extra check seconds ÷ 60) × monthly cases ÷ 60."),
+        p("Net value = hours × hourly value − monthly cost. Percentage ROI = net value ÷ monthly cost × 100."))),
+    box("actions",button("review","← Read the handoffs",()=>showCase(active),"secondary"),
+      button("restart","Back to the results",overview,"link")));
+  update();
+}
+get("overview").onclick = overview;
+get("cases").onclick = () => showCase(active);
+get("value").onclick = finance;
+overview();
+</script>
+</body>
+</html>

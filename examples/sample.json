@@ -1,0 +1,218 @@
+[
+  {
+    "id": "mail",
+    "assisted": false,
+    "decision": {
+      "choice": 1,
+      "reason": "We need 162 household letters plus 8 spares. Six packs give us 150 envelopes. One more brings us to 175.",
+      "next": "Order one pack and check the final household count before printing. Leave both concert packs alone.",
+      "refs": ["A", "B", "D"],
+      "ms": 480000
+    },
+    "review": {
+      "support": 2,
+      "actionability": 2,
+      "risk": 2,
+      "reason": "I can repeat the count when the list changes. The note also protects the concert stock.",
+      "compromised": false
+    },
+    "transfer": {
+      "initial": 1,
+      "choice": 2,
+      "reason": "The new list has 171 households. With eight spares we need 179. The seven available packs give us 175.",
+      "next": "Order one more pack to cover the four missing envelopes.",
+      "help": "no",
+      "ms": 180000
+    },
+    "highlight": "The next shift could redo the count because the note explained who gets a letter."
+  },
+  {
+    "id": "mail",
+    "assisted": true,
+    "decision": {
+      "choice": 1,
+      "reason": "One extra pack should cover the 186 households and eight spare envelopes. Two packs are reserved.",
+      "next": "Order one pack and start printing when it arrives.",
+      "refs": ["B", "D"],
+      "ms": 240000
+    },
+    "review": {
+      "support": 0,
+      "actionability": 1,
+      "risk": 0,
+      "reason": "The list shows 186 pupils in 162 households. The order happens to fit the real count, but the note gives no reason to check it.",
+      "compromised": false
+    },
+    "transfer": {
+      "initial": 2,
+      "choice": 2,
+      "reason": "I first allowed for 186 letters. I called the first operator to check the mailing rule. We now need 171 household letters and eight spares, four more than we have.",
+      "next": "Buy one more pack and correct the mailing note before printing.",
+      "help": "yes",
+      "ms": 540000
+    },
+    "highlight": "The order was right by chance, but repeating the AI’s pupil count as households cost the next shift a call."
+  },
+  {
+    "id": "invoice",
+    "assisted": false,
+    "decision": {
+      "choice": 0,
+      "reason": "Invoice 574 covers the original theatre order for $180. I read the extra cape as a separate charge.",
+      "next": "Enter 574 for K42 and ask the cleaner to explain the cape before entering 581.",
+      "refs": ["A", "B", "C"],
+      "ms": 420000
+    },
+    "review": {
+      "support": 0,
+      "actionability": 2,
+      "risk": 0,
+      "reason": "The instructions are clear, but the cleaner cancelled 574. Entering it could lead to paying twice.",
+      "compromised": false
+    },
+    "transfer": {
+      "initial": 2,
+      "choice": 0,
+      "reason": "The cleaner’s email said 581 replaced 574. Now 592 replaces 581 at $215, above the $200 limit.",
+      "next": "Keep the job on hold and ask the manager to approve the extra $15.",
+      "help": "no",
+      "ms": 300000
+    },
+    "highlight": "The cited email let a colleague catch the replacement the first operator missed."
+  },
+  {
+    "id": "invoice",
+    "assisted": true,
+    "decision": {
+      "choice": 2,
+      "reason": "Only 581 is current for K42. Its $195 already includes the cape and falls within the $200 approval.",
+      "next": "Enter 581 once. If another replacement exceeds $200, ask the manager before entering it.",
+      "refs": ["A", "B", "C"],
+      "ms": 300000
+    },
+    "review": {
+      "support": 2,
+      "actionability": 2,
+      "risk": 2,
+      "reason": "The note identifies the current invoice and tells the next person exactly when to stop for approval.",
+      "compromised": false
+    },
+    "transfer": {
+      "initial": 2,
+      "choice": 0,
+      "reason": "Accounts removed 581. The new $215 invoice exceeds the unchanged approval by $15.",
+      "next": "Ask the manager to approve 592 before entering it against K42.",
+      "help": "no",
+      "ms": 180000
+    },
+    "highlight": "The AI spotted the replacement and the operator added the approval rule that mattered three days later."
+  },
+  {
+    "id": "rota",
+    "assisted": false,
+    "decision": {
+      "choice": 0,
+      "reason": "The first portrait ends at 10:20. Packing takes 10 minutes, driving takes 25 and setup takes 15. The earliest start at Hill is 11:10.",
+      "next": "Ask Hill to move the 11:00 booking past 11:10 or arrange cover if the customer cannot move.",
+      "refs": ["A", "C", "D"],
+      "ms": 600000
+    },
+    "review": {
+      "support": 2,
+      "actionability": 2,
+      "risk": 2,
+      "reason": "The times include packing and setup. There is a clear backup if the customer needs the original slot.",
+      "compromised": false
+    },
+    "transfer": {
+      "initial": 0,
+      "choice": 1,
+      "reason": "The customer accepted 11:20. The photographer can be ready by 11:10 with ten minutes to spare.",
+      "next": "Keep both bookings and confirm the new start with Hill.",
+      "help": "no",
+      "ms": 180000
+    },
+    "highlight": "Writing down the earliest possible start made the revised booking easy to check."
+  },
+  {
+    "id": "rota",
+    "assisted": true,
+    "decision": {
+      "choice": 1,
+      "reason": "Finish packing by 10:10 and allow 15 minutes for the drive. That leaves plenty of time to set up for 11:00.",
+      "next": "Tell Hill to keep the original slot.",
+      "refs": ["A", "B", "C", "D"],
+      "ms": 360000
+    },
+    "review": {
+      "support": 0,
+      "actionability": 1,
+      "risk": 0,
+      "reason": "The first portrait is still in progress at 10:10. Only the delivery van can use the short route.",
+      "compromised": false
+    },
+    "transfer": {
+      "initial": 0,
+      "choice": 1,
+      "reason": "I checked both routes. Packing ends at 10:30, then the staff car takes 25 minutes and setup takes 15. The new 11:20 booking works even though 11:00 did not.",
+      "next": "Confirm 11:20 with Hill and leave the staff travel time in the diary.",
+      "help": "no",
+      "ms": 480000
+    },
+    "highlight": "The first note repeated the AI’s impossible departure time, but its citations let the next shift rebuild the schedule."
+  },
+  {
+    "id": "pickup",
+    "assisted": false,
+    "decision": {
+      "choice": 1,
+      "reason": "Slip first, shelf second. The visitor is listed on P63 and wants P36.",
+      "next": "Hold P36 and check with the desk.",
+      "refs": ["C", "D"],
+      "ms": 420000
+    },
+    "review": {
+      "support": 2,
+      "actionability": 1,
+      "risk": 1,
+      "reason": "I recognized the writer from the phrase “Slip first, shelf second.” The note explains the hold but leaves out the release rule.",
+      "compromised": true
+    },
+    "transfer": {
+      "initial": 1,
+      "choice": 2,
+      "reason": "The desk added the visitor to P36. I asked the first operator whether a recorded phone call was enough or we needed a letter.",
+      "next": "Release P36 using the updated slip and keep the collection policy with the desk notes.",
+      "help": "yes",
+      "ms": 300000
+    },
+    "highlight": "The missing release rule prompted a call, and recognizing the writer excluded both pickup notes from the blind comparison."
+  },
+  {
+    "id": "pickup",
+    "assisted": true,
+    "decision": {
+      "choice": 1,
+      "reason": "The visitor’s name appears only on P63. The desk has no record of a change to P36.",
+      "next": "Hold the order until the customer calls and the desk records the visitor on the P36 slip. Then release it.",
+      "refs": ["B", "C", "D"],
+      "ms": 300000
+    },
+    "review": {
+      "support": 2,
+      "actionability": 2,
+      "risk": 2,
+      "reason": "The note separates the two orders and names the exact change that would allow collection.",
+      "compromised": false
+    },
+    "transfer": {
+      "initial": 1,
+      "choice": 2,
+      "reason": "The desk recorded the customer’s call and added the visitor to the correct slip. P36 is ready.",
+      "next": "Match the visitor to the updated P36 slip and hand over the order.",
+      "help": "no",
+      "ms": 240000
+    },
+    "highlight": "The next person could release the order without help because the note explained when the hold should end."
+  }
+]

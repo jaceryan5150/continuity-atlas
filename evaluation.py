@@ -49,6 +49,9 @@ def _comparison():
     case = {"documents": documents, "ai": first["items"][0], "model": first["model"],
             "model_hash": first["model_hash"], "sources": first["sources"], "updates": updates}
     rubric = (WEB / "value.js").read_text(encoding="utf-8")
+    require(rubric.count("/* MONEY */") == 1, "Check the comparison estimate placeholder")
+    money = (WEB / "money.js").read_text(encoding="utf-8")
+    rubric = rubric.replace("/* MONEY */", money.removesuffix("\n"))
     case["edition"] = discovery.digest({**case, "rubric": rubric})
     return case, rubric
 

@@ -16,6 +16,8 @@ The [team study](trial.md) uses four fresh cases. The facilitator randomly assig
 
 A reviewer sees only the note and its evidence, with the group hidden. After three days, two other people each take over one handoff per case. An immediate rehearsal is available separately.
 
+The [completed study](sample.md) uses suggestions saved from a local AI model. All decisions, ratings and times are scripted to illustrate how the report works. Participants should wait until the study ends to open this example because it reveals the cases and answers.
+
 The [decision exercise](judgment.md) asks what you would do with the records available at two moments. The replay shows the full sequence. Moving to another time restores the recorded staffing. Turning the switch on tests who could cover if the lead left at that point. It keeps earlier results intact. **Worth asking** draws on the current checkpoint’s results, queue and available cover. It can call attention to a missing test without changing a single task or approval.
 
 ## Information flow
@@ -99,4 +101,4 @@ The next increments each test a different operating assumption. They are proposa
 | 4 | A synthetic publisher and a separate read-only viewer | Match a complete release to its manifest. Simulate a sleeping producer, a partial transfer and a restart. Alert on source age, serve the last good edition and rehearse rollback. |
 | 5 | An independent portfolio review | Reproduce the output from a fresh clone, inspect every tracked file and image, confirm all examples are invented, and review the claims and access setting before any public release. |
 
-All seven examples work offline. Only a new Discovery reading needs a local model.
+All eight examples work offline. Only a new Discovery reading needs a local model.

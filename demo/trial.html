@@ -509,11 +509,17 @@ function start() {
     block("panel stack",eyebrow("Walkthrough · No waiting"),h2("Try the roles on your own"),
       p("Try one case here or rehearse the full file exchange. The same cases appear in the study. Keep them fresh for your team."),
       block("actions",action("tour","Try one case →",tour),action("practice","Rehearse all four",() => setup("practice"),"secondary")))),
+    sampleLink(),
     block("steps",
       block("",eyebrow("01 · Decide"),h2("Same files, different help"),p("Atlas draws groups at random. Each case gets two decisions. Only one includes a saved suggestion from a local AI.")),
       block("",eyebrow("02 · Assess"),h2("Judge the work blind"),p("The reviewer gets the original records and an anonymous note. Score the evidence, the next step and the handling of risk.")),
       block("",eyebrow("03 · Return"),h2("Test both handoffs"),p("Each new person gets a note, its cited records and a later change. Can they make the next call without contacting the writer?"))),
     block("notice",p("Only the coordinator opens this page. Share each person’s individual HTML assignments. Collect their JSON returns and save your private checkpoint before leaving.")));
+}
+function sampleLink() {
+  const link = element("a","Walk through a completed study →");
+  link.href = "sample.html";
+  return block("actions",link,hint("Scripted decisions and results. Contains answers to all four cases."));
 }
 function aliasField(id,name,initial) {
   const caption = element("label",name);

@@ -22,7 +22,9 @@ class ComparisonTests(unittest.TestCase):
         self.snapshot = json.loads(discovery.SNAPSHOT.read_text(encoding="utf-8"))
         self.guide = json.loads(tracking.GUIDE.read_text(encoding="utf-8"))
         self.rubric = self.root / "value.js"
-        self.rubric.write_text("const score = 2;", encoding="utf-8")
+        self.money = self.root / "money.js"
+        self.money.write_text("const rate = 1;\n", encoding="utf-8")
+        self.rubric.write_text("/* MONEY */\nconst score = 2;", encoding="utf-8")
         for guard in (patch.object(evaluation, "WEB", self.root),
                       patch.object(discovery, "HTTPConnection", side_effect=AssertionError("Unexpected model call"))):
             guard.start()
@@ -109,19 +111,31 @@ class ComparisonTests(unittest.TestCase):
         (self.root / "comparison.css").write_text("h1 {}", encoding="utf-8")
         (self.root / "comparison.js").write_text("show(score);", encoding="utf-8")
         first = evaluation.comparison_data()
-        self.rubric.write_text("const score = 3;", encoding="utf-8")
+        self.rubric.write_text("/* MONEY */\nconst score = 3;", encoding="utf-8")
+        rescored = evaluation.comparison_data()
+        self.assertNotEqual(rescored["edition"], first["edition"])
+        self.money.write_text("const rate = 4;\n", encoding="utf-8")
         current = evaluation.comparison_data()
-        self.assertNotEqual(current["edition"], first["edition"])
+        self.assertNotEqual(current["edition"], rescored["edition"])
+        rubric = "const rate = 4;\nconst score = 3;"
+        inputs = {k: v for k, v in current.items() if k != "edition"}
+        self.assertEqual(current["edition"], discovery.digest({**inputs, "rubric": rubric}))
         page = evaluation.render_comparison()
         self.assertEqual(page, evaluation.render_comparison())
         self.assertIn("<style>body {}\nh1 {}</style>", page)
-        self.assertIn("<script>const score = 3;\nshow(score);</script>", page)
+        self.assertIn(f"<script>{rubric}\nshow(score);</script>", page)
         self.assertEqual(json.loads(page.split('type="application/json">')[1].split("</script>")[0]), current)
         current["ai"]["title"] = "</script><script>unexpected()</script>"
-        with patch.object(evaluation, "_comparison", return_value=(current, "const score = 3;")):
+        with patch.object(evaluation, "_comparison", return_value=(current, rubric)):
             safe = evaluation.render_comparison()
         self.assertNotIn(current["ai"]["title"], safe)
         self.assertEqual(json.loads(safe.split('type="application/json">')[1].split("</script>")[0]), current)
+
+    def test_missing_or_duplicate_estimate_marker_is_rejected(self):
+        for count in (0, 2):
+            self.rubric.write_text("/* MONEY */\n" * count, encoding="utf-8")
+            with self.subTest(count=count), self.assertRaisesRegex(ValueError, "estimate placeholder"):
+                evaluation.comparison_data()
 
 
 class ShippedPageTests(unittest.TestCase):
@@ -130,4 +144,6 @@ class ShippedPageTests(unittest.TestCase):
         self.assertEqual(page.encode("utf-8"), (evaluation.WEB.parent / "demo/comparison.html").read_bytes())
         self.assertNotIn('src="/', page)
         self.assertNotIn('href="/', page)
-        self.assertIn((evaluation.WEB / "value.js").read_text(encoding="utf-8"), page)
+        money = (evaluation.WEB / "money.js").read_text(encoding="utf-8")
+        self.assertEqual(page.count(money), 1)
+        self.assertNotIn("/* MONEY */", page)

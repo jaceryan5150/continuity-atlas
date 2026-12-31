@@ -646,6 +646,65 @@ expect(!performance.getEntriesByType("resource").some(r => r.name.startsWith("ht
 """
 
 
+SAMPLE = r"""
+(() => {
+  function expect(test, message) { if (!test) throw Error(message); }
+  const by = id => document.getElementById(id);
+  const visible = () => document.body.innerText;
+  const edit = (id,value) => {
+    by(id).value = value;
+    by(id).dispatchEvent(new Event("input",{bubbles:true}));
+  };
+  expect(visible().includes("scripted") && by("scores") &&
+    firstGain===3 && laterCost===2 && saved===1, "Missing time costs or fictional label");
+  expect(without.mean.toFixed(2)==="4.67" && withAI.mean.toFixed(2)==="2.67",
+    "Sample review means include excluded notes");
+  for (const g of [without,withAI]) {
+    expect(g.n===4 && g.paired===3 && g.original===3 && g.held===2 && g.rescued===1 &&
+      g.asked===1 && g.unaided===3, "Lost handoff outcomes or a matched pair");
+  }
+  expect(sample.mode==="scripted" && !sample.run && !document.querySelector('input[type=file]'),
+    "Sample overlaps coordinator data");
+  by("trace").click();
+  for (const c of bank.cases) {
+    by("case-"+c.id).click();
+    by("sources").open = true;
+    expect(visible().includes(c.title) && visible().includes(c.ai.text) &&
+      [...c.records,...c.updates].every(r => visible().includes(r.text)), "Lost a record for "+c.id);
+    for (const j of sample.jobs.filter(j=>j.id===c.id)) {
+      expect([j.decision,j.review,j.transfer].every(r=>visible().includes(r.answer.reason)) &&
+        visible().includes(j.highlight), "Missing operator views for "+c.id);
+    }
+  }
+  expect(visible().includes("excluded"), "Missing disclosure");
+  by("costs").click();
+  const result = () => by("estimate").innerText;
+  expect(result().includes("$54 net") && result().includes("60% ROI") && result().includes("37.5"),
+    "Wrong example value or break-even point");
+  by("verify").click();
+  expect(result().includes("-$18 net") && result().includes("-20% ROI"), "Extra work didn't reduce the return");
+  edit("cost",0);
+  expect(result().includes("undefined") && result().includes("$72 net"), "Invented ROI at zero cost");
+  for (const [id,val] of [["volume",""],["rate",-10],["volume",1.5],["seconds",-1]]) {
+    by("reset").click();
+    edit(id,val);
+    expect(!result().includes("net"), "Stale estimate after invalid "+id);
+  }
+  by("reset").click();
+  edit("seconds",120);
+  expect(result().includes("-$234 net") && result().includes("seconds added"), "Lost negative capacity");
+  by("review").click();
+  expect(by("case-pickup").getAttribute("aria-pressed")==="true","Lost current case");
+  by("value").click();
+  expect(by("seconds").value==="120","Lost assumptions during walk-through");
+  by("reset").click();
+  by("restart").click();
+  expect(by("scores") && !performance.getEntriesByType("resource").some(r=>r.name.startsWith("http")),
+    "Broken path back or remote request");
+})();
+"""
+
+
 TRIAL = r"""
 (() => {
   function expect(ok, message) { if (!ok) throw Error(message); }
@@ -910,7 +969,8 @@ def main():
                          ("demo/discovery.html", OFFICE), ("demo/discovery.html", OFFICE_PROPOSAL),
                          ("demo/discovery.html", OFFICE_OUTCOME), ("demo/discovery.html", OFFICE_RESUME),
                          ("demo/discovery.html#gate", GATE), ("demo/comparison.html", COMPARISON),
-                         ("demo/trial.html", TRIAL), ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
+                         ("demo/trial.html", TRIAL), ("demo/sample.html", SAMPLE),
+                         ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
         exercise(chrome, name, checks)
         print(f"Passed browser checks for {name}")
 

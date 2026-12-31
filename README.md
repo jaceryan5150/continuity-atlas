@@ -8,11 +8,19 @@ Continuity Atlas lets you check the records behind an answer, see what is missin
 
 This early [MIT-licensed](LICENSE) project shows how I work. I like starting alongside the people who do the job, following one problem across the tools they already use, then building the missing piece. I’m looking for a team that values that kind of hands-on engineering and wants the next person to be able to question the result.
 
+## [Walk through a completed study on GitHub →](docs/sample.md)
+
+**Where did the three minutes go?** In this fictional study, the writer with an AI suggestion finished three minutes sooner. The next shift spent two more. Open the four cases to see what the people caught, how a reviewer rated the notes and what happened three days later. The walkthrough reveals the study answers.
+
+[![Scripted comparison of the time, decision quality and handoffs for the same four cases](docs/sample.png)](docs/sample.md)
+
+The [walkthrough](docs/sample.md) works right here. To try your own costs and see when the return turns negative, open `demo/sample.html` in the extracted folder and choose **Test the return**. The AI suggestions come from a local model. The people, ratings and timing are scripted.
+
 ## Start here · One minute
 
-1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the seven exercises.
+1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the eight exercises.
 2. **Extract the whole ZIP.** On Windows, right-click and choose **Extract All**. On a Mac, double-click the ZIP. On Linux, choose **Extract Here** in your file manager.
-3. **Open the extracted folder and double-click `START HERE.html`.** Choose a web browser if prompted. All seven examples work offline with JavaScript enabled. You can leave the rest of the files alone.
+3. **Open the extracted folder and double-click `START HERE.html`.** Choose a web browser if prompted. All eight examples work offline with JavaScript enabled. You can leave the rest of the files alone.
 
 Choose **Read the dated records**. Decide what you would tell your coworker before you click **Show the sample reply**. Then check whether the reply names someone who *can* approve the request or gives permission for *this* delivery.
 
@@ -161,7 +169,7 @@ A person, a script or a permitted AI tool can return a finding through the same 
 | --- | --- |
 | `python3 start.py --tour` | Read a complete exchange in the terminal. |
 | `python3 run.py` | In `build`, inspect the two browser exercises, shift instructions, task spreadsheet and approved update. |
-| `python3 ci/package.py --target office` | Build the browser-only ZIP from the seven bundled pages and the license. |
+| `python3 ci/package.py --target office` | Build the browser-only ZIP from the eight bundled pages and the license. |
 | `python3 start.py --inbox arrivals` | Check the six incoming example files in one batch. Open **Review new records**. |
 | `python3 discovery.py` | Verify the 18 original files and the six PDF transcripts against the file list. |
 | `python3 validate.py` | Check the five files at four times, with and without the lead. |

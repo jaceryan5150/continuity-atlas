@@ -166,6 +166,7 @@ def refresh_demos():
     from discovery import render_discovery
     from evaluation import render_comparison
     from trial import render_trial
+    from sample import render_sample
     from questions import render_questions
 
     welcome = render_welcome()
@@ -173,6 +174,7 @@ def refresh_demos():
     discovery = render_discovery()
     comparison = render_comparison()
     trial = render_trial()
+    sample = render_sample()
     destination = ROOT / "demo"
     destination.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
@@ -184,6 +186,7 @@ def refresh_demos():
     (destination / "discovery.html").write_text(discovery, encoding="utf-8", newline="\n")
     (destination / "comparison.html").write_text(comparison, encoding="utf-8", newline="\n")
     (destination / "trial.html").write_text(trial, encoding="utf-8", newline="\n")
+    (destination / "sample.html").write_text(sample, encoding="utf-8", newline="\n")
     (ROOT / "START HERE.html").write_text(welcome, encoding="utf-8", newline="\n")
 
 
@@ -194,7 +197,7 @@ def main():
     parser.add_argument("--step", type=int, default=2, help="checkpoint for the shift plan and bulletin")
     parser.add_argument("--away", action="store_true", help="model the lead leaving at the selected checkpoint")
     parser.add_argument("--refresh-demos", action="store_true",
-                        help="regenerate only the seven bundled examples from the standard sample")
+                        help="regenerate only the eight bundled examples from the standard sample")
     args = parser.parse_args()
     try:
         if args.refresh_demos:

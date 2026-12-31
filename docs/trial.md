@@ -8,6 +8,8 @@ Can the next person act on a decision after the facts change? This exercise foll
 
 ## Try it by yourself
 
+**Future participants should skip the [completed study](sample.md).** It reveals the cases and answers. Visitors can open `demo/sample.html` to explore the report without waiting three days. The AI suggestions came from a local model. The decisions, ratings and times are scripted.
+
 Choose **Try one case** to work through all three roles in the browser. The first shift gets a saved suggestion. You write a note, review it, then make a decision before and after the update. No files are saved. **Rehearse all four** lets you practice the full file exchange without waiting. Both options expose the cases. Anyone who tries one should sit out the study.
 
 ## Put together a team
