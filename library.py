@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 
 from atlas import require
 
@@ -43,13 +44,20 @@ def _email(data, entry):
 
 
 def _verify_pdf(data, transcript, name):
+    # Some Windows builds require a named input. Verify the exact bytes already checked.
     try:
-        result = subprocess.run(["pdftotext", "-layout", "-nopgbrk", "-", "-"], input=data,
-                                capture_output=True, check=True, timeout=10)
+        with tempfile.TemporaryDirectory(prefix="atlas pdf ") as tmp:
+            source, output = Path(tmp) / "source.pdf", Path(tmp) / "source.txt"
+            source.write_bytes(data)
+            subprocess.run(["pdftotext", "-layout", str(source), str(output)],
+                           capture_output=True, check=True, timeout=10)
+            actual = _read(output)
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(f"Cannot verify {name}. pdftotext returned {exc.returncode}. Check Poppler.") from exc
     except (OSError, subprocess.SubprocessError) as exc:
         raise ValueError(f"Cannot verify {name}. Check the PDF and Poppler installation.") from exc
-    require(result.stdout.replace(b"\r\n", b"\n") == transcript.replace(b"\r\n", b"\n"),
-            f"PDF text differs from the reviewed transcript for {name}")
+    # Layout spacing, line breaks and page separators vary. Compare every word in order.
+    require(actual.split() == transcript.split(), f"PDF text differs from the reviewed transcript for {name}")
 
 
 def load(folder=CORPUS, *, verify_pdfs=False):

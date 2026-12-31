@@ -371,6 +371,9 @@ if (token) {
 }
 newReading("Original files", sample, true);
 if (sample.extra) newReading("With one new note", sample.extra, true);
+if (!sample.extra) {
+  document.querySelector(".intro").textContent = "An AI read these fictional office files together. Check each suggestion against the records and challenge any assumptions. You can leave a different view for the next person.";
+}
 get("back").hidden = online || !sample.extra;
 chooseRun(runs[0]);
 get("app").hidden = false;

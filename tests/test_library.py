@@ -88,9 +88,17 @@ class LibraryTests(unittest.TestCase):
                "transcript": "d09.txt", "transcript_sha256": self.save("d09.txt", b"First copy\n")}
         self.read(pdf)
         with patch("library.subprocess.run") as run:
-            run.return_value.stdout = b"First copy\r\n"
+            def extract(command, **kwargs):
+                program, layout, source, output = command
+                self.assertEqual((program, layout), ("pdftotext", "-layout"))
+                self.assertEqual(Path(source).read_bytes(), b"%PDF-1.7")
+                Path(output).write_bytes(text)
+
+            run.side_effect = extract
+            text = b"First   copy\r\n\f"
             self.assertEqual(library.load(self.folder, verify_pdfs=True)[0]["text"], "First copy")
-            run.return_value.stdout = b"Second copy\n"
+            self.assertFalse(Path(run.call_args.args[0][2]).exists())
+            text = b"Second copy\n"
             with self.assertRaisesRegex(ValueError, "differs"):
                 library.load(self.folder, verify_pdfs=True)
 

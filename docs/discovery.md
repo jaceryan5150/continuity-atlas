@@ -51,6 +51,6 @@ python3 discovery.py --verify-pdfs
 python3 discovery.py --folder practice --generate --verify-pdfs
 ```
 
-The first command compares all six bundled PDF transcripts with fresh Poppler output. Without `--verify-pdfs`, the reader checks the saved fingerprints only. The second command uses your `practice` folder, performs a fresh model pass and requests one second reading per question. Open `build/discovery.html` and inspect `build/discovery.json`. Running again replaces those outputs. The bundled demo is unchanged.
+The first command compares all six bundled PDF transcripts with fresh Poppler output, word for word. Differences in whitespace and page breaks are ignored. The file fingerprints still cover the exact bytes. Without `--verify-pdfs`, the reader checks the saved fingerprints only. The second command uses your `practice` folder, performs a fresh model pass and requests one second reading per question. Open `build/discovery.html` and inspect `build/discovery.json`. Running again replaces those outputs. The bundled demo is unchanged.
 
 The browser and package tests use saved readings and simulated model responses. They test the behavior of the exercise. They do not score the model’s reasoning.
