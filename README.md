@@ -8,9 +8,9 @@ Continuity Atlas lets you check the records behind an answer, see what is missin
 
 ## Start here · One minute
 
-1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the four exercises.
+1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the five exercises.
 2. **Extract the whole ZIP.** On Windows, right-click and choose **Extract All**. On a Mac, double-click the ZIP. On Linux, choose **Extract Here** in your file manager.
-3. **Open the extracted folder and double-click `START HERE.html`.** Choose a web browser if prompted. All four examples work offline with JavaScript enabled. You can leave the rest of the files alone.
+3. **Open the extracted folder and double-click `START HERE.html`.** Choose a web browser if prompted. All five examples work offline with JavaScript enabled. You can leave the rest of the files alone.
 
 Choose **Read the dated records**. Decide what you would tell your coworker before you click **Show the sample reply**. Then check whether the reply names someone who *can* approve the request or gives permission for *this* delivery.
 
@@ -25,6 +25,19 @@ Start with **Morning reports**. Read the two records and choose **Check the send
 Try the staff departure, conflicting approval guides, booking repair and handwritten passes. Each question shows why it came up, who could check it and what a useful answer would include. **Add your own view** if you disagree. **Download shift notes** saves a text file with the questions, selected evidence, suggested next steps and your comments. Refreshing the page clears your choices.
 
 The review uses [five rules](questions.py) and a small set of fictional records. The [review guide](docs/morning.md) explains how changing a record can change which questions appear.
+
+## What if nobody wrote a rule for it?
+
+Choose **Explore the documents** or open `demo/discovery.html`. A local AI read six fictional emails, six PDFs and six notes. Its first question is worth asking. Part of its explanation is wrong.
+
+1. Read the transport question. The tour ends at 22:05. The last shuttle leaves at 21:40.
+2. Open **The AI left out a possible source**. Compare the date and seat count in the vehicle diary with the booking email. Select **Use this record in my challenge**. What still needs to happen before you promise 18 guests a ride home?
+3. Record your objection and choose **With one new note**. Look for the question about a library loan. Both readings used the same instructions. Nobody wrote a rule for shuttle times or library loans.
+4. **Download review notes** keeps the AI’s suggestion, the records it cited and your challenge together. Refreshing clears your work.
+
+The offline exercise replays saved model output. The [document guide](docs/discovery.md) shows how to try your own fictional note, run the model on this computer and ask it to reconsider an objection. You can check every file yourself.
+
+![The office review catches an uncited source behind a transport question](docs/discovery.png)
 
 ## Try a handoff
 
@@ -75,7 +88,8 @@ A person, a script or a permitted AI tool can return a finding through the same 
 | --- | --- |
 | `python3 start.py --tour` | Read a complete exchange in the terminal. |
 | `python3 run.py` | In `build`, inspect the two browser exercises, shift instructions, task spreadsheet and approved update. |
-| `python3 ci/package.py --target office` | Build the browser-only ZIP from the four bundled pages and the license. |
+| `python3 ci/package.py --target office` | Build the browser-only ZIP from the five bundled pages and the license. |
+| `python3 discovery.py` | Verify the 18 original files and the six PDF transcripts against the file list. |
 | `python3 validate.py` | Check the five files at four times, with and without the lead. |
 | `python3 -m unittest discover -s tests -v` | Test bad inputs, conflicting results, altered outputs and recovery after a restart. |
 

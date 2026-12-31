@@ -2,11 +2,13 @@
 
 import argparse
 from functools import partial
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import secrets
 import sqlite3
+from threading import Lock
 
 from research import recent_checks, request
 
@@ -23,6 +25,8 @@ ROUTES = {
     "/desk.js": ("desk.js", "text/javascript"),
     "/questions.js": ("questions.js", "text/javascript"),
     "/questions.css": ("questions.css", "text/css"),
+    "/discovery.js": ("discovery.js", "text/javascript"),
+    "/discovery.css": ("discovery.css", "text/css"),
 }
 
 
@@ -48,7 +52,8 @@ def recall(path, query_id):
 
 
 class Handler(BaseHTTPRequestHandler):
-    def __init__(self, *args, database, key, profile, temporary, **kwargs):
+    def __init__(self, *args, database, key, profile, temporary, model_lock, **kwargs):
+        self.model_lock = model_lock
         self.profile = profile
         self.temporary = temporary
         self.database = database
@@ -76,6 +81,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.profile and self.path not in {"/lanes", "/workspace.js", "/workspace.css", "/style.css"}:
             return self.respond(404, {"error": "Unknown route"})
+        if self.path == "/discovery":
+            from discovery import render_discovery
+
+            try:
+                page = render_discovery(offline=False)
+            except (OSError, ValueError, TypeError, KeyError):
+                return self.respond(503, {"error": "The saved review could not be verified. Check the sample files."})
+            return self.respond(200, page.encode(), "text/html")
         if self.path == "/questions":
             from questions import render_questions
 
@@ -95,18 +108,26 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(403, {"error": "Use the current desk link from the terminal."})
         if self.profile and self.path != "/lane":
             return self.respond(404, {"error": "Unknown route"})
-        if self.path not in {"/ask", "/reply", "/lane", "/record", "/recent"}:
+        live = self.path in {"/discover", "/challenge"}
+        if live:
+            if self.model_lock is None:
+                return self.respond(404, {"error": "Start the sample workspace with --local-model to try a new review."})
+        elif self.path not in {"/ask", "/reply", "/lane", "/record", "/recent"}:
             return self.respond(404, {"error": "Unknown route"})
         try:
             size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= 4096 or self.headers.get_content_type() != "application/json":
+            limit = 32768 if live else 4096
+            if not 0 < size <= limit or self.headers.get_content_type() != "application/json":
                 raise ValueError
             data = json.loads(self.rfile.read(size))
+            if live:
+                return self.review_sample(data)
             if self.path == "/lane":
                 from workspace import dispatch
                 result = dispatch(self.database, data, profile=self.profile)
                 if not self.profile and data["action"] == "config":
                     result["temporary"] = self.temporary
+                    result["local_model"] = self.model_lock is not None
                 if not self.profile and data["action"] == "history" and data["lane"] == "investigation":
                     db = sqlite3.connect(self.database.resolve().as_uri() + "?mode=ro", uri=True)
                     try:
@@ -139,21 +160,59 @@ class Handler(BaseHTTPRequestHandler):
                 result = request(self.database, data["question"])
             else:
                 raise ValueError
-        except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, OverflowError):
+        except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, OverflowError, RecursionError):
+            if live:
+                return self.respond(400, {"error": "Check the selected records and keep notes and challenges to 800 characters or fewer."})
             return self.respond(400, {"error": "Check the request, reviewed sources and local journal."})
         self.respond(200, result)
 
+    def review_sample(self, data):
+        """Never include saved conversations or the browser key in a model request."""
+        limits = {"note": 800, "sources": 64}
+        if self.path == "/challenge":
+            limits.update(question=350, challenge=800, counter=8)
+        expected = set(limits) | ({"refs"} if self.path == "/challenge" else set())
+        if not isinstance(data, dict) or set(data) != expected:
+            raise ValueError
+        for name, limit in limits.items():
+            value = data[name]
+            if not isinstance(value, str) or len(value) > limit:
+                raise ValueError
+        if len(data["sources"]) != 64:
+            raise ValueError
+        if "refs" in data:
+            refs = data["refs"]
+            if (not isinstance(refs, list) or not 2 <= len(refs) <= 4 or
+                    not all(isinstance(r, str) and r.strip() and len(r) <= 8 for r in refs) or
+                    len(set(refs)) != len(refs)):
+                raise ValueError
+        if not self.model_lock.acquire(blocking=False):
+            return self.respond(409, {"error": "Another review is underway. Wait for it to finish and try again."})
+        try:
+            import discovery
 
-def server(database, *, profile=None, temporary=False):
+            result = (discovery.scan(**data) if self.path == "/discover"
+                      else discovery.reconsider(**data))
+        except (OSError, HTTPException):
+            return self.respond(503, {"error": "Check that Ollama is running and the sample model is installed."})
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError):
+            return self.respond(422, {"error": "The new review could not be verified. Check the sample and try again."})
+        finally:
+            self.model_lock.release()
+        self.respond(200, result)
+
+
+def server(database, *, profile=None, temporary=False, local_model=False):
     if profile is None:
         request(database)
     key = secrets.token_urlsafe(32)
-    handler = partial(Handler, database=database, key=key, profile=profile, temporary=temporary)
+    model_lock = Lock() if profile is None and local_model else None
+    handler = partial(Handler, database=database, key=key, profile=profile, temporary=temporary, model_lock=model_lock)
     return ThreadingHTTPServer(("127.0.0.1", 0), handler), key
 
 
-def serve(path, view="", *, profile=None, temporary=False):
-    httpd, key = server(path, profile=profile, temporary=temporary)
+def serve(path, view="", *, profile=None, temporary=False, local_model=False):
+    httpd, key = server(path, profile=profile, temporary=temporary, local_model=local_model)
     with httpd:
         print(f"Open http://127.0.0.1:{httpd.server_port}/{view}#{key}", flush=True)
         print("Use non-sensitive examples only. Reopen this link after a reload. Press Ctrl+C to stop.")

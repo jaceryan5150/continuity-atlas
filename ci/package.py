@@ -17,22 +17,30 @@ LAUNCHERS = {"windows": "atlas.cmd", "macos": "atlas.command", "linux": "atlas.s
 
 # Never walk the checkout. Local conversations, custom lanes and unrelated files stay private.
 FILES = """
-LICENSE README.md observatory.kdl demo/questions.html demo/index.html demo/judgment.html
-atlas.py console.py desk.py projects.py questions.py research.py run.py start.py validate.py verify.py workspace.py
+LICENSE README.md observatory.kdl demo/questions.html demo/index.html demo/judgment.html demo/discovery.html
+atlas.py console.py desk.py discovery.py library.py projects.py questions.py research.py run.py start.py validate.py verify.py workspace.py
 archive/catalogue.json archive/former.eml archive/notebook.md archive/reply.eml
 archive/terms.pdf archive/terms.txt
 case/events.jsonl case/first_read.csv case/instrument.csv case/mission.json
 case/morning.json case/replay.csv case/updates.json
 ci/get_zellij.py ci/package.py ci/rehearsal_smoke.py ci/zellij_smoke.py
+corpus/index.json corpus/d01.pdf corpus/d01.txt corpus/d02.eml corpus/d03.md
+corpus/d04.pdf corpus/d04.txt corpus/d05.md corpus/d06.eml corpus/d07.pdf corpus/d07.txt
+corpus/d08.eml corpus/d09.md corpus/d10.eml corpus/d11.pdf corpus/d11.txt corpus/d12.md
+corpus/d13.pdf corpus/d13.txt corpus/d14.eml corpus/d15.md corpus/d16.pdf corpus/d16.txt
+corpus/d17.eml corpus/d18.md
+docs/discovery.md docs/discovery.png examples/discovery.json examples/extra.json
 docs/console.md docs/decision.png docs/design.md docs/judgment.md docs/desk.png docs/platforms.md docs/preview.png
 docs/morning.md docs/morning.png docs/research.md docs/workshop.md docs/workspace.png docs/welcome.png
-tests/test_console.py tests/test_desk.py tests/test_outputs.py tests/test_package.py
+tests/test_console.py tests/test_desk.py tests/test_discovery.py tests/test_library.py tests/test_outputs.py tests/test_package.py
 tests/test_questions.py tests/test_projects.py tests/test_replay.py tests/test_start.py tests/test_validate.py tests/test_workspace.py
+web/discovery.css web/discovery.js web/discovery.html
 web/questions.css web/questions.js web/questions.html web/welcome.html web/judgment.css web/judgment.html web/judgment.js
 web/app.js web/desk.css web/desk.html web/desk.js web/page.html web/style.css
 web/workspace.css web/workspace.html web/workspace.js
 """.split() + ["START HERE.html"]
-OFFICE = ("START HERE.html", "demo/index.html", "demo/judgment.html", "demo/questions.html", "LICENSE")
+OFFICE = ("START HERE.html", "demo/index.html", "demo/judgment.html", "demo/questions.html",
+          "demo/discovery.html", "LICENSE")
 
 POSIX = b'''#!/bin/sh
 exec python3 -X utf8 "$(dirname "$0")/start.py" "$@"
@@ -105,6 +113,14 @@ def smoke(path):
         history = json.loads(run(*console, "review", "history"))
         if history["threads"][0]["events"][0]["body"] != "Ready to release?":
             raise RuntimeError("Project did not retain the question across processes")
+        # Rebuild from the extracted sample and saved readings, without starting a model.
+        demos = [app / name for name in OFFICE if name.endswith(".html")]
+        for demo in demos:
+            demo.rename(demo.with_suffix(".original"))
+        run(*python, "run.py", "--refresh-demos")
+        for demo in demos:
+            if not demo.is_file() or demo.read_bytes() != demo.with_suffix(".original").read_bytes():
+                raise RuntimeError(f"Offline exercise differs from the packaged source: {demo.name}")
         run(*python, "run.py")
         for name in ("index.html", "judgment.html", "handoff.md", "shift.csv", "bulletin.json"):
             if not (app / "build" / name).stat().st_size:

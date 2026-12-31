@@ -1,0 +1,70 @@
+{
+  "note": "I promised Cedar School a weeklong loan of the green-circle copy of the lunar atlas. Their teacher will take it to the school library after the visit.",
+  "first": {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "model_hash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "sources": "1bacf560bb928bc0a4260374fce29ef665b5f1671b78b192bcd30bff476aaa49",
+    "prompt": "7709a50f1dc918d7e230662123a8ac9d577e28f398b3f54f7edb814a89e5efd7",
+    "items": [
+      {
+        "title": "Shuttle Timing Conflict",
+        "question": "Can guests reach the North Gate shuttle after 22:05?",
+        "why": "The Late Light walk ends at 22:05. The last shuttle leaves at 21:40. Guests must walk 15 minutes to the stop. No shuttle runs after 21:40. The walk ends after the shuttle time, so guests cannot return by shuttle.",
+        "doubt": "No record says the walk ends earlier or that guests can use another transport.",
+        "test": "Ask the events team if any late-night shuttle runs exist after 21:40. Check the evening vehicle diary for 18 May or later.",
+        "refs": [
+          "d01",
+          "d02"
+        ]
+      },
+      {
+        "title": "Workshop Seat Shortage",
+        "question": "Do we have enough seats for the Meteor workshop?",
+        "why": "The workshop has 28 participants. Only 24 seats are available in Corona Hall with worktables. Each participant needs a seat. The instructor brings a sample tray, not a seat.",
+        "doubt": "No record confirms if the room can be reconfigured or if extra seats are available.",
+        "test": "Ask the hall attendant if the room can be reconfigured to hold 28 people with worktables. Check the seating plan for capacity changes.",
+        "refs": [
+          "d04",
+          "d06"
+        ]
+      },
+      {
+        "title": "Star Dial Supply Shortage",
+        "question": "Are there enough Star Dials for all Cedar School children?",
+        "why": "Cedar School has 24 children. Each child needs one dial. The van has only four dials for loan. The school cupboard has 14 packs, three of which are set aside. Only 11 packs are available. Each pack has two dials, so 22 dials total. The school needs 24 dials.",
+        "doubt": "No record confirms if dials can be shared or if extra packs are available.",
+        "test": "Count the dials in the school cupboard. Verify how many are available for loan. Confirm if the van has more dials.",
+        "refs": [
+          "d03",
+          "d07",
+          "d08",
+          "d14"
+        ]
+      },
+      {
+        "title": "Display Case Delivery Delay",
+        "question": "Will the display cases arrive before the receiving team returns?",
+        "why": "The cases arrive on 17 May between 10:30 and 11:30. The receiving team is in the machine shop from 10:15 to 12:00. The team is locked in the room during the briefing. The driver cannot leave them unattended. The team returns after 12:00, so the cases may not be received in time.",
+        "doubt": "No record says the driver will wait or that the team will be present at the time of delivery.",
+        "test": "Ask the delivery driver if they will wait for the team to return. Confirm if the team will be back by 11:30.",
+        "refs": [
+          "d16",
+          "d17",
+          "d18"
+        ]
+      },
+      {
+        "title": "Loan Promise Unverified",
+        "question": "Did the outreach team actually promise a weeklong loan of the lunar atlas?",
+        "why": "An operator\u2019s note says a weeklong loan of the green-circle copy was promised to Cedar School. The teacher will take it to the library. No record confirms the copy exists or is available. The library shelf rotation moved the atlases to low shelves. Copies with silver stars are still borrowable.",
+        "doubt": "The note is unverified. No record confirms the green-circle copy is in the library or available.",
+        "test": "Check the library shelf rotation to confirm the green-circle copy is present and marked. Ask the librarian if it is available for loan.",
+        "refs": [
+          "d14",
+          "d15",
+          "note"
+        ]
+      }
+    ]
+  }
+}

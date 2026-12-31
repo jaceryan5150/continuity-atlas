@@ -1,0 +1,140 @@
+[
+  {
+    "id": "d01",
+    "file": "d01.pdf",
+    "title": "North Gate shuttle",
+    "date": "2032-05-01",
+    "transcript": "d01.txt",
+    "transcript_sha256": "0d80d729620b0ee429ab2440d646a423aed8adc3a09d9d263d3b4e18b155c799",
+    "sha256": "e0c661ae0382f11dfd79053e77dc5b2532d138127a8ef9d57339e0687598637c"
+  },
+  {
+    "id": "d02",
+    "file": "d02.eml",
+    "title": "Late Light walk confirmations",
+    "date": "2032-05-02",
+    "sha256": "3bf8a0d59f594634e0ce88ffcbb8c13be0f9e27cfb659e6f4436021cc2a197e9"
+  },
+  {
+    "id": "d03",
+    "file": "d03.md",
+    "title": "School cupboard count",
+    "date": "2032-05-03",
+    "sha256": "32eff390e5661aa8dc749849bfe2a40cad36144c087810b6d0c6fac2fd0e9903"
+  },
+  {
+    "id": "d04",
+    "file": "d04.pdf",
+    "title": "Corona Hall seating plan",
+    "date": "2032-05-04",
+    "transcript": "d04.txt",
+    "transcript_sha256": "4418c21316652eadf960c95057922822b312d1ae42e0ef0f8fe4072285359631",
+    "sha256": "0291e429a023d682aec1c87633989401990f1a1d4be23b5a699e8dd85f50bba7"
+  },
+  {
+    "id": "d05",
+    "file": "d05.md",
+    "title": "Evening vehicle diary",
+    "date": "2032-05-05",
+    "sha256": "412e403d8883ab1b53c82c7068df8df6bd30aea9399337639a12b56776098185"
+  },
+  {
+    "id": "d06",
+    "file": "d06.eml",
+    "title": "Meteor workshop registration",
+    "date": "2032-05-06",
+    "sha256": "b3fdd5ca59eb160fff11de994b8ed824813d89542ae660723ffceed5e9c9db87"
+  },
+  {
+    "id": "d07",
+    "file": "d07.pdf",
+    "title": "Star Dial pack contents",
+    "date": "2032-05-07",
+    "transcript": "d07.txt",
+    "transcript_sha256": "e2b43c3b9ef79d8f2b63e888aafed7f06e1d8701d264be92c4d594a26b65407e",
+    "sha256": "f76f13b08d3ee1015140d73137579bf5ddbb5a7281efa63e76899c37e8019628"
+  },
+  {
+    "id": "d08",
+    "file": "d08.eml",
+    "title": "Cedar School visit",
+    "date": "2032-05-08",
+    "sha256": "81496341aeeea63c8785284167221dde6606041065411e3640751afdb7fc2e83"
+  },
+  {
+    "id": "d09",
+    "file": "d09.md",
+    "title": "Garden walk labels",
+    "date": "2032-05-09",
+    "sha256": "a46772c6cc3b1420634f4873ed84df5b1d56c232ccda5b425109ac804e75c317"
+  },
+  {
+    "id": "d10",
+    "file": "d10.eml",
+    "title": "Fwd: Meteor workshop registration",
+    "date": "2032-05-10",
+    "sha256": "aecfa03ef5218c9dc3205e5df71494c88001117a2d7828fafd1d38a3035252d0"
+  },
+  {
+    "id": "d11",
+    "file": "d11.pdf",
+    "title": "Skyline archive intake",
+    "date": "2032-05-11",
+    "transcript": "d11.txt",
+    "transcript_sha256": "4316e49fc6054f6127b3bbc0a899f2cf51fbb9a9f33c8d1ddd978ce32a0ea7dd",
+    "sha256": "732acd0df6f6915f85daafa8d68d551a59394fa22ef08b5d8d6e3f3a7eb40658"
+  },
+  {
+    "id": "d12",
+    "file": "d12.md",
+    "title": "Plate scanner shift",
+    "date": "2032-05-12",
+    "sha256": "5a08ba3f75f6ce1fd044c1ec080667245b87946cb11576e9a121e3239c57ba3f"
+  },
+  {
+    "id": "d13",
+    "file": "d13.pdf",
+    "title": "May timekeeping guide",
+    "date": "2032-05-13",
+    "transcript": "d13.txt",
+    "transcript_sha256": "a2cd888bb006f7fe16ef52da16764571974ac4d0058367e5a6064699b1ca9a3f",
+    "sha256": "1b40f6e010cbfccc55416d944ffa712c5e4ba0d50a3b80df8222167c714f7b4e"
+  },
+  {
+    "id": "d14",
+    "file": "d14.eml",
+    "title": "Loan supplies for Cedar School",
+    "date": "2032-05-13",
+    "sha256": "a9f89e8c824aebaa0b8b2c9fd111ca92dfcb61c4e3c99359880fa68c26557a77"
+  },
+  {
+    "id": "d15",
+    "file": "d15.md",
+    "title": "Library shelf rotation",
+    "date": "2032-05-14",
+    "sha256": "4895dc7c3ef78ac94f2f6a6d963d751ca1389e00b5cb9ec1c822fe18d9e9625f"
+  },
+  {
+    "id": "d16",
+    "file": "d16.pdf",
+    "title": "Display case delivery",
+    "date": "2032-05-14",
+    "transcript": "d16.txt",
+    "transcript_sha256": "e824c8e9a7e2d07ce10ad88181dfd27e3c4a9094a585a1e0a8df5fa3a9e55777",
+    "sha256": "8c52df8432204f92e6d4a96134ce1c302844ee965aad56795a6d0971dc931886"
+  },
+  {
+    "id": "d17",
+    "file": "d17.eml",
+    "title": "Receiving team briefing",
+    "date": "2032-05-15",
+    "sha256": "7e2485d8c8803f136f20be7771a0d1eb11a946b46f64182506728eb35c2673a2"
+  },
+  {
+    "id": "d18",
+    "file": "d18.md",
+    "title": "South desk parcel cover",
+    "date": "2032-05-15",
+    "sha256": "980d56ae876672a9ad800ef16b9f5ee644ff64f86a1a2ac6a2c01c47fffaefd3"
+  }
+]

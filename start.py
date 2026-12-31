@@ -80,15 +80,19 @@ def tour(folder):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--zellij", action="store_true", help="launch the native terminal tabs")
     mode.add_argument("--tour", action="store_true", help="run the complete offline example and exit")
     mode.add_argument("--fresh", action="store_true", help="use disposable state for the browser session")
     mode.add_argument("--init", metavar="NAME", help="create a blank local project and exit")
+    parser.add_argument("--local-model", action="store_true",
+                        help="enable on-demand discovery with local Ollama in the sample browser workspace")
     parser.add_argument("--lanes", nargs="+", help="two or more labels for --init")
     parser.add_argument("--project", metavar="NAME", help="open an existing local project")
     args = parser.parse_args()
+    if args.local_model and (args.project is not None or args.init is not None or args.zellij or args.tour):
+        parser.error("Use --local-model alone or with --fresh in the sample browser workspace")
     if (args.init is None) != (args.lanes is None):
         parser.error("Use --init NAME with --lanes one two")
     if args.project is not None and (args.fresh or args.tour or args.init is not None):
@@ -111,9 +115,9 @@ def main():
                     tour(Path(tmp))
                 else:
                     print("Temporary session. This session ends when you stop the server.")
-                    serve(Path(tmp) / "desk.sqlite3", "lanes", temporary=True)
+                    serve(Path(tmp) / "desk.sqlite3", "lanes", temporary=True, local_model=args.local_model)
         else:
-            serve(STATE / "desk.sqlite3", "lanes")
+            serve(STATE / "desk.sqlite3", "lanes", local_model=args.local_model)
     except KeyboardInterrupt:
         return 0
     except (ValueError, OSError) as exc:

@@ -1,0 +1,130 @@
+{
+  "first": {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "model_hash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "sources": "0d56ea30efb5bff8c9a88f26ca6ed83786ae07e9bc7fdf9a131b329ec9cdd9ea",
+    "prompt": "7709a50f1dc918d7e230662123a8ac9d577e28f398b3f54f7edb814a89e5efd7",
+    "items": [
+      {
+        "title": "Shuttle Timing Conflict",
+        "question": "Can guests reach the North Gate shuttle after 22:05?",
+        "why": "The last shuttle leaves at 21:40. The final telescope viewing ends at 22:05. Guests booked the shuttle back. No later shuttle is promised. The walk takes 15 minutes. Guests would arrive at the stop after 22:05, missing the shuttle.",
+        "doubt": "No record says a later shuttle exists or is planned. The evening vehicle diary mentions a 22:30 minibus on 18 May, but that is not for the same day or group.",
+        "test": "Ask the transport desk if any shuttle runs after 21:40 on 18 May or later. Check if the 22:30 minibus serves the North Gate stop. Result: If yes, it resolves the gap. If no, guests cannot return after 22:05.",
+        "refs": [
+          "d01",
+          "d02"
+        ]
+      },
+      {
+        "title": "Corona Hall Seat Shortage",
+        "question": "Can 28 participants have worktable seats in Corona Hall?",
+        "why": "The workshop has 28 participants. Each needs a worktable seat. The room has only 24 seats with worktables. The instructor has a separate table. No extra seats are mentioned.",
+        "doubt": "No record says the room can hold 28 people or that extra seats are available. The layout is fixed at 24 participant seats.",
+        "test": "Ask the hall attendant how many worktable seats are available and if more can be set up. Result: If fewer than 28, the workshop cannot run as planned.",
+        "refs": [
+          "d04",
+          "d06"
+        ]
+      },
+      {
+        "title": "Star Dial Supply Shortage",
+        "question": "Are there enough Star Dials for all Cedar School children?",
+        "why": "24 children are confirmed. Each needs one dial. The school cupboard has 14 sealed packs. Three are set aside for mobile exhibit. Only 11 packs remain. Each pack has two dials. That gives 22 dials. One dial is missing.",
+        "doubt": "The loan supplies note says four dials are available. But the school cupboard has only 11 packs. The total dials available are 22. The school needs 24. There is a shortfall of two dials.",
+        "test": "Count the dials in the school cupboard and verify the loan supply. Result: If total dials are less than 24, the school cannot have enough for all children.",
+        "refs": [
+          "d03",
+          "d07",
+          "d08",
+          "d14"
+        ]
+      },
+      {
+        "title": "Display Case Delivery Delay",
+        "question": "Will the display cases arrive on time for the 17 May event?",
+        "why": "The cases are due 17 May between 10:30 and 11:30 observatory time. The receiving team is locked from 10:15 to noon on 17 May. The driver cannot leave them unattended. The team is not present to receive them during the lock period.",
+        "doubt": "No record says the team will be present or that the driver can leave them. The lockout period overlaps with delivery window. The team is not available to sign for them.",
+        "test": "Ask the receiving team if they will be present at 10:30 on 17 May. Result: If no, the driver cannot leave them. If yes, the delivery can proceed.",
+        "refs": [
+          "d16",
+          "d17"
+        ]
+      },
+      {
+        "title": "Time Zone Misalignment",
+        "question": "Is observatory time used correctly in all schedules?",
+        "why": "The timekeeping guide says observatory time is five hours behind UTC. All public schedules and room bookings must use observatory time. The 16 May intake window is at 14:00 UTC. That is 09:00 observatory time. The scanner finishes at 10:30 observatory time. The upload starts after that check.",
+        "doubt": "No record confirms that the staff or public notices use observatory time. The intake window is given in UTC. The staff may not convert it correctly.",
+        "test": "Check a public notice or room booking to see if it uses observatory time. Result: If it uses UTC, the time is wrong. If it uses observatory time, it is correct.",
+        "refs": [
+          "d13",
+          "d11",
+          "d12"
+        ]
+      }
+    ]
+  },
+  "reviews": [
+    {
+      "original": "7268944ed78a8c7ac685f1de69633a0f3e2fbbff0d77a8bb2dd825dc9eb5b06e",
+      "reading": "The shuttle leaves at 21:40 each evening. The final telescope viewing ends at 22:05. Guests choose the shuttle back to town. No record says the shuttle runs after 22:05. The objection asks if timing or choice might be misunderstood. No record contradicts the end time or choice.",
+      "test": "Check if any record mentions a shuttle, late-night transport, or alternative return after 22:05.",
+      "refs": [
+        "d01",
+        "d02",
+        "d03",
+        "d13"
+      ],
+      "model_hash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "original": "e9d2b71c6d1a6b1f648d4d47e76b6f2e7a875b8e2ef28708553c64d1c4a141ca",
+      "reading": "The question assumes all 28 participants need worktable seats. d04 says Corona Hall has 24 participant seats with worktables. d06 says 28 participants are registered. This mismatch is not explained. No record says seats are shared or adjusted. The objection points to a possible misunderstanding of capacity.",
+      "test": "Check if the Meteor workshop registration (d06) includes any exceptions or shared seats.",
+      "refs": [
+        "d04",
+        "d06",
+        "d14",
+        "d16"
+      ],
+      "model_hash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "original": "74345314f1f2ef30cdba7934244a32d0cfd9b104d1f86e10d2d2faca2da37fd9",
+      "reading": "The records show 14 sealed Star Dial packs in the cupboard, three set aside for mobile exhibit. Each pack has two dials. Cedar School has 24 children. The outreach van has four dials available for loan. The dials for children are not yet confirmed to be sufficient. The wall chart and repair tray details are noted but do not resolve the count.",
+      "test": "Check the exact number of dials needed and the total available from all sources including the cupboard, mobile exhibit, and van.",
+      "refs": [
+        "d03",
+        "d07",
+        "d08",
+        "d14"
+      ],
+      "model_hash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "original": "883f1405d0e1f27e3df1845223a19d74ed7519ba16616692b70a5dd7b131efa6",
+      "reading": "The display cases are scheduled to arrive on 17 May between 10:30 and 11:30 observatory time. The receiving team is at the machine shop from 10:15 to noon, and the room is locked during that time. The driver cannot leave them unattended. No record shows the cases being delayed or the time being adjusted. The event is on 17 May, and the arrival window is before the team returns.",
+      "test": "Check if the receiving team returns after 11:30 observatory time on 17 May.",
+      "refs": [
+        "d16",
+        "d17",
+        "d13",
+        "d18"
+      ],
+      "model_hash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    },
+    {
+      "original": "547adb496e030d9ea6b311a8d2baf3f0c3bbf01ea6f68cd74a534c78e9382f8c",
+      "reading": "The question assumes observatory time is used everywhere. But only d13 states it is used for public schedules. d11 and d12 mention UTC times. d16 and d17 use observatory time for delivery and team times. No record says observatory time is used in all schedules. The objection is valid \u2014 there are exceptions.",
+      "test": "Check if any schedule or notice uses UTC instead of observatory time, especially those with dates or times before 16 May.",
+      "refs": [
+        "d11",
+        "d12",
+        "d13",
+        "d16"
+      ],
+      "model_hash": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+    }
+  ]
+}

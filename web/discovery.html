@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Explore the documents · Continuity Atlas</title>
+  <link rel="stylesheet" href="/discovery.css">
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
+      <span id="mode">Saved AI readings · Works offline</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="kicker" id="inventory"></p>
+    <h1>What did we overlook?</h1>
+    <p class="intro">You’re planning visits to a fictional observatory. An AI read the office files together and suggested questions. Check its sources, challenge a guess or see how one new note changes the list.</p>
+    <noscript>Enable JavaScript in your browser to explore the records.</noscript>
+    <section id="live" hidden>
+      <details>
+        <summary>Try your own fictional note</summary>
+        <label for="note">What changed? Leave blank to reread just the original files.</label>
+        <textarea id="note" maxlength="800" rows="2" placeholder="A coworker just told me …"></textarea>
+        <div class="line"><button id="scan" class="solid">Ask the local AI to look again</button>
+        <span class="hint">Uses the sample files and this note on this computer. Allow a few minutes.</span></div>
+      </details>
+    </section>
+    <div id="app" hidden>
+      <div class="line switch">
+        <nav id="runs" aria-label="Compare readings"></nav>
+        <button id="browse" class="link" aria-expanded="false" aria-controls="shelf">Browse all records</button>
+      </div>
+      <div id="change" hidden><strong>One new note · Unverified</strong><p id="added"></p><small>Each reading can suggest up to five questions. A question missing from this list may still matter.</small></div>
+      <div id="shelf" hidden>
+        <label for="search">Find a word, name or time in the files</label>
+        <input type="search" id="search" autocomplete="off" placeholder="Search the records">
+        <label for="source" id="found">Read a record</label>
+        <select id="source"></select>
+        <div id="preview"></div>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="layout">
+        <aside>
+          <div class="line"><h2>Worth asking</h2><small id="count"></small></div>
+          <nav id="topics" aria-label="Suggested questions"></nav>
+          <div class="notes">
+            <button id="download">Download review notes ↓</button>
+            <p class="hint" id="saved" role="status">Includes every reading and recorded challenge. Download before closing or refreshing this tab.</p>
+          </div>
+        </aside>
+        <article id="review" aria-labelledby="question">
+          <section class="story">
+            <div class="line"><span class="kicker" id="who"></span><a href="#challenge">Challenge this →</a></div>
+            <h2 id="question" tabindex="-1"></h2>
+            <div class="pair">
+              <div><h3>Why it came up</h3><p id="why"></p></div>
+              <div><h3>What could change it</h3><p id="doubt"></p></div>
+            </div>
+            <div class="proof"><h3>Suggested check</h3><p id="test"></p></div>
+            <div id="leads" hidden></div>
+            <details id="original" open>
+              <summary id="citations"></summary>
+              <div id="records"></div>
+            </details>
+            <details id="second">
+              <summary>See the AI question its first reading</summary>
+              <p id="skeptic"></p>
+              <div id="reply"></div>
+            </details>
+          </section>
+          <section class="operator">
+            <h2 id="challenge" tabindex="-1">What would you challenge?</h2>
+            <p class="hint" id="help">Your view stays beside the original. Use fictional details only.</p>
+            <form id="objection">
+              <label for="counter">Bring in another record if it helps</label>
+              <select id="counter"></select>
+              <div id="evidence"></div>
+              <label for="reason">What did the AI miss or assume?</label>
+              <textarea id="reason" maxlength="800" required rows="3" placeholder="The email says … but that only tells us …"></textarea>
+              <label for="call">How would you handle the question?</label>
+              <select id="call"><option>Keep open</option><option>Narrow the question</option><option>Set aside</option></select>
+              <label for="next">What would you ask or check next?</label>
+              <textarea id="next" maxlength="800" rows="2" placeholder="Ask … to confirm …"></textarea>
+              <button class="solid">Record my challenge</button>
+            </form>
+            <div id="history" aria-live="polite"></div>
+          </section>
+        </article>
+        <p id="empty" hidden>No questions came back. The AI may have missed something. Check the files yourself.</p>
+      </div>
+      <footer>
+        <a id="back" href="../START%20HERE.html" hidden>← Start here</a>
+        <strong id="copies"></strong>
+        <details><summary>How did the AI choose these questions?</summary>
+          <p>A local model compared promises, quantities, timing and limits across the records. It received the text together, without a list of expected questions. A second reading uses the same model and can repeat its mistakes.</p>
+          <p id="provenance"></p>
+          <p>Every citation points to a supplied record. Check whether the words actually support the claim. Nothing here changes the office files or grants approval.</p>
+        </details>
+      </footer>
+    </div>
+  </main>
+  <script type="application/json" id="library">/* LIBRARY */</script>
+  <script src="/discovery.js"></script>
+</body>
+</html>

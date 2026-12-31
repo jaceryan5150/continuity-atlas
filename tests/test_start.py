@@ -1,14 +1,16 @@
 """Portable launcher, isolation and browser transport."""
 
-from contextlib import contextmanager, redirect_stdout
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 import http.client
 import io
 import json
 from pathlib import Path, PureWindowsPath
+import sys
 import tempfile
-from threading import Thread
+from threading import Event, Thread
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import console
 from desk import server
@@ -17,8 +19,8 @@ import start
 
 
 @contextmanager
-def running_server(path, profile=None):
-    httpd, key = server(path, profile=profile)
+def running_server(path, profile=None, *, local_model=False):
+    httpd, key = server(path, profile=profile, local_model=local_model)
     with httpd:
         worker = Thread(target=httpd.serve_forever, kwargs={"poll_interval": .02})
         worker.start()
@@ -94,12 +96,14 @@ class LauncherTests(unittest.TestCase):
             kdl = start.layout("python", "console.py", profile.lanes, profile)
             self.assertIn('"--project" "studio" "migration"', kdl)
             self.assertIn('name="studio/investigation/operator"', kdl)
-            with running_server(path, profile) as (address, key):
+            with running_server(path, profile, local_model=True) as (address, key):
                 for route, fields, expected in [
                     ("/lane", {"action": "config"}, 200),
                     ("/lane", {"action": "admit", "lane": "investigation"}, 400),
                     ("/lane", {"action": "check", "lane": "investigation", "thread": 1}, 400),
                     ("/lane", {"action": "history", "lane": "operations"}, 400),
+                    ("/discovery", None, 404), ("/discovery.js", None, 404), ("/discovery.css", None, 404),
+                    ("/discover", {"note": ""}, 404), ("/challenge", {}, 404),
                     ("/questions", None, 404), ("/questions.js", None, 404), ("/questions.css", None, 404),
                     ("/reply", {}, 404), ("/ask", {"question": "Who?"}, 404), ("/desk", None, 404),
                 ]:
@@ -147,3 +151,114 @@ class LauncherTests(unittest.TestCase):
                 code, body = fetch(address, new_key, dict(lane="migration", action="history"))
                 self.assertEqual(code, 200)
                 self.assertEqual(json.loads(body)["threads"][0]["events"][0]["body"], "Ready?")
+
+
+class DiscoveryTransportTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.path = Path(temp.name) / "desk.sqlite3"
+        self.model = Mock()
+        modules = patch.dict(sys.modules, discovery=self.model)
+        modules.start()
+        self.addCleanup(modules.stop)
+        self.reading = {"note": "", "sources": "a" * 64}
+        self.example = {**self.reading, "question": "Which time applies?", "refs": ["d01", "d02"],
+                        "challenge": "Check the latest schedule.", "counter": "d03"}
+
+    @staticmethod
+    def post(address, key, route, body, **headers):
+        conn = http.client.HTTPConnection(*address, timeout=6)
+        try:
+            conn.request("POST", route, json.dumps(body), {
+                "Authorization": "Bearer " + key, "Content-Type": "application/json", **headers})
+            response = conn.getresponse()
+            return response.status, json.loads(response.read())
+        finally:
+            conn.close()
+
+    def test_launcher_requires_explicit_opt_in_and_sample_workspace(self):
+        for flags in ([], ["--fresh"], ["--local-model"], ["--fresh", "--local-model"]):
+            with patch.object(sys, "argv", ["start.py", *flags]), patch.object(start, "serve") as serve, \
+                    redirect_stdout(io.StringIO()):
+                self.assertEqual(start.main(), 0)
+                self.assertEqual(serve.call_args.kwargs["local_model"], "--local-model" in flags)
+        for flags in (["--project", "studio"], ["--zellij"], ["--tour"], ["--init", "demo"]):
+            with patch.object(sys, "argv", ["start.py", "--local-model", *flags]), \
+                    redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                start.main()
+            self.assertEqual(error.exception.code, 2)
+        self.assertFalse(self.model.mock_calls)
+
+    def test_saved_page_never_calls_a_model_and_live_routes_default_off(self):
+        self.model.render_discovery.return_value = "Sample only"
+        with running_server(self.path) as (address, key):
+            conn = http.client.HTTPConnection(*address, timeout=4)
+            try:
+                conn.request("GET", "/discovery")
+                page = conn.getresponse()
+                self.assertEqual((page.status, page.read()), (200, b"Sample only"))
+            finally:
+                conn.close()
+            self.model.render_discovery.assert_called_once_with(offline=False)
+            self.assertFalse(self.post(address, key, "/lane", {"action": "config"})[1]["local_model"])
+            self.assertEqual(self.post(address, key, "/discover", self.reading)[0], 404)
+            self.assertEqual(self.post(address, key, "/challenge", self.example)[0], 404)
+        self.model.scan.assert_not_called()
+        self.model.reconsider.assert_not_called()
+
+    def test_bounded_authenticated_inputs_only(self):
+        from research import request
+        request(self.path, "This unrelated question must stay in the journal")
+        self.model.scan.return_value = {"items": []}
+        self.model.reconsider.return_value = {"answer": "Unclear"}
+        with running_server(self.path, local_model=True) as (address, key):
+            self.assertTrue(self.post(address, key, "/lane", {"action": "config"})[1]["local_model"])
+            self.assertEqual(self.post(address, "", "/discover", self.reading)[0], 403)
+            self.assertEqual(self.post(address, key, "/challenge", self.example, Origin="null")[0], 403)
+            for data in (dict(self.reading, note=0), dict(self.reading, note="a" * 801), {"note": "a" * 32769},
+                         dict(self.reading, model="other"), {"note": ""}, []):
+                self.assertEqual(self.post(address, key, "/discover", data)[0], 400)
+            for refs in (["d01"], ["d01", "d01"], [1, 2], ["d01", []], "d01 d02", ["a"] * 5, ["d01", "x" * 9]):
+                self.assertEqual(self.post(address, key, "/challenge", dict(self.example, refs=refs))[0], 400)
+            for field, size in (("question", 351), ("counter", 9), ("challenge", 801)):
+                data = {**self.example, field: "a" * size}
+                self.assertEqual(self.post(address, key, "/challenge", data)[0], 400)
+            self.model.scan.assert_not_called()
+            self.model.reconsider.assert_not_called()
+            self.assertEqual(self.post(address, key, "/discover", self.reading), (200, {"items": []}))
+            self.assertEqual(self.post(address, key, "/challenge", self.example), (200, {"answer": "Unclear"}))
+            self.model.scan.assert_called_once_with(**self.reading)
+            self.model.reconsider.assert_called_once_with(**self.example)
+
+    def test_busy_then_unavailable_is_private_and_can_retry(self):
+        entered, finish = Event(), Event()
+
+        def wait(note, sources):
+            entered.set()
+            finish.wait(5)
+            raise OSError("Never expose runtime details")
+
+        self.model.scan.side_effect = wait
+        with running_server(self.path, local_model=True) as (address, key), ThreadPoolExecutor(1) as pool:
+            pending = pool.submit(self.post, address, key, "/discover", dict(self.reading, note="Sample"))
+            try:
+                self.assertTrue(entered.wait(3))
+                self.assertEqual(self.post(address, key, "/challenge", self.example)[0], 409)
+                self.model.reconsider.assert_not_called()
+            finally:
+                finish.set()
+            status, response = pending.result()
+            self.assertEqual(status, 503)
+            self.assertNotIn("Never expose", response["error"])
+            self.model.reconsider.side_effect = http.client.HTTPException("Raw Ollama error")
+            status, response = self.post(address, key, "/challenge", self.example)
+            self.assertEqual(status, 503)
+            self.assertNotIn("Raw Ollama", response["error"])
+            self.model.reconsider.side_effect = ValueError("Raw result")
+            status, response = self.post(address, key, "/challenge", self.example)
+            self.assertEqual(status, 422)
+            self.assertNotIn("Raw result", response["error"])
+            self.model.reconsider.side_effect = None
+            self.model.reconsider.return_value = {"answer": "Retry"}
+            self.assertEqual(self.post(address, key, "/challenge", self.example)[0], 200)

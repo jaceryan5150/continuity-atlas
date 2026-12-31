@@ -2,6 +2,8 @@
 
 A coordinator has left. The team needs to send a delivery again. Can you find out who can approve the retry and show a colleague how you know?
 
+This desk looks up answers to questions you already have. To see what you might have missed, try [Discovery](discovery.md). It uses a separate collection of fictional emails, PDFs and notes. You can check the model’s suggestions against the records and challenge its reading.
+
 ## Check sources in the browser
 
 The fastest way to see the example is to open `START HERE.html` in the extracted folder. To ask questions yourself, open the full project and run `python3 desk.py` (Windows PowerShell, `py -3 desk.py`). Open the printed link. The desk keeps a local history. Use fictional questions only.
@@ -41,7 +43,7 @@ python3 desk.py --state .state/trial --packet 1
 
 ## Optional technical details
 
-The desk uses local rules for five topics. They cover approval, retention, delivery lookup, retry requirements and vendor duties. It makes no model calls. Each lookup saves the question, answer, role, references and source version. The `packet` command returns one finding, excerpts, attribution and open questions. It omits the original query and other records. A model integration would need a data-sharing decision, checks for unsupported claims and a recorded human review.
+The desk uses local rules for five topics. They cover approval, retention, delivery lookup, retry requirements and vendor duties. It makes no model calls. Each lookup saves the question, answer, role, references and source version. The `packet` command returns one finding, excerpts, attribution and open questions. It omits the original query and other records.
 
 The [reviewed catalogue](../archive/catalogue.json) identifies each source by location and file fingerprint. Each lookup checks approved excerpts against the email bodies, exported notebook and [PDF transcript](../archive/terms.txt). It also checks the PDF file. An unexpected change stops the search for review. Importing the one staged reply creates a new version.
 

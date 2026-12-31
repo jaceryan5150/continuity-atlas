@@ -9,6 +9,7 @@ import unittest
 
 from run import ROOT, build, judgment_frames, render_welcome
 from atlas import Case
+from discovery import render_discovery
 from questions import render_questions, review
 
 
@@ -45,6 +46,13 @@ class OutputTests(unittest.TestCase):
         self.assertNotIn('src="/', page)
         self.assertNotIn('href="/', page)
         self.assertEqual(json.loads(page.split('id="morning">')[1].split("</script>")[0]), review())
+
+    def test_discovery_page_matches_the_saved_review_and_needs_no_server(self):
+        page = (ROOT / "demo/discovery.html").read_bytes()
+        self.assertEqual(page, render_discovery().encode("utf-8"))
+        self.assertIn('href="demo/discovery.html"', render_welcome())
+        self.assertNotIn(b'src="/', page)
+        self.assertNotIn(b'href="/', page)
 
     def test_handoff_stops_at_the_selected_checkpoint(self):
         build(self.case, self.output, 2, True)

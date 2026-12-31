@@ -4,9 +4,13 @@ The example combines three concurrent jobs. An operator restores the observing f
 
 ## Reading the examples
 
-The first page shows two answers to the same vendor question. Both come from the [same document search](../research.py) as the live workspace, before and after adding the sample reply. The offline page stores these answers in the file. It cannot run a new search.
+The [research desk](research.md) shows two answers to the same vendor question. Both come from the [same document search](../research.py) as the live workspace, before and after adding the sample reply. The offline page stores these answers in the file. It cannot run a new search.
 
 The [morning review](morning.md) looks for patterns before someone asks a question. It uses a separate example with dated records, including two reviewed email excerpts from the vendor exercise. The [review logic](../questions.py) decides which questions apply and evaluates each combination of follow-up records. The offline page stores those combinations so readers can compare outcomes without contacting a service.
+
+[Discovery](discovery.md) asks a model to suggest questions across 18 fictional emails, PDFs and notes. The [reader](../library.py) checks each file and each PDF’s text transcript against the fingerprints in the [source list](../corpus/index.json). The [code](../discovery.py) sends the model each distinct text once, so a forward with the same wording counts as one source. Each proposed question must cite at least two records. The software checks that the references exist. A person still needs to decide whether the records support the claim.
+
+The [offline page](../demo/discovery.html) shows saved questions and a second look at each one. Challenging a suggestion leaves the original records and release decisions unchanged.
 
 The [decision exercise](judgment.md) asks what you would do with the records available at two moments. The replay shows the full sequence. Moving to another time restores the recorded staffing. Turning the switch on tests who could cover if the lead left at that point. It keeps earlier results intact. **Worth asking** draws on the current checkpoint’s results, queue and available cover. It can call attention to a missing test without changing a single task or approval.
 
@@ -79,4 +83,4 @@ The next increments each test a different operating assumption. They are proposa
 | 4 | A synthetic publisher and a separate read-only viewer | Match a complete release to its manifest. Simulate a sleeping producer, a partial transfer and a restart. Alert on source age, serve the last good edition and rehearse rollback. |
 | 5 | An independent portfolio review | Reproduce the output from a fresh clone, inspect every tracked file and image, confirm all examples are invented, and review the claims and access setting before any public release. |
 
-This version runs without live connectors, model services or an infrastructure deployment. The failure exercises can be evaluated locally with the included data.
+All five examples work offline. Only a new Discovery reading needs a local model.

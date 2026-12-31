@@ -2,6 +2,7 @@
 
 from contextlib import redirect_stdout
 import io
+import json
 from pathlib import Path
 import shutil
 import tempfile
@@ -24,6 +25,7 @@ class PackageTests(unittest.TestCase):
 
     def test_only_reviewed_paths_and_one_native_launcher(self):
         for name in ("lanes.json", ".git/config", ".state/private.db", ".github/hooks",
+                     "corpus/d99.eml", "corpus/other.pdf", "examples/private.json",
                      "build/debug.log", "web/personal.js", "tests/__pycache__/secret.pyc"):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -45,12 +47,22 @@ class PackageTests(unittest.TestCase):
                         self.assertTrue(script.startswith(b"#!/bin/sh\n"))
                         self.assertTrue(archive.getinfo(prefix + launcher).external_attr >> 16 & 0o111)
 
-    def test_browser_only_bundle_has_just_the_four_examples_and_license(self):
+    def test_packaged_documents_match_the_reviewed_index(self):
+        entries = json.loads((self.root / "corpus/index.json").read_text(encoding="utf-8"))
+        reviewed = ["corpus/index.json"]
+        for entry in entries:
+            reviewed.append("corpus/" + entry["file"])
+            if "transcript" in entry:
+                reviewed.append("corpus/" + entry["transcript"])
+        self.assertCountEqual([name for name in package.FILES if name.startswith("corpus/")], reviewed)
+
+    def test_browser_only_bundle_has_just_the_five_examples_and_license(self):
         with redirect_stdout(io.StringIO()), patch.object(package, "smoke") as smoke:
             package.main(["--target", "office"], self.root)
             smoke.assert_not_called()
         with ZipFile(self.root / "build/continuity-atlas-office.zip") as archive:
-            names = ("START HERE.html", "demo/index.html", "demo/judgment.html", "demo/questions.html", "LICENSE")
+            names = ("START HERE.html", "demo/index.html", "demo/judgment.html", "demo/questions.html",
+                     "demo/discovery.html", "LICENSE")
             self.assertCountEqual(archive.namelist(), ["continuity-atlas/" + name for name in names])
             for name in names:
                 self.assertEqual(archive.read("continuity-atlas/" + name), (self.root / name).read_bytes())
@@ -73,7 +85,7 @@ class PackageTests(unittest.TestCase):
         self.assertTrue((self.root / "build" / f"continuity-atlas-{foreign}.zip").is_file())
 
     @unittest.skipUnless(package.HOST, "No native launcher on this host")
-    def test_native_tour_restart_and_replay(self):
+    def test_native_tour_restart_demos_and_replay(self):
         output = self.root / "native.zip"
         package.build(package.HOST, output, self.root)
         package.smoke(output)
