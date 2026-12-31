@@ -65,6 +65,134 @@ print(json.dumps(tracking.dispatch(Path(sys.argv[1]), Path(sys.argv[2]), json.lo
                 "next": "Ask the duty lead for the gate closing time.", "cite": "office:02-closing.md",
                 "watch": "side gate, closing time, 22:45"}
 
+    def outcome(self, *refs, **changes):
+        return {"type": "outcome", "trigger": 1, "version": office_data()["version"], "edge": "notice",
+                "actor": "Jo", "when": "After the last tour", "result": "Succeeded",
+                "actual": "The last booking lead confirmed the new pickup point.",
+                "intervention": "Helped", "action": "Ari called the last group.",
+                "basis": "The lead acknowledged the call but may also have read the message.",
+                "cite": "office:01-guests.eml", "next": "Check the contact log tomorrow.",
+                "comparisons": [{"ref": n, "assessment": "Unclear", "explanation": "No time was recorded."}
+                                for n in refs], **changes}
+
+    def test_outcome_survives_restart_and_corrections_stop_at_each_edges_first_result(self):
+        shutil.copyfile(ARRIVALS / "05-withdrawal.md", self.inbox / "notice.md")
+        self.sync()
+        self.append(1, self.proposal())
+        self.append(2, self.connection())
+        gate_view = dict(self.connection(), edge="p2")
+        self.append(3, gate_view)
+        self.append(4, self.outcome(3))
+        self.append(5, dict(gate_view, actor="Kim"))
+        gate = self.outcome(2, 4, 6, edge="p2", actual="The gate stayed open.", cite="entry:1")
+        first = self.append(6, gate)
+        self.append(7, dict(gate_view, actor="Pat"))
+        self.append(8, dict(self.connection(), actor="Pat"))
+        for edge, refs in (("notice", [3, 9]), ("p2", [2, 4, 6, 8]), ("p2", [4, 6]), ("p2", [2, 4])):
+            with self.subTest(edge=edge, refs=refs), self.assertRaises(ValueError):
+                self.append(9, self.outcome(*refs, edge=edge))
+        revised = self.outcome(2, 4, 6, edge="p2", actor="Sam", result="Failed", intervention="No effect",
+                               actual="The gate closed early.", action="Ari called security.",
+                               basis="The closing log records no delay.", cite="")
+        for item, assessment in zip(revised["comparisons"], ("Supported", "After the event", "Not a prediction")):
+            item["assessment"] = assessment
+        saved = self.after_restart({"action": "append", "revision": 9, "event": revised})
+        self.assertEqual(saved["events"][:7], first["events"])
+        self.assertEqual({k: saved["events"][-1][k] for k in revised}, revised)
+        final = self.append(10, self.outcome(3, actor="Kim", cite="source:d02"))
+        self.assertEqual(self.sync(), final)
+
+    def test_empty_comparisons_and_stale_outcome_after_arrival(self):
+        outcome = self.outcome(result="Unknown", intervention="Unclear", action="", cite="")
+        with self.assertRaises(ValueError):
+            self.append(0, outcome)
+        shutil.copyfile(ARRIVALS / "05-withdrawal.md", self.inbox / "notice.md")
+        self.sync()
+        (self.inbox / "message.txt").write_bytes(b"The last group called back.")
+        with self.assertRaises(tracking.Stale):
+            self.append(1, outcome)
+        self.assertEqual(self.sync()["revision"], 2)
+        first = self.append(2, dict(outcome, cite="entry:2"))
+        self.append(3, self.connection())
+        with self.assertRaises(ValueError):
+            self.append(4, self.outcome(4))
+        with self.assertRaises(ValueError):
+            self.append(4, dict(outcome, cite="entry:3"))
+        saved = self.append(4, dict(outcome, intervention="No intervention"))
+        self.assertEqual(saved["events"][:3], first["events"])
+        self.assertEqual(saved["events"][-1]["comparisons"], [])
+
+    def test_outcome_ignores_other_office_editions_and_withdrawals(self):
+        shutil.copyfile(ARRIVALS / "05-withdrawal.md", self.inbox / "notice.md")
+        replacement = b"An earlier withdrawal"
+        (self.inbox / "other.txt").write_bytes(replacement)
+        self.sync()
+        office = office_data()
+        with patch("office_links.office_data", return_value=dict(office, version="different")):
+            self.append(2, dict(self.connection(), version="different"))
+            self.append(3, self.outcome(3, version="different"))
+        with patch("office_links.office_data", return_value=dict(office, trigger=sha256(replacement).hexdigest())):
+            self.append(4, dict(self.connection(), trigger=2))
+            self.append(5, self.outcome(5, trigger=2))
+        self.append(6, self.connection())
+        with self.assertRaises(ValueError):
+            self.append(7, self.outcome(3, 5, 7))
+        self.assertEqual(self.append(7, self.outcome(7))["revision"], 8)
+
+    def test_outcome_requires_exact_ordered_comparisons_with_explanations(self):
+        shutil.copyfile(ARRIVALS / "05-withdrawal.md", self.inbox / "notice.md")
+        self.sync()
+        self.append(1, self.connection())
+        self.append(2, dict(self.connection(), edge="closing"))
+        saved = self.append(3, dict(self.connection(), actor="Kim"))
+        event = self.outcome(2, 4)
+        first, second = event["comparisons"]
+        for invalid in (None, {}, [], [first], [first, first], [second, first], [first, second, second],
+                        [None, second], [dict(first, score=1), second], [{"ref": 2}, second],
+                        [dict(first, assessment="Right"), second], [dict(first, assessment=[]), second],
+                        [dict(first, explanation=" "), second], [dict(first, explanation="a" * 401), second]):
+            with self.subTest(comparisons=invalid), self.assertRaises(ValueError):
+                self.append(4, dict(event, comparisons=invalid))
+        for ref in (0, 1, 3, 5, True, 2.0, "2", []):
+            with self.subTest(ref=ref), self.assertRaises(ValueError):
+                self.append(4, dict(event, comparisons=[dict(first, ref=ref), second]))
+        self.assertEqual(self.sync(), saved)
+        first.update(assessment="Mixed", explanation="a" * 400)
+        second.update(assessment="Challenged")
+        self.assertEqual(self.append(4, event)["revision"], 5)
+
+    def test_outcome_requires_specific_evidence_and_consistent_intervention(self):
+        shutil.copyfile(ARRIVALS / "05-withdrawal.md", self.inbox / "notice.md")
+        saved = self.sync()
+        event = self.outcome()
+        for field, invalid in (
+            ("version", ["old"]), ("trigger", [True, 2]), ("edge", ["other", "p2", []]),
+            ("id", [2]), ("reason", ["extra"]), ("actor", [" ", "a" * 81]),
+            ("when", ["", "a" * 101]), ("result", ["Yes", []]), ("actual", [None, "", "a" * 801]),
+            ("action", [None, " ", "a" * 801]), ("intervention", ["Resolved", []]),
+            ("basis", [" ", "a" * 801]), ("next", ["", "a" * 801]),
+            ("cite", [None, "office:05-relief.eml", "source:d99", "entry:2"]),
+        ):
+            for value in invalid:
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    self.append(1, {**event, field: value})
+        with self.assertRaises(ValueError):
+            self.append(1, {key: value for key, value in event.items() if key != "comparisons"})
+        for effect in ("Made the difference", "Helped", "No effect"):
+            with self.assertRaises(ValueError):
+                self.append(1, dict(event, intervention=effect, action=""))
+            with self.assertRaises(ValueError):
+                self.append(1, dict(event, intervention=effect, result="Unknown"))
+        for result in ("Failed", "Partly succeeded"):
+            with self.assertRaises(ValueError):
+                self.append(1, dict(event, intervention="Made the difference", result=result))
+        with self.assertRaises(ValueError):
+            self.append(1, dict(event, intervention="No intervention"))
+        self.assertEqual(self.sync(), saved)
+        self.append(1, dict(event, intervention="Made the difference"))
+        self.append(2, dict(event, result="Partly succeeded", intervention="Unclear"))
+        self.assertEqual(self.append(3, dict(event, result="Failed", intervention="Helped"))["revision"], 4)
+
     def test_proposal_can_be_challenged_after_restart_without_rewriting_it(self):
         proposed = self.proposal()
         with self.assertRaises(ValueError):

@@ -52,6 +52,16 @@ Maybe the driver can’t get through the parking gate after hours. You can add t
 
 You can try your own concern with different phrases. The [watch](web/proposals.js) checks the words you choose in later records. A match leaves the proposal unverified. Offline, add fictional notes or step through the remaining files. With a live folder, the page checks new files while it’s open.
 
+## The driver got through. Did someone make the difference?
+
+Choose **Compare the gate outcome** on the first page. Robin raised an access concern. Parker thought using another entrance would solve it. The driver’s first attempt failed. Facilities called. Five minutes after the first attempt, the driver got in.
+
+Choose **Record what happened**. Compare both people’s original words with what the driver experienced. Was the call essential, helpful or coincidental? Cite the report and explain what remains uncertain. Entry through the gate still leaves six people’s return trip to verify.
+
+![An example gate outcome credits Facilities with helping and compares each original view with the result.](docs/outcome.png)
+
+The [walkthrough](docs/changes.md) shows how to add a correction and keep watching. The first outcome fixes the list of earlier views. Each update preserves earlier assessments.
+
 ## What would you miss on a busy morning?
 
 Choose **Open the morning review** on the first page, or open `demo/questions.html` directly. The office has five things worth checking. Nobody had to type a question to find them.

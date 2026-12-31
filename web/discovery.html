@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/watch.css">
   <link rel="stylesheet" href="/office.css">
   <link rel="stylesheet" href="/proposals.css">
+  <link rel="stylesheet" href="/outcomes.css">
 </head>
 <body>
   <header>
@@ -206,6 +207,48 @@
             </form>
           </details>
           <p id="office-message" role="status"></p>
+          <div id="outcomes" tabindex="-1"></div>
+          <details id="record-outcome">
+            <summary>Record what happened</summary>
+            <form id="outcome-form">
+              <p class="hint" id="out-scope"></p>
+              <div class="pair">
+                <div><label for="out-actor">Your name or role</label>
+                  <input required id="out-actor" maxlength="80" placeholder="Evening coordinator"></div>
+                <div><label for="out-when">When did it happen?</label>
+                  <input required id="out-when" maxlength="100" placeholder="18 May at 22:25, or unknown"></div>
+              </div>
+              <label for="out-result">How did this part of the plan work out?</label>
+              <select required id="out-result"></select>
+              <label for="out-actual">What did someone observe?</label>
+              <textarea required rows="2" id="out-actual" maxlength="800" placeholder="The driver reached the service entrance at 22:20. The first code failed. The driver entered five minutes later."></textarea>
+              <label for="out-cite">Which record backs this up? (optional)</label>
+              <select id="out-cite"></select>
+              <div id="out-source"></div>
+              <h3>Did somebody change the result?</h3>
+              <p class="hint">Record what was done separately from how much you think it mattered. Success alone can’t tell us what would have happened without help.</p>
+              <label for="out-intervention">Your assessment of the intervention</label>
+              <select required id="out-intervention"></select>
+              <div id="out-action-field">
+                <label for="out-action">Who did what?</label>
+                <textarea rows="2" id="out-action" maxlength="800" placeholder="Facilities called the driver with the revised access instructions."></textarea>
+              </div>
+              <label for="out-basis">What makes you think that? What else could explain the result?</label>
+              <textarea required rows="2" id="out-basis" maxlength="800" placeholder="The log shows a failed attempt before the call and entry just after it. We don’t know if another entrance was available."></textarea>
+              <h3>Compare the earlier views</h3>
+              <p class="hint">Use the original words below. Mark a view “After the event” if the person already knew the result. Later updates keep this same list.</p>
+              <div id="out-views"></div>
+              <label for="out-next">What should the next shift check or do differently?</label>
+              <textarea required rows="2" id="out-next" maxlength="800" placeholder="Confirm the correct entrance and how to reach Facilities before dispatch."></textarea>
+              <div id="out-stale" hidden>
+                <p>New information arrived. Read it and check your comparisons before saving.</p>
+                <button class="link" type="button" id="out-accept">I’ve reviewed the changes</button>
+              </div>
+              <p class="hint">Saving reviews the matches shown here. The watch stays active and the transport decision is unchanged.</p>
+              <button id="out-save" class="solid">Save outcome</button>
+              <p id="out-error" role="alert"></p>
+            </form>
+          </details>
           <div class="line office-end">
             <small>Suggestions need review. Nobody has been contacted.</small>
             <button class="link" id="office-reply" hidden>Read the staffing email →</button>
@@ -275,6 +318,7 @@
   <script type="application/json" id="library">/* LIBRARY */</script>
   <script src="/discovery.js"></script>
   <script src="/proposals.js"></script>
+  <script src="/outcomes.js"></script>
   <script src="/office.js"></script>
   <script src="/watch.js"></script>
 </body>

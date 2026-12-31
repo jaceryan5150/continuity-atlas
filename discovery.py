@@ -243,12 +243,15 @@ def render_discovery(*, offline=True, folder=library.CORPUS, snapshot=None, watc
         from office_links import office_data
         sample["office"] = office_data()
         sample["follow"] = tracking.setup(snapshot["first"], records)
+        if not watching:
+            sample["gate"] = json.loads(SNAPSHOT.with_name("gate.json").read_text(encoding="utf-8"))
+            require(sample["gate"]["edition"] == sample["follow"]["edition"], "Review the gate handoff")
         sample["inbox"] = watching
         sample["temporary"] = temporary
         sample["modelEnabled"] = local_model if watching else True
     template = (ROOT / "web/discovery.html").read_text(encoding="utf-8")
     if offline:
-        for name in ("discovery", "proposals", "office", "watch"):
+        for name in ("discovery", "proposals", "outcomes", "office", "watch"):
             css = (ROOT / f"web/{name}.css").read_text(encoding="utf-8")
             js = (ROOT / f"web/{name}.js").read_text(encoding="utf-8")
             template = (template.replace(f'<link rel="stylesheet" href="/{name}.css">', f"<style>{css}</style>")

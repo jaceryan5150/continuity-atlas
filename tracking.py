@@ -13,6 +13,11 @@ import discovery
 ROOT = Path(__file__).resolve().parent
 GUIDE = ROOT / "examples" / "changes.json"
 CALLS = {"Keep open", "Narrow the question", "Set aside", "Resolved"}
+OFFICE_FIELDS = {
+    "proposal": {"reason", "title", "owner", "watch"},
+    "connection": {"reason", "edge", "view"},
+    "outcome": {"edge", "when", "result", "actual", "intervention", "action", "basis", "comparisons"},
+}
 
 
 class Stale(ValueError):
@@ -48,27 +53,61 @@ def setup(first, records):
     return {**guide, "edition": discovery.digest(guide)}
 
 
+def _outcome(event, events, proposal_id):
+    """Compare every earlier view, excluding hindsight even when correcting an outcome."""
+    result, intervention, action = event["result"], event["intervention"], event["action"]
+    require(_text(event["when"], 100) and _text(event["actual"]) and _text(event["basis"])
+            and result in ("Succeeded", "Partly succeeded", "Failed", "Unknown")
+            and intervention in ("Made the difference", "Helped", "No effect", "No intervention", "Unclear"),
+            "Describe the result, when it happened and what supports your assessment")
+    require(intervention != "Made the difference" or result == "Succeeded",
+            "Choose ‘Made the difference’ only for a successful result")
+    require(result != "Unknown" or intervention in ("Unclear", "No intervention"),
+            "An unknown result cannot establish an effect")
+    if intervention == "No intervention":
+        require(action == "", "Leave the action blank if nobody intervened")
+    else:
+        require(_text(action) or (intervention == "Unclear" and action == ""), "Describe who did what")
+
+    refs = [proposal_id] if proposal_id is not None else []
+    for earlier in events:
+        if (earlier.get("edge") != event["edge"] or earlier.get("trigger") != event["trigger"]
+                or earlier.get("version") != event["version"]):
+            continue
+        if earlier["type"] == "outcome":
+            break
+        if earlier["type"] == "connection":
+            refs.append(earlier["id"])
+
+    comparisons = event["comparisons"]
+    require(isinstance(comparisons, list) and len(comparisons) == len(refs),
+            "Compare all views recorded before the first outcome")
+    for comparison, ref in zip(comparisons, refs):
+        require(isinstance(comparison, dict) and set(comparison) == {"ref", "assessment", "explanation"}
+                and type(comparison["ref"]) is int and comparison["ref"] == ref and ref > 0
+                and comparison["assessment"] in ("Supported", "Mixed", "Challenged", "Unclear",
+                                                 "Not a prediction", "After the event")
+                and _text(comparison["explanation"], 400), "Check each earlier view and explain your assessment")
+
+
 def _office_event(event, events, ids):
-    """A proposal and every response to it share the same withdrawal and office edition."""
+    """A proposal, its responses and outcomes share the same withdrawal and office edition."""
     from office_links import office_data
 
-    proposal = event["type"] == "proposal"
-    fields = {"type", "trigger", "version", "actor", "reason", "next", "cite"}
-    fields.update({"title", "owner", "watch"} if proposal else {"edge", "view"})
+    kind = event["type"]
+    fields = {"type", "trigger", "version", "actor", "next", "cite"} | OFFICE_FIELDS[kind]
     require(set(event) == fields and type(event["trigger"]) is int and event["trigger"] > 0
-            and isinstance(event["cite"], str) and _text(event["actor"], 80)
-            and _text(event["reason"]) and _text(event["next"]),
-            "Enter your name, your reason and what to check next")
-    if proposal:
+            and isinstance(event["cite"], str) and _text(event["actor"], 80) and _text(event["next"]),
+            "Enter your name and what to check next")
+    if kind == "proposal":
         require(_text(event["title"], 100) and (event["owner"] == "" or _text(event["owner"], 100))
-                and _text(event["watch"], 240), "Check the title, owner and phrases")
+                and _text(event["watch"], 240) and _text(event["reason"]), "Check the title, owner, phrases and reason")
         phrases = event["watch"].split(",")
         require(len(phrases) <= 6 and all(any(c.isalpha() or c.isdigit() for c in phrase) for phrase in phrases),
                 "List one to six phrases, each containing a letter or digit")
-    else:
-        require(isinstance(event["edge"], str)
-                and event["view"] in ("Challenge", "Narrow", "Keep for review", "Set aside"),
-                "Choose a connection and enter your view")
+    elif kind == "connection":
+        require(_text(event["reason"]) and event["view"] in ("Challenge", "Narrow", "Keep for review", "Set aside"),
+                "Choose a connection and explain your view")
 
     office = office_data()
     require(type(event["version"]) is type(office["version"]) and event["version"] == office["version"],
@@ -82,16 +121,19 @@ def _office_event(event, events, ids):
     citations.update(f"entry:{number}" for number in records)
     require(event["cite"] in citations, "Check the cited evidence")
 
-    if not proposal:
-        proposals = {f'p{e["id"]}' for e in events if e["type"] == "proposal"
+    if kind != "proposal":
+        proposals = {f'p{e["id"]}': e["id"] for e in events if e["type"] == "proposal"
                      and e["trigger"] == event["trigger"] and e["version"] == event["version"]}
-        require(event["edge"] in office["edges"] or event["edge"] in proposals, "Check the connection")
+        edge = event["edge"]
+        require(isinstance(edge, str) and (edge in office["edges"] or edge in proposals), "Check the connection")
+        if kind == "outcome":
+            _outcome(event, events, proposals.get(edge))
 
 
 def _check(event, events, questions, ids):
     require(isinstance(event, dict) and isinstance(event.get("type"), str), "Missing entry")
     kind = event["type"]
-    if kind in {"connection", "proposal"}:
+    if kind in OFFICE_FIELDS:
         return _office_event(event, events, ids)
     if kind == "question":
         require(set(event) == {"type", "actor", "question", "test"}

@@ -48,14 +48,17 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
   const added = get("office-proposals");
   const forms = proposalForms({live, append, choose, map});
 
-  function valid(e, trigger, ids, proposals) {
+  const outcomes = outcomeReview({map, append, evidence, logged});
+
+  function valid(e, trigger, ids, proposals, prior) {
     if (!trigger || e.trigger !== trigger || e.version !== map.version) return false;
     const cited = e.cite === "" || sources.has(e.cite) || (typeof e.cite === "string" &&
       /^entry:[1-9]\d*$/.test(e.cite) && ids.has(Number(e.cite.slice(6))));
     if (!cited) return false;
     if (e.type === "proposal") return validProposal(e);
-    return typeof e.edge === "string" && (Object.hasOwn(map.edges,e.edge) || proposals.has(e.edge)) &&
-      views.includes(e.view) && watchText(e.actor,80) && watchText(e.reason,800) && watchText(e.next,800);
+    if (typeof e.edge !== "string" || !(Object.hasOwn(map.edges,e.edge) || proposals.has(e.edge))) return false;
+    if (e.type === "outcome") return validOutcome(e,outcomeTimeline(prior,trigger,map.version,e.edge).views);
+    return views.includes(e.view) && watchText(e.actor,80) && watchText(e.reason,800) && watchText(e.next,800);
   }
 
   function readings() {
@@ -64,10 +67,12 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
       const current = updated ? {...edge, ...edge.after, kind:"Documented"} : edge;
       const history = log.filter(e => e.type === "connection" && e.edge === key && e.trigger === origin.id);
       const latest = history.filter(e => e.version === map.version).at(-1);
-      const revisit = updated && (!latest || reply.id > latest.id);
+      const timeline = outcomeTimeline(log,origin.id,map.version,key);
+      const reviewed = Math.max(latest?.id || 0, timeline.reports.at(-1)?.id || 0);
+      const revisit = updated && reply.id > reviewed;
       const leads = candidates.get(key);
-      const fresh = leads.some(({file}) => file.id > (latest?.id || 0));
-      return {key, edge, current, history, latest, updated, revisit, leads, fresh};
+      const fresh = leads.some(({file}) => file.id > reviewed);
+      return {key, edge, current, history, latest, updated, revisit, leads, fresh, reviewed, timeline};
     });
   }
 
@@ -104,12 +109,24 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
     detail.append(watch, element("p","This connection is unverified. A matching phrase can refer to a different event.","hint"), basis);
   }
 
-  function drawDetail({edge, current, updated, revisit, latest, history, leads, fresh}) {
+  function drawDetail({edge, current, updated, revisit, latest, history, leads, fresh, reviewed, timeline}) {
     const detail = get("office-detail");
     const head = element("div", "", "line");
     const proposed = edge.type === "proposal";
     const owner = proposed ? "Suggested contact · " + (edge.owner || "Unknown") : "Check with · " + current.owner;
     head.append(element("h2",current.title), element("small",owner));
+    const jump = button(timeline.reports.length ? "See outcome and comparisons ↓" : "Record what happened ↓", () => {
+      if (timeline.reports.length) {
+        get("outcomes").focus({preventScroll:true});
+        get("outcomes").scrollIntoView({block:"start"});
+      } else {
+        get("record-outcome").open = true;
+        get("out-actor").focus({preventScroll:true});
+        get("record-outcome").scrollIntoView({block:"start"});
+      }
+    });
+    jump.className = "link";
+    head.append(jump);
     detail.replaceChildren(head);
     if (proposed) drawProposal(detail,edge);
     else drawReviewed(detail,edge,current,updated,revisit);
@@ -125,7 +142,7 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
         get("office-reason").focus();
       });
       use.className = "link";
-      const recent = file.id > (latest?.id || 0);
+      const recent = file.id > reviewed;
       possible.open = proposed && recent && file.id === leads.at(-1).file.id;
       possible.append(element("summary",(recent ? "Possible connection · " : "Earlier match · ") + file.doc.title),
         element("p",why,"hint"), element("p","Does this refer to the same event? Check the date and the wording."),
@@ -189,7 +206,7 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
     const waiting = rows.filter(row => row.fresh || row.revisit);
     get("office-pending").textContent = waiting.length ?
       " · " + waiting.length + (waiting.length === 1 ? " connection needs review" : " connections need review") : "";
-    for (const {key,current,latest,revisit,fresh} of rows) {
+    for (const {key,current,latest,revisit,fresh,timeline} of rows) {
       const proposed = current.type === "proposal";
       const target = proposed ? added : group;
       let b = target.querySelector('[data-edge="' + key + '"]');
@@ -204,10 +221,14 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
         element("strong",current.title),element("span",proposed ? "Watching · " + current.watch : current.summary));
       if (revisit) b.append(element("b","New evidence · Revisit"));
       else if (latest) b.append(element("b",latest.view + " · " + latest.actor));
+      const lastReport = timeline.reports.at(-1);
+      if (lastReport) b.append(element("b","Reported · " + lastReport.result,"out-badge"));
       if (fresh) b.append(element("b","Possible match · Check"));
       if (drafts.has(key)) b.append(element("small","Unsaved view"));
     }
-    drawDetail(rows.find(row => row.key === selected));
+    const row = rows.find(row => row.key === selected);
+    drawDetail(row);
+    outcomes.render(row,origin,log.length,available);
     const draft = drafts.get(selected);
     form.reset();
     const cite = get("office-cite");
@@ -291,7 +312,7 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
       for (const kind of classes) lines.push(kind + " · " + item[kind.toLowerCase()]);
       lines.push("Suggested check · " + item.check);
     }
-    for (const {edge,current,history,updated,revisit,leads,latest} of readings()) {
+    for (const {edge,current,history,updated,revisit,leads,reviewed,timeline} of readings()) {
       if (edge.type === "proposal") {
         lines.push("", "Unverified connection · " + edge.title, ["#" + edge.id, edge.actor, edge.at].join(" · "),
           "Why it might matter · " + edge.reason, "Suggested contact · " + (edge.owner || "Unknown"),
@@ -313,7 +334,7 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
         explain(current);
       }
       for (const {file,why} of leads) {
-        const status = file.id > (latest?.id || 0) ? "Awaiting review" : "Earlier match";
+        const status = file.id > reviewed ? "Awaiting review" : "Earlier match";
         lines.push("Possible connection · #" + file.id + " · " + why + " · " + status);
       }
       for (const e of history) {
@@ -327,6 +348,7 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
           }
         }
       }
+      lines.push(...outcomeNotes(timeline,available));
     }
     return lines.join("\n");
   }
@@ -335,5 +357,5 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
     return [...candidates].filter(([,leads]) => leads.some(({file}) => file.id === id))
       .map(([key]) => edges.get(key).title);
   }
-  return {render, valid, notes, matches};
+  return {render, valid, notes, matches, choose};
 }

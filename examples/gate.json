@@ -1,0 +1,91 @@
+{
+  "edition": "7d69ca2a6236924d22713d3fd26ab9ff388d2aee273ce8b8e72b89b7a37362db",
+  "events": [
+    {
+      "id": 1,
+      "type": "record",
+      "at": "2026-12-31T18:50:03.623Z",
+      "file": "01-overtime.pdf"
+    },
+    {
+      "id": 2,
+      "type": "record",
+      "at": "2026-12-31T18:50:03.625Z",
+      "file": "02-garden.md"
+    },
+    {
+      "id": 3,
+      "type": "record",
+      "at": "2026-12-31T18:50:03.626Z",
+      "file": "03-van.eml"
+    },
+    {
+      "type": "judgment",
+      "key": "q1",
+      "actor": "Lee · events desk",
+      "reason": "We now have written bookings for all 18 seats. Both vehicles leave the dome at 22:30.",
+      "next": "Recheck if either booking changes.",
+      "call": "Resolved",
+      "counter": "",
+      "refs": [
+        1,
+        3
+      ],
+      "id": 4,
+      "at": "2026-12-31T18:50:03.627Z"
+    },
+    {
+      "id": 5,
+      "type": "record",
+      "at": "2026-12-31T19:09:44.185Z",
+      "file": "04-forward.eml"
+    },
+    {
+      "id": 6,
+      "type": "record",
+      "at": "2026-12-31T19:09:44.191Z",
+      "file": "05-withdrawal.md"
+    },
+    {
+      "type": "proposal",
+      "trigger": 6,
+      "version": "e72749bd1b2289bd17d132b2f47104f221b57a0951e337379736021873b213c9",
+      "actor": "Robin · evening desk",
+      "title": "Car park access",
+      "reason": "A replacement driver may arrive after the parking gate locks. Guests could have a confirmed ride and still be stranded.",
+      "owner": "Facilities",
+      "next": "Compare pickup time with the gate hours. Ask which entrance a late driver can use.",
+      "watch": "parking gate, gate code",
+      "cite": "office:02-closing.md",
+      "id": 7,
+      "at": "2026-12-31T19:09:44.720Z"
+    },
+    {
+      "type": "note",
+      "actor": "Fin · facilities",
+      "text": "The east parking gate locks at 22:15. Drivers can still use the service entrance until midnight.",
+      "id": 8,
+      "at": "2026-12-31T19:09:44.728Z"
+    },
+    {
+      "type": "connection",
+      "edge": "p7",
+      "trigger": 6,
+      "version": "e72749bd1b2289bd17d132b2f47104f221b57a0951e337379736021873b213c9",
+      "view": "Set aside",
+      "cite": "entry:8",
+      "actor": "Parker · next shift",
+      "reason": "The driver will use the service entrance, so I expect no access problems.",
+      "next": "Check that the driver has the current access instructions.",
+      "id": 9,
+      "at": "2026-12-31T19:17:38.678Z"
+    },
+    {
+      "type": "note",
+      "actor": "Fin · facilities",
+      "text": "18 May. The driver tried the service entrance gate code at 22:20. It failed. Facilities phoned with updated instructions. The driver entered at 22:25.",
+      "id": 10,
+      "at": "2026-12-31T19:17:38.686Z"
+    }
+  ]
+}

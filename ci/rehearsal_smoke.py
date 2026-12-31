@@ -253,7 +253,7 @@ expect([...similar.values()].flat().length === 1 && similar.get("cost")[0].file.
        similar.get("cost")[0].why.includes("replacement"), "Possible connection ignored, duplicated or overclaimed");
 """
 
-OFFICE_PROPOSAL = """
+OFFICE_WITH_CHALLENGE = """
 function expect(ok, message) { if (!ok) throw Error(message); }
 const events = () => JSON.parse(watcher.serialize()).events;
 const branch = id => get("office").querySelector("button[data-edge=" + id + "]");
@@ -299,6 +299,9 @@ submit("office-challenge", "office-review", "office-", objection);
 const review = events().at(-1);
 expect(review.type === "connection" && review.edge === "p6" && review.cite === "entry:7" && !pending() &&
        get("office-history").textContent.includes(objection.reason), "Challenge lost the note or stayed pending");
+"""
+
+OFFICE_PROPOSAL = OFFICE_WITH_CHALLENGE + """
 for (const text of ["New shelving for the pantry.", "The parking gateway was painted.",
                     "Parking tickets are beside the gate.", matched]) {
   addNote(text);
@@ -324,6 +327,74 @@ expect(leads.get("p6").map(x => x.file.id).join() === "7,10" && leads.get("p9").
        "Matched across fields, lost a title match, or used evidence from before the watch");
 """
 
+
+OFFICE_OUTCOME = OFFICE_WITH_CHALLENGE + """
+function recordResult(values, comparisons) {
+  const set = (id, value) => {
+    const field = get(id);
+    expect(field, "Missing outcome field " + id);
+    field.value = value;
+    field.dispatchEvent(new Event("input", {bubbles:true}));
+    if (field.matches("select")) field.dispatchEvent(new Event("change", {bubbles:true}));
+    expect(field.value === value, "Unavailable outcome choice " + id);
+  };
+  expect(!get("record-outcome").hidden, "Proposal cannot record an outcome");
+  get("record-outcome").open = true;
+  for (const [key, value] of Object.entries(values)) set("out-" + key, value);
+  for (const {ref, assessment, explanation} of comparisons) {
+    set("assessment-" + ref, assessment);
+    set("explanation-" + ref, explanation);
+  }
+  get("outcome-form").requestSubmit();
+}
+const result = {actor:"Toni", when:"19 May at 00:08", result:"Succeeded", actual:"Both cars got out at 00:08.",
+  intervention:"Made the difference", action:"Taylor held the west gate for eight minutes.",
+  basis:"The gate log shows a midnight lock delay and no other open exit.", cite:"entry:7",
+  next:"Confirm the next evening's lock time."};
+const comparisons = [
+  {ref:6, assessment:"Supported", explanation:"The gate would have locked before departure."},
+  {ref:8, assessment:"Challenged", explanation:"The log names the west exit."}
+];
+recordResult(result, [comparisons[0], {...comparisons[1], explanation:" "}]);
+expect(events().length === 8, "Saved an outcome without comparing the challenge");
+recordResult(result, comparisons);
+const recorded = events().at(-1);
+expect(recorded.type === "outcome" && recorded.edge === "p6" && recorded.trigger === 5 &&
+       recorded.version === sample.office.version && Object.entries(result).every(([k,v]) => recorded[k] === v) &&
+       recorded.comparisons.length === 2 && comparisons.every((c,i) =>
+         Object.entries(c).every(([k,v]) => recorded.comparisons[i][k] === v)), "Lost outcome, credit or comparisons");
+const history = () => get("outcomes").textContent;
+const evidence = [first.actor, review.actor, result.actor, result.actual, result.intervention, result.action,
+                  result.basis, ...comparisons.flatMap(c => [c.assessment, c.explanation])];
+expect(evidence.every(part => history().includes(part)), "Outcome omitted an author, assessment or intervention");
+submit("office-challenge", "office-review", "office-", {...objection, actor:"Finn",
+       reason:"The side exit may still have been open.", next:"Ask the overnight porter."});
+expect(events().at(-1).type === "connection" && events().at(-1).id === 10, "No follow-up challenge");
+const revised = {...result, actor:"Lee", intervention:"Unclear", action:"", cite:"",
+                 basis:"The log does not cover the side exit.", next:"Request the porter's log."};
+recordResult(revised, [comparisons[0], {ref:8, assessment:"Mixed", explanation:"The other exit is unverified."}]);
+const latest = events().at(-1);
+expect(latest.type === "outcome" && latest.actor === revised.actor && latest.intervention === "Unclear" &&
+       latest.comparisons.map(c => c.ref).join() === "6,8" && !get("assessment-10"),
+       "A later challenge was counted as an earlier prediction");
+expect(history().includes(result.basis) && history().includes(revised.basis) &&
+       get("office-history").textContent.includes("Finn"), "An update overwrote a recorded view");
+addNote("The parking gate now needs a badge.");
+expect(pending() && siblings() === before && transport() === ride, "An outcome stopped the watch or changed another call");
+const exported = watcher.notes();
+expect([...evidence, result.next, revised.actor, revised.basis, revised.next].every(part => exported.includes(part)),
+       "Handoff dropped an outcome, comparison or reason for credit");
+"""
+
+
+GATE = """
+if (get("updates").hidden || get("office").hidden || !get("office-detail").innerText.includes("Car park access") ||
+    !get("office-history").innerText.includes("Parker") || !get("office-detail").innerText.includes("22:25") ||
+    JSON.parse(watcher.serialize()).events.some(e => e.type === "outcome")) throw Error("Gate handoff did not open");
+get("office-detail").querySelector(".line button").click();
+if (!get("record-outcome").open || get("out-views").querySelectorAll("select").length !== 2 ||
+    get("out-result").value || get("out-intervention").value) throw Error("Expected two unscored earlier views");
+"""
 
 OFFICE_RESUME = """
 function expect(ok, message) { if (!ok) throw Error(message); }
@@ -376,6 +447,38 @@ const resumed = watcher.restore({edition:sample.follow.edition, events:log});
 expect(resumed[5].actor === proposal.actor && resumed[5].watch === proposal.watch &&
        (resumed[6].doc?.text ?? resumed[6].text) === note.text &&
        resumed[7].edge === "p6" && resumed[7].cite === "entry:7", "Lost a new connection or its evidence on restore");
+
+const a = {ref:6, assessment:"Supported", explanation:"The lock time was confirmed."};
+const b = {ref:8, assessment:"Mixed", explanation:"Only one exit appears in the log."};
+const outcome = {type:"outcome", id:9, at, trigger:5, version:sample.office.version, edge:"p6",
+  actor:"Toni", when:"After midnight", result:"Succeeded", actual:"Both cars got out.",
+  intervention:"Made the difference", action:"Taylor kept the gate open.", basis:"The other exit was shut.",
+  cite:"entry:7", next:"Check tomorrow's hours.", comparisons:[a,b]};
+for (const edit of [
+  {edge:"p7"}, {version:"old"}, {trigger:4}, {actor:""}, {when:" "}, {when:"x".repeat(101)},
+  {actual:""}, {basis:" "}, {next:""}, {cite:"entry:8"}, {approved:true}, {result:"Approved"},
+  {result:"Failed"}, {result:"Partly succeeded"}, {result:"Unknown", intervention:"Helped"},
+  {intervention:"No intervention"}, {action:" "}, {intervention:"Helped", action:""},
+  {intervention:"No effect", action:""}, {intervention:"Approved"}, {comparisons:null}
+]) reject([...log, {...outcome, ...edit}], "Accepted an invalid outcome " + Object.keys(edit));
+for (const comparisons of [
+  [], [a], [b,a], [a,a], [a,{...b,ref:7}], [a,{...b,ref:"8"}], [a,{...b,assessment:"Won"}],
+  [a,{...b,explanation:" "}], [a,{...b,explanation:"x".repeat(401)}], [a,{...b,approved:true}]
+]) reject([...log, {...outcome, comparisons}], "Accepted a missing, reordered or malformed comparison");
+const independent = {...outcome, id:10, result:"Unknown", intervention:"No intervention", action:"",
+  comparisons:[{...a, assessment:"Not a prediction"}, {...b, assessment:"After the event"}]};
+const otherBranch = [...log, {...review, id:9}];
+reject([...otherBranch, {...independent, comparisons:[a,b,{...a,ref:9}]}], "Compared an unrelated branch");
+expect(watcher.restore({...saved, events:[...otherBranch, independent]}).at(-1).comparisons.length === 2,
+       "An unrelated branch changed which views were compared");
+const later = {...objection, id:10, actor:"Finn"};
+const update = {...outcome, id:11, result:"Unknown", intervention:"Unclear", action:"", basis:"Log incomplete."};
+const prior = [...log, outcome, later];
+reject([...prior, {...update, comparisons:[a,b,{...a,ref:10}]}], "Backfilled a view made after the outcome");
+const history = watcher.restore({edition:sample.follow.edition, events:[...prior, update]});
+expect(history[8].action === outcome.action && history[9].actor === later.actor &&
+       history[10].basis === update.basis && history[10].comparisons.map(c => c.ref).join() === "6,8",
+       "Lost the intervention or changed the earlier comparison set on restore");
 """
 
 
@@ -502,14 +605,16 @@ def main():
     for name, checks in (("START HERE.html", WELCOME), ("demo/questions.html", MORNING),
                          ("demo/discovery.html", DISCOVERY), ("demo/discovery.html", FOLLOW),
                          ("demo/discovery.html", OFFICE), ("demo/discovery.html", OFFICE_PROPOSAL),
-                         ("demo/discovery.html", OFFICE_RESUME),
+                         ("demo/discovery.html", OFFICE_OUTCOME), ("demo/discovery.html", OFFICE_RESUME),
+                         ("demo/discovery.html#gate", GATE),
                          ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
         exercise(chrome, name, checks)
         print(f"Passed browser checks for {name}")
 
 
 def exercise(chrome, name, checks):
-    page = (ROOT / name).read_text(encoding="utf-8")
+    filename, separator, anchor = name.partition("#")
+    page = (ROOT / filename).read_text(encoding="utf-8")
     probe = """<script>
 try {
 """ + checks + """
@@ -523,7 +628,7 @@ try {
         path.write_text(page.replace("</body>", probe + "</body>"), encoding="utf-8")
         process = subprocess.run([
             chrome, "--headless", "--no-first-run", "--disable-background-networking",
-            "--user-data-dir=" + str(Path(temp) / "profile"), "--dump-dom", path.as_uri(),
+            "--user-data-dir=" + str(Path(temp) / "profile"), "--dump-dom", path.as_uri() + separator + anchor,
         ], capture_output=True, timeout=60, encoding="utf-8", errors="replace")
         if process.returncode or 'data-checked="passed"' not in process.stdout:
             line = next((s for s in process.stdout.splitlines() if s.startswith("<body")), "")

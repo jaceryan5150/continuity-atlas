@@ -29,6 +29,8 @@ ROUTES = {
     "/discovery.css": ("discovery.css", "text/css"),
     "/proposals.js": ("proposals.js", "text/javascript"),
     "/proposals.css": ("proposals.css", "text/css"),
+    "/outcomes.js": ("outcomes.js", "text/javascript"),
+    "/outcomes.css": ("outcomes.css", "text/css"),
     "/office.js": ("office.js", "text/javascript"),
     "/office.css": ("office.css", "text/css"),
     "/watch.js": ("watch.js", "text/javascript"),

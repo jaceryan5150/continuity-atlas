@@ -460,6 +460,9 @@ function followChanges(guide) {
       if (e.type === "note") {
         valid(trigger > 0 && fields(e,"id type at actor text") && watchText(e.actor,80) && watchText(e.text,2000));
         docs.add(e.id);
+      } else if (e.type === "outcome") {
+        valid(fields(e,"id type at trigger version edge actor when result actual intervention action basis cite next comparisons") &&
+          office.valid(e, trigger, docs, proposals, data.events.slice(0,i)));
       } else if (e.type === "proposal" || e.type === "connection") {
         const common = "id type at trigger version actor reason next cite ";
         valid(fields(e,common + (e.type === "proposal" ? "title owner watch" : "edge view")) &&
@@ -543,8 +546,17 @@ function followChanges(guide) {
   }
   get("office-jump").onclick = jumpToOffice;
   render();
-  showBoard(live || ["#updates","#office"].includes(location.hash));
+  showBoard(live || ["#updates","#office","#gate"].includes(location.hash));
   if (location.hash === "#office") jumpToOffice();
+  if (!live && location.hash === "#gate") {
+    // Load a real practice handoff through the same checks used for downloaded files.
+    const events = restore(sample.gate);
+    apply(events);
+    office.choose("p" + events.find(e => e.type === "proposal").id);
+    get("office-news").textContent = "Fictional handoff · Read the gate report and both views. Choose Record what happened to make your own assessment.";
+    get("office-detail").focus({preventScroll:true});
+    get("office").scrollIntoView();
+  }
   if (live) {
     get("inbox-heading").textContent = "Selected folder · Local files only";
     get("receive").textContent = "Check now";

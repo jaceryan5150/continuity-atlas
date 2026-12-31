@@ -38,13 +38,26 @@ For the four original connections, the [matching code](../web/office.js) looks f
 1. Choose **Add a connection**. Try “Could the car park gate close before the replacement driver arrives?” Explain why a locked gate could prevent pickup. For the next check, ask the grounds team to confirm access at pickup time. You can suggest an owner and cite a record.
 2. Enter one to six words or phrases separated by commas. Try `parking gate, gate code`. Choose **Start watching**.
 3. Offline, choose **Add a practice note**. Give a fictional operator’s name and enter plain text such as “The staff parking gate closes at 22:00.” Choose **Add note**. With `--inbox`, put a new text file in the watched folder instead.
-4. Is that the gate the driver needs? Choose **Challenge this connection**, explain your view and choose **Save my view**.
+4. Choose **Challenge this connection**. As a second operator, try **Set aside** with the reason “The driver will use the service entrance, so I expect no access problems.” Ask the driver to confirm the route. Choose **Save my view**.
 
 ![An operator proposes checking car park access. A practice note about the east gate appears as a possible connection that another operator can question.](connection.png)
 
 The watch checks the title and body of later, distinct records. Any one phrase can match if its whole words appear together in order. Capitalization and punctuation can vary. A match may refer to a different gate, so the connection stays unverified. Watching continues even after **Set aside**.
 
-Use **Save a handoff** to pass on your view and any practice notes in the offline exercise. Reopen it through **Review new records → Open a handoff** on a fresh page. Anyone can edit the file. Check the cited records before relying on it. Saving a view sends no notices and approves no spending.
+### Compare both views with what happened
+
+For a ready-made example, choose **Compare the gate outcome** on the first page. The fictional handoff includes both views and a report from Facilities. You decide how to interpret it.
+
+If you’re continuing your own example, add another practice note. Try “The service entrance gate code had changed. The old code failed. Facilities gave the driver updated instructions. The driver entered at 22:20 on 18 May.”
+
+1. Choose **Record what happened**. Enter your fictional name or role, what happened and when. Choose **Succeeded** for getting through the gate. You can cite the note.
+2. Try **Helped**. Describe what Facilities did and why you give them credit. The driver entered after getting instructions. That sequence alone cannot prove what caused the success.
+3. Compare every earlier view with the result and explain each choice. Try **Mixed** for the original proposal because access mattered at a different gate. Try **Challenged** for the second view because the code failed.
+4. Enter the next check, “Did all six guests board and reach town?” Choose **Save outcome**. Entry alone leaves that question open.
+
+The first outcome keeps the list of views logged before it. Mark a view **After the event** if its author already knew the result. Later outcomes add to the history without changing that list. The watch stays active.
+
+Use **Save a handoff** to pass on your views, outcomes and practice notes in the offline exercise. Reopen it through **Review new records → Open a handoff** on a fresh page. Anyone can edit the file. Check the cited records before relying on it. Saving a view sends no notices and approves no spending.
 
 ## Check a folder as files arrive
 

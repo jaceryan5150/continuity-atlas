@@ -1,0 +1,25 @@
+#outcomes { scroll-margin-block:16px }
+#outcomes:focus { outline:none }
+#record-outcome { border:1px solid #b7c9d0; background:#f3f7f9; border-radius:10px; padding:14px 17px }
+#outcome-form h3 { margin-top:15px }
+#outcome-form .pair > div { min-width:0 }
+#outcome-form .hint { margin:6px 0 10px }
+#out-stale,#out-error:not(:empty) { background:#fff4dd; padding:12px; margin-top:12px; border-radius:8px }
+#office :is(#office-branches,#office-proposals) b.out-badge { background:#deebf4; color:#234450 }
+.out-report { margin-top:16px; padding:18px 20px; border:1px solid #b7c9d0; background:#f5f8fa; border-radius:12px }
+.out-report h2 { margin:14px 0 6px; font:normal clamp(22px,2.2vw,30px)/1.15 Georgia,serif }
+.out-report p:not(.kicker,.hint) { font-size:15px }
+.out-attribution { margin:16px 0; padding:13px 17px; background:#e1efeb; border-radius:8px }
+.out-attribution p + p { margin-top:6px }
+.out-comparisons { display:grid; gap:10px; margin:10px 0 16px }
+.out-pair { display:grid; grid-template-columns:1fr 1fr; border:1px solid #cad7dc; background:white; border-radius:9px; font-size:15px }
+.out-pair section { min-width:0; padding:14px 16px }
+.out-pair h3 { margin-top:4px }
+.out-pair .hint { margin-top:6px }
+.out-after { border-left:1px solid var(--rule) }
+.out-after label:first-child { margin-top:0 }
+@media(max-width:720px) {
+  .out-pair,#outcome-form .pair { grid-template-columns:minmax(0,1fr) }
+  .out-after { border-left:0; border-top:1px solid var(--rule) }
+  #record-outcome,.out-report,.out-pair section { padding:12px }
+}
