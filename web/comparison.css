@@ -1,0 +1,92 @@
+/* The comparison shares the discovery page's type and colors. */
+#path,.actions { display:flex; gap:10px 16px; flex-wrap:wrap; align-items:center }
+#path { margin:0 0 26px; font-size:14px; font-weight:640; color:var(--soft) }
+#path [aria-current] { border-color:var(--teal); color:var(--teal) }
+#path .done { border-color:#8bb5a6 }
+#path span { border-top:3px solid var(--rule); padding-top:7px; flex:1 0 auto }
+h1:focus { outline:0 }
+.intro { font-size:17px; margin-bottom:24px }
+.start-grid,.steps,.stack,.columns,.summary,.answers,.money { display:grid; gap:18px; grid-template-columns:minmax(0,1fr) }
+.start-grid { grid-template-columns:1.25fr 1fr }
+.steps,.answers { grid-template-columns:1fr 1fr 1.2fr; gap:22px; margin:30px 0 18px }
+.steps > div { border-top:1px solid #9fb5ae; padding-top:18px }
+.steps p { margin-top:6px; color:var(--soft) }
+.panel,.feature,.ai { background:white; padding:clamp(18px,2.3vw,30px); border:1px solid var(--rule); border-radius:16px; min-width:0 }
+.feature,.summary { background:var(--deep); color:white; border-color:var(--deep) }
+.feature .kicker,.metric .kicker { color:var(--mint) }
+.feature .solid { background:var(--mint); color:var(--deep) }
+.secondary { padding:10px 16px; background:white; border:1px solid #86aea3 }
+.secondary:hover { background:#eff9f6 }
+.start-grid > div { display:flex; flex-direction:column; align-items:start }
+.start-grid h2 { font-size:24px }
+.start-grid p:not(.kicker) { margin-bottom:22px; max-width:54ch }
+.start-grid button { margin-top:auto }
+.columns { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); align-items:start }
+.panel > *+*,.feature > *+*,.ai > *+*,.account > *+* { margin-top:10px }
+.panel h3,.ai h3,.account h3 { margin:18px 0 0 }
+.panel button,.new-call button { margin-top:14px }
+.ai { background:#fff4da; border-color:#e5daba }
+.ai h2 { font-size:23px }
+.ai .kicker { color:#70440a }
+.item { min-width:0 }
+.shelf { max-height:68vh; overflow-y:auto; padding:5px }
+.row { display:flex; gap:16px; align-items:baseline; padding:11px 0; border-top:1px solid var(--rule) }
+.row label { display:flex; align-items:center; flex-shrink:0; gap:6px; font-size:14px; margin:0; cursor:pointer }
+.row input { padding:0; width:18px; height:18px; margin:0; accent-color:var(--teal) }
+.row summary { display:list-item }
+.row details { min-width:0 }
+.row:has(:checked) { background:#eaf5ef }
+.preview,.estimate { background:#eaf5ef; border-radius:10px; padding:18px; display:grid; gap:7px }
+.preview { margin-top:18px }
+.preview p,.account p,blockquote,.columns p { white-space:pre-wrap }
+.new-call,.comparison,.answer,.account { padding-top:16px; margin-top:18px; border-top:1px solid var(--rule) }
+.summary,.money { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.summary { border-radius:16px; padding:24px 0; gap:0 }
+.metric { padding:0 clamp(14px,2.2vw,28px) }
+.metric + .metric { border-left:1px solid #47646a }
+.metric strong { font:normal clamp(28px,3.4vw,40px)/1.15 Georgia,serif; letter-spacing:-.035em; display:block; margin:5px 0 }
+.metric .hint { color:#d1e3e1 }
+blockquote { padding-left:15px; border-left:3px solid #8bb5a6; margin:8px 0; font-size:18px }
+.comparison h3 { margin:0; font-size:18px }
+.badge { font-size:14px; background:#d8f2e5; padding:4px 10px; border-radius:7px; color:#055849 }
+.caution,#error:not(:empty) { background:#fff1d4; color:#733d12 }
+#error:not(:empty) { margin-top:15px; padding:15px }
+.answers { margin:14px 0; font-size:15px }
+.answers p + p { margin-top:3px }
+.key { background:#f3f6f1; padding:10px 14px; border-radius:8px; font-size:15px }
+.key strong { color:var(--teal); font-size:14px }
+.account { margin-top:0 }
+.actions { margin:24px 0 12px }
+.actions button { margin:0 }
+footer { margin-top:32px }
+@media(max-width:950px) {
+  .summary,.money { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:22px }
+  .metric:nth-child(3) { border:0 }
+  .columns { grid-template-columns:minmax(0,1fr) }
+  .shelf { max-height:50vh }
+}
+@media(max-width:730px) {
+  #path { gap:8px; font-size:12px }
+  #path span { flex:0 0 auto }
+  .start-grid,.steps { grid-template-columns:minmax(0,1fr) }
+  .intro { font-size:16px }
+  .answers { grid-template-columns:1fr 1fr; gap:10px }
+  .answers > div:last-child { grid-column:1/-1 }
+  .summary { padding:18px 0 }
+  .metric strong { font-size:26px }
+  .row { gap:10px }
+  .money { gap:7px }
+}
+@media(max-width:430px) {
+  .row { display:grid; gap:8px }
+  .money { grid-template-columns:1fr }
+  .item select { font-size:15px }
+  .answers { grid-template-columns:minmax(0,1fr) }
+}
+
+.check-question { margin-top:6px; color:var(--soft) }
+select { white-space:normal }
+#transfers .actions { margin-top:16px }
+#transfers .account > p { font-size:15px }
+
+.jumps { display:flex; gap:9px 24px; flex-wrap:wrap; align-items:baseline }

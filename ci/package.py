@@ -17,7 +17,7 @@ LAUNCHERS = {"windows": "atlas.cmd", "macos": "atlas.command", "linux": "atlas.s
 
 # Never walk the checkout. Local conversations, custom lanes and unrelated files stay private.
 FILES = """
-LICENSE README.md observatory.kdl demo/questions.html demo/index.html demo/judgment.html demo/discovery.html
+LICENSE README.md observatory.kdl demo/questions.html demo/index.html demo/judgment.html demo/discovery.html demo/comparison.html
 atlas.py console.py desk.py discovery.py library.py projects.py questions.py research.py run.py start.py validate.py verify.py workspace.py
 archive/catalogue.json archive/former.eml archive/notebook.md archive/reply.eml
 archive/terms.pdf archive/terms.txt
@@ -31,6 +31,8 @@ corpus/d13.pdf corpus/d13.txt corpus/d14.eml corpus/d15.md corpus/d16.pdf corpus
 corpus/d17.eml corpus/d18.md
 office/01-guests.eml office/02-closing.md office/03-costs.md office/04-schedule.eml office/05-relief.eml
 examples/office.json examples/gate.json office_links.py tests/test_office_links.py web/office.js web/office.css web/proposals.js web/proposals.css web/outcomes.js web/outcomes.css docs/office.png docs/connection.png docs/outcome.png
+evaluation.py tests/test_evaluation.py web/value.js web/comparison.js web/comparison.css web/comparison.html
+docs/comparison.md docs/comparison.png
 tracking.py intake.py tests/test_tracking.py tests/test_intake.py web/watch.js web/watch.css
 arrivals/01-overtime.pdf arrivals/02-garden.md arrivals/03-van.eml arrivals/04-forward.eml
 arrivals/05-withdrawal.md arrivals/06-worktables.eml examples/changes.json docs/changes.md docs/changes.png
@@ -45,7 +47,7 @@ web/app.js web/desk.css web/desk.html web/desk.js web/page.html web/style.css
 web/workspace.css web/workspace.html web/workspace.js
 """.split() + ["START HERE.html"]
 OFFICE = ("START HERE.html", "demo/index.html", "demo/judgment.html", "demo/questions.html",
-          "demo/discovery.html", "LICENSE")
+          "demo/discovery.html", "demo/comparison.html", "LICENSE")
 
 POSIX = b'''#!/bin/sh
 exec python3 -X utf8 "$(dirname "$0")/start.py" "$@"

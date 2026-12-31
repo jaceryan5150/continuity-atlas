@@ -54,7 +54,7 @@
     nav .pair { margin-top:0 }
     a { display:flex; align-items:baseline; justify-content:space-between; gap:10px; color:var(--green); padding:14px 0; border-top:1px solid var(--line); text-underline-offset:4px }
     a:hover { color:var(--navy) }
-    a span { white-space:nowrap; font-size:14px }
+    a span { flex-shrink:0; max-width:100%; font-size:14px }
     @media (max-width:760px) {
       .pair { grid-template-columns:1fr }
       nav .pair { gap:0 }
@@ -101,6 +101,10 @@
       </section>
     </div>
     <nav aria-labelledby="practice">
+      <a class="morning" href="demo/comparison.html">
+        <div><strong>What did the human catch?</strong><small>Make the same call twice. Find out whether someone else can take it from there.</small></div>
+        <span>Compare with and without AI →</span>
+      </a>
       <a class="morning" href="demo/questions.html">
         <div><strong>What else might the office miss?</strong><small>Explore five questions the records raised. Try a check and see what changes.</small></div>
         <span>Open the morning review →</span>

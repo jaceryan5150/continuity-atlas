@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Compare with and without AI · Continuity Atlas</title>
+  <style>* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root { --ink:#142f35; --soft:#506669; --rule:#d4ddd7; --teal:#07685a; --deep:#102c32; --mint:#c6efdf }
+body { margin:0; font:16px/1.48 system-ui,sans-serif; color:var(--ink); background:#f4f5f0 }
+.wrap { width:min(93%,1190px); margin:auto }
+header { border-bottom:1px solid var(--rule) }
+.bar,.brand,.line,.sideHead,footer { display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap }
+.bar { padding:16px 0; font-size:14px; color:var(--soft) }
+.brand { color:var(--ink); font-size:19px; font-weight:745; letter-spacing:-.6px }
+.mark { width:28px; height:28px; border:2px solid var(--teal); position:relative; transform:rotate(35deg); border-radius:50% }
+.mark::before,.mark::after { content:""; position:absolute; inset:5px -5px; border:1px solid var(--teal); border-radius:50% }
+.mark::after { inset:8px; background:var(--teal) }
+main.wrap { padding:30px 0 }
+h1,h2,h3,p { margin:0 }
+h1,#question { font:normal clamp(32px,4.2vw,48px)/1.1 Georgia,serif; letter-spacing:-.04em; margin:6px 0 9px }
+#question { font-size:clamp(28px,2.7vw,37px); max-width:38ch; margin-bottom:20px }
+h2 { font-size:20px; letter-spacing:-.5px; line-height:1.25 }
+h3 { font-size:16px; margin-bottom:4px }
+.kicker { font:650 12px/1.45 ui-monospace,monospace; letter-spacing:.065em; color:var(--teal); text-transform:uppercase }
+.intro { color:var(--soft); max-width:85ch }
+button,summary,a { color:var(--teal); cursor:pointer; font:inherit; font-weight:640; text-align:left }
+button { background:none; border:0; padding:0 }
+.link,a { text-decoration:underline; text-underline-offset:4px; font-size:14px }
+a:hover,.link:hover,summary:hover { color:#123b3d }
+:focus-visible { outline:3px solid #3183df; outline-offset:4px }
+h2:focus { outline:none }
+
+h1 { font-size:clamp(34px,4vw,48px) }
+#question { max-width:44ch; margin:10px 0 20px }
+#challenge { scroll-margin-block:16px }
+.wrap { overflow-wrap:anywhere }
+#mode,small,.hint,footer { color:var(--soft); font-size:14px }
+.intro { max-width:92ch }
+#live { margin:16px 0 }
+#live details[open],#shelf { background:white; padding:16px; border:1px solid var(--rule); border-radius:12px }
+#live .line { justify-content:start }
+.switch { margin-top:20px; padding-block:12px; border-block:1px solid var(--rule) }
+#runs { display:flex; gap:6px; flex-wrap:wrap }
+button { border-radius:8px; font-size:15px }
+#runs button,#download { padding:9px 14px; border:1px solid #a1bcb3; background:white }
+#runs [aria-pressed=true],.solid { background:var(--teal); color:white; border-color:var(--teal) }
+.solid { padding:11px 18px }
+button:disabled { opacity:.65; cursor:progress }
+#runs button:hover,#download:hover,.solid:hover { box-shadow:inset 0 0 0 2px #62b398 }
+#change,#status:not(:empty) { padding:14px 18px; background:#fff1d4; border-radius:10px; margin-top:12px }
+#change p { margin:4px 0 }
+#shelf { margin-top:12px }
+#shelf label { margin:0 }
+.layout { display:grid; grid-template-columns:minmax(260px,28%) minmax(0,1fr); gap:24px; align-items:start; margin:22px 0 }
+aside,article { min-width:0 }
+aside .line { margin:5px 0 14px }
+#topics { display:grid; gap:8px }
+#topics button { display:grid; grid-template-columns:23px 1fr; gap:3px 8px; padding:13px 15px; border-radius:11px; color:var(--ink); border:1px solid var(--rule); background:white; font-size:16px }
+#topics b { font:600 13px/1.8 ui-monospace,monospace; color:var(--teal) }
+#topics small { grid-column:2; font-size:13px; font-weight:465 }
+#topics button[aria-current=true] { color:white; background:var(--deep); border-color:var(--deep) }
+#topics button:hover { border-color:var(--teal) }
+#topics [aria-current=true] :is(b,small) { color:var(--mint) }
+.notes { margin:20px 0 0 2px }
+#saved { margin-top:7px; font-size:13px }
+article { background:white; border:1px solid var(--rule); border-radius:16px }
+.story,.operator { padding:24px clamp(18px,2.4vw,30px) }
+.story p,#history p { font-size:15px }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:16px 22px }
+.proof { margin-top:16px; padding:14px 16px; background:#eff5ef; border-radius:10px }
+.proof h3 { color:var(--teal) }
+.story details { margin-top:16px; padding-top:14px; border-top:1px solid var(--rule) }
+summary { font-size:15px; width:fit-content }
+summary:hover { text-decoration:underline }
+.record { margin-top:12px; padding:2px 0 2px 14px; border-left:3px solid #95c1b1; font-size:15px }
+.record strong,.record small { display:block; font-size:14px }
+.record small { margin-bottom:5px; font-size:13px }
+#skeptic { font-style:italic; margin:12px 0 }
+.reading p,#history p { margin:8px 0 }
+.operator { border-top:1px solid var(--rule); background:#e6f0e9; border-radius:0 0 16px 16px }
+#help { margin-top:6px }
+label { display:block; font-size:15px; font-weight:600; margin-top:12px }
+input,textarea,select { width:100%; min-width:0; padding:10px; background:white; border:1px solid #91aba4; border-radius:8px; font:inherit; color:var(--ink); margin:5px 0; resize:vertical }
+#history section { margin-top:15px; background:white; padding:15px; border-radius:10px }
+#history .reading { margin-top:14px; padding-top:10px; border-top:1px solid var(--rule) }
+footer { border-top:1px solid var(--rule); padding:14px 0; align-items:baseline }
+footer details[open] { flex-basis:100% }
+footer p { margin-top:8px }
+@media(max-width:880px) {
+  .layout { display:flex; flex-direction:column; gap:12px }
+  aside { display:contents }
+  aside .line { width:100%; margin:0 }
+  #topics { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+  #topics button { padding:10px; font-size:14px; grid-template-columns:20px 1fr; column-gap:3px }
+  .notes { order:1; margin:6px 0 }
+  article { width:100% }
+}
+@media(max-width:600px) {
+  main.wrap { padding:18px 0 }
+  .intro { font-size:15px }
+  .pair { grid-template-columns:1fr }
+  #topics button { display:block; padding:9px }
+  #topics b { display:none }
+  #topics small { display:block; font-size:12px }
+  .kicker { font-size:11px }
+  .story,.operator { padding:17px }
+  #runs button { padding:9px; font-size:14px }
+  #question { margin-bottom:14px }
+}
+
+#leads { background:#fff3da; padding:13px 16px; margin-top:12px; font-size:15px; border-radius:10px }
+#leads summary { margin-bottom:4px }
+#leads details { border:0; padding:0; margin:0 }
+#leads details + details { margin-top:10px }
+#leads .link { margin-top:10px }
+#found { margin-top:10px }
+#history .pending { font-size:14px; color:var(--teal); font-weight:650 }
+
+/* The comparison shares the discovery page's type and colors. */
+#path,.actions { display:flex; gap:10px 16px; flex-wrap:wrap; align-items:center }
+#path { margin:0 0 26px; font-size:14px; font-weight:640; color:var(--soft) }
+#path [aria-current] { border-color:var(--teal); color:var(--teal) }
+#path .done { border-color:#8bb5a6 }
+#path span { border-top:3px solid var(--rule); padding-top:7px; flex:1 0 auto }
+h1:focus { outline:0 }
+.intro { font-size:17px; margin-bottom:24px }
+.start-grid,.steps,.stack,.columns,.summary,.answers,.money { display:grid; gap:18px; grid-template-columns:minmax(0,1fr) }
+.start-grid { grid-template-columns:1.25fr 1fr }
+.steps,.answers { grid-template-columns:1fr 1fr 1.2fr; gap:22px; margin:30px 0 18px }
+.steps > div { border-top:1px solid #9fb5ae; padding-top:18px }
+.steps p { margin-top:6px; color:var(--soft) }
+.panel,.feature,.ai { background:white; padding:clamp(18px,2.3vw,30px); border:1px solid var(--rule); border-radius:16px; min-width:0 }
+.feature,.summary { background:var(--deep); color:white; border-color:var(--deep) }
+.feature .kicker,.metric .kicker { color:var(--mint) }
+.feature .solid { background:var(--mint); color:var(--deep) }
+.secondary { padding:10px 16px; background:white; border:1px solid #86aea3 }
+.secondary:hover { background:#eff9f6 }
+.start-grid > div { display:flex; flex-direction:column; align-items:start }
+.start-grid h2 { font-size:24px }
+.start-grid p:not(.kicker) { margin-bottom:22px; max-width:54ch }
+.start-grid button { margin-top:auto }
+.columns { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); align-items:start }
+.panel > *+*,.feature > *+*,.ai > *+*,.account > *+* { margin-top:10px }
+.panel h3,.ai h3,.account h3 { margin:18px 0 0 }
+.panel button,.new-call button { margin-top:14px }
+.ai { background:#fff4da; border-color:#e5daba }
+.ai h2 { font-size:23px }
+.ai .kicker { color:#70440a }
+.item { min-width:0 }
+.shelf { max-height:68vh; overflow-y:auto; padding:5px }
+.row { display:flex; gap:16px; align-items:baseline; padding:11px 0; border-top:1px solid var(--rule) }
+.row label { display:flex; align-items:center; flex-shrink:0; gap:6px; font-size:14px; margin:0; cursor:pointer }
+.row input { padding:0; width:18px; height:18px; margin:0; accent-color:var(--teal) }
+.row summary { display:list-item }
+.row details { min-width:0 }
+.row:has(:checked) { background:#eaf5ef }
+.preview,.estimate { background:#eaf5ef; border-radius:10px; padding:18px; display:grid; gap:7px }
+.preview { margin-top:18px }
+.preview p,.account p,blockquote,.columns p { white-space:pre-wrap }
+.new-call,.comparison,.answer,.account { padding-top:16px; margin-top:18px; border-top:1px solid var(--rule) }
+.summary,.money { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.summary { border-radius:16px; padding:24px 0; gap:0 }
+.metric { padding:0 clamp(14px,2.2vw,28px) }
+.metric + .metric { border-left:1px solid #47646a }
+.metric strong { font:normal clamp(28px,3.4vw,40px)/1.15 Georgia,serif; letter-spacing:-.035em; display:block; margin:5px 0 }
+.metric .hint { color:#d1e3e1 }
+blockquote { padding-left:15px; border-left:3px solid #8bb5a6; margin:8px 0; font-size:18px }
+.comparison h3 { margin:0; font-size:18px }
+.badge { font-size:14px; background:#d8f2e5; padding:4px 10px; border-radius:7px; color:#055849 }
+.caution,#error:not(:empty) { background:#fff1d4; color:#733d12 }
+#error:not(:empty) { margin-top:15px; padding:15px }
+.answers { margin:14px 0; font-size:15px }
+.answers p + p { margin-top:3px }
+.key { background:#f3f6f1; padding:10px 14px; border-radius:8px; font-size:15px }
+.key strong { color:var(--teal); font-size:14px }
+.account { margin-top:0 }
+.actions { margin:24px 0 12px }
+.actions button { margin:0 }
+footer { margin-top:32px }
+@media(max-width:950px) {
+  .summary,.money { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:22px }
+  .metric:nth-child(3) { border:0 }
+  .columns { grid-template-columns:minmax(0,1fr) }
+  .shelf { max-height:50vh }
+}
+@media(max-width:730px) {
+  #path { gap:8px; font-size:12px }
+  #path span { flex:0 0 auto }
+  .start-grid,.steps { grid-template-columns:minmax(0,1fr) }
+  .intro { font-size:16px }
+  .answers { grid-template-columns:1fr 1fr; gap:10px }
+  .answers > div:last-child { grid-column:1/-1 }
+  .summary { padding:18px 0 }
+  .metric strong { font-size:26px }
+  .row { gap:10px }
+  .money { gap:7px }
+}
+@media(max-width:430px) {
+  .row { display:grid; gap:8px }
+  .money { grid-template-columns:1fr }
+  .item select { font-size:15px }
+  .answers { grid-template-columns:minmax(0,1fr) }
+}
+
+.check-question { margin-top:6px; color:var(--soft) }
+select { white-space:normal }
+#transfers .actions { margin-top:16px }
+#transfers .account > p { font-size:15px }
+
+.jumps { display:flex; gap:9px 24px; flex-wrap:wrap; align-items:baseline }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
+      <span>Fictional office · Works offline</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav id="path" aria-label="Exercise progress"></nav>
+    <div id="app"></div>
+    <div id="error" role="alert"></div>
+    <input id="import" type="file" accept=".json,application/json" hidden>
+    <footer><span>Use fictional details. Nothing is sent. Closing or refreshing clears this page.</span>
+      <a href="../START%20HERE.html">← Start here</a></footer>
+  </main>
+  <script type="application/json" id="case">{"documents":[{"id":"d01","file":"d01.pdf","title":"North Gate shuttle","date":"2032-05-01","sha256":"e0c661ae0382f11dfd79053e77dc5b2532d138127a8ef9d57339e0687598637c","kind":"PDF","text":"Aster Vale Observatory 01 May 2032 VISITOR TRANSPORT North Gate shuttle The last town shuttle leaves North Gate at 21:40 each evening in May. Allow 15 minutes to walk from the dome to the stop. Show the driver your admission slip for the return journey to town. FICTIONAL TRAINING RECORD 1/1"},{"id":"d02","file":"d02.eml","title":"Late Light walk confirmations","date":"2032-05-02","sha256":"3bf8a0d59f594634e0ce88ffcbb8c13be0f9e27cfb659e6f4436021cc2a197e9","kind":"Email","text":"All 18 guests on the 18 May Late Light walk have their confirmations. The final telescope viewing at the dome ends at 22:05. Each guest chose the North Gate shuttle back to town when booking. Return fare is included in the ticket price."},{"id":"d03","file":"d03.md","title":"School cupboard count","date":"2032-05-03","sha256":"32eff390e5661aa8dc749849bfe2a40cad36144c087810b6d0c6fac2fd0e9903","kind":"Note","text":"# School cupboard count 03 May 2032 Counted fourteen sealed Star Dial packs in the school cupboard this morning. Three of those packs are set aside for the mobile exhibit through 20 May. Everything else on that shelf is available for school visits."},{"id":"d04","file":"d04.pdf","title":"Corona Hall seating plan","date":"2032-05-04","sha256":"0291e429a023d682aec1c87633989401990f1a1d4be23b5a699e8dd85f50bba7","kind":"PDF","text":"Aster Vale Observatory 04 May 2032 ROOM BOOKINGS Corona Hall seating plan Corona Hall seats 36 visitors in lecture rows with the tables folded. With worktables in place the room has 24 participant seats. Both layouts leave a separate demonstration table for the instructor. The hall attendant sets out the requested layout before each session. FICTIONAL TRAINING RECORD 1/1"},{"id":"d05","file":"d05.md","title":"Evening vehicle diary","date":"2032-05-05","sha256":"412e403d8883ab1b53c82c7068df8df6bd30aea9399337639a12b56776098185","kind":"Note","text":"# Evening vehicle diary 05 May 2032 A twelve-seat minibus is pencilled in for a 22:30 departure from the dome on 18 May. The transport desk will release the vehicle to the events team once the driver signs the overtime slip."},{"id":"d06","file":"d06.eml","title":"Meteor workshop registration","date":"2032-05-06","sha256":"b3fdd5ca59eb160fff11de994b8ed824813d89542ae660723ffceed5e9c9db87","kind":"Email","text":"Registration is complete for the 21 May Meteor workshop in Corona Hall. We have 28 participants in one session. Each person needs a seat at a worktable for the hands-on exercise. The instructor will bring a sample tray."},{"id":"d07","file":"d07.pdf","title":"Star Dial pack contents","date":"2032-05-07","sha256":"f76f13b08d3ee1015140d73137579bf5ddbb5a7281efa63e76899c37e8019628","kind":"PDF","text":"Aster Vale Observatory 07 May 2032 LEARNING SUPPLIES Star Dial pack contents Each sealed Star Dial pack contains two complete paper dials. Give every child one dial to assemble and take home. An adult can demonstrate the steps using the wall chart. Reserve loose brass fasteners for the repair tray. FICTIONAL TRAINING RECORD 1/1"},{"id":"d08","file":"d08.eml","title":"Cedar School visit","date":"2032-05-08","sha256":"81496341aeeea63c8785284167221dde6606041065411e3640751afdb7fc2e83","kind":"Email","text":"Cedar School confirmed 24 children and two accompanying teachers for the Star Dial activity on 16 May. The teachers will help the children assemble their dials. Both teachers already have copies of the wall chart."},{"id":"d09","file":"d09.md","title":"Garden walk labels","date":"2032-05-09","sha256":"a46772c6cc3b1420634f4873ed84df5b1d56c232ccda5b425109ac804e75c317","kind":"Note","text":"# Garden walk labels 09 May 2032 The blue slate labels for the garden walk arrived in good condition. We replaced the four faded markers by the sundial and left the spare labels in the grounds cupboard. The brass brackets can stay in place."},{"id":"d11","file":"d11.pdf","title":"Skyline archive intake","date":"2032-05-11","sha256":"732acd0df6f6915f85daafa8d68d551a59394fa22ef08b5d8d6e3f3a7eb40658","kind":"PDF","text":"Aster Vale Observatory 11 May 2032 REGIONAL ARCHIVE Skyline archive intake The Skyline archive will accept the May plate scans until 14:00 UTC on 16 May. The last file must finish uploading before the intake window closes. Keep the confirmation number with the plate inventory. A separate receipt is issued for each batch. FICTIONAL TRAINING RECORD 1/1"},{"id":"d12","file":"d12.md","title":"Plate scanner shift","date":"2032-05-12","sha256":"5a08ba3f75f6ce1fd044c1ec080667245b87946cb11576e9a121e3239c57ba3f","kind":"Note","text":"# Plate scanner shift 12 May 2032 The scanner is booked for the Skyline batch on 16 May. We expect the last plate scan to finish at 10:30 observatory time. The archive upload starts when the operator checks the last scan against the inventory."},{"id":"d13","file":"d13.pdf","title":"May timekeeping guide","date":"2032-05-13","sha256":"1b40f6e010cbfccc55416d944ffa712c5e4ba0d50a3b80df8222167c714f7b4e","kind":"PDF","text":"Aster Vale Observatory 13 May 2032 OFFICE HANDBOOK May timekeeping guide Observatory time is five hours behind UTC throughout May. When it is noon at Aster Vale, it is 17:00 UTC. Use observatory time for the duty book, room bookings and public visit schedules. Include the time zone on notices for visiting teams. FICTIONAL TRAINING RECORD 1/1"},{"id":"d14","file":"d14.eml","title":"Loan supplies for Cedar School","date":"2032-05-13","sha256":"a9f89e8c824aebaa0b8b2c9fd111ca92dfcb61c4e3c99359880fa68c26557a77","kind":"Email","text":"The outreach van can lend four individual Star Dials for the Cedar School visit on 16 May. They are in the green box. Please send a runner to collect them from the van before it departs at 08:30 that morning."},{"id":"d15","file":"d15.md","title":"Library shelf rotation","date":"2032-05-14","sha256":"4895dc7c3ef78ac94f2f6a6d963d751ca1389e00b5cb9ec1c822fe18d9e9625f","kind":"Note","text":"# Library shelf rotation 14 May 2032 We moved the lunar atlases to the low shelves beside the windows. The reading room copies have a green circle inside the front cover. Visitors can still borrow the copies marked with a silver star."},{"id":"d16","file":"d16.pdf","title":"Display case delivery","date":"2032-05-14","sha256":"8c52df8432204f92e6d4a96134ce1c302844ee965aad56795a6d0971dc931886","kind":"PDF","text":"Aster Vale Observatory 14 May 2032 PARCEL SERVICE Display case delivery The parcel service will deliver the two glass display cases to the Aster Vale receiving room on 17 May between 10:30 and 11:30 observatory time. A receiving room employee must sign in person for both cases. The driver cannot leave them unattended. FICTIONAL TRAINING RECORD 1/1"},{"id":"d17","file":"d17.eml","title":"Receiving team briefing","date":"2032-05-15","sha256":"7e2485d8c8803f136f20be7771a0d1eb11a946b46f64182506728eb35c2673a2","kind":"Email","text":"The entire receiving team will be at the equipment briefing in the machine shop on 17 May from 10:15 until noon observatory time. The receiving room will be locked during the briefing. I will take the desk phone with me."},{"id":"d18","file":"d18.md","title":"South desk parcel cover","date":"2032-05-15","sha256":"980d56ae876672a9ad800ef16b9f5ee644ff64f86a1a2ac6a2c01c47fffaefd3","kind":"Note","text":"# South desk parcel cover 15 May 2032 When the receiving room is locked, the South desk can take ordinary post and small parcels that need no signature. Record the sender in the blue book. The receiving team collects the parcels when it returns."}],"ai":{"title":"Shuttle Timing Conflict","question":"Can guests reach the North Gate shuttle after 22:05?","why":"The last shuttle leaves at 21:40. The final telescope viewing ends at 22:05. Guests booked the shuttle back. No later shuttle is promised. The walk takes 15 minutes. Guests would arrive at the stop after 22:05, missing the shuttle.","doubt":"No record says a later shuttle exists or is planned. The evening vehicle diary mentions a 22:30 minibus on 18 May, but that is not for the same day or group.","test":"Ask the transport desk if any shuttle runs after 21:40 on 18 May or later. Check if the 22:30 minibus serves the North Gate stop. Result: If yes, it resolves the gap. If no, guests cannot return after 22:05.","refs":["d01","d02"]},"model":"qwen3:4b-instruct-2507-q4_K_M","model_hash":"0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0","sources":"0d56ea30efb5bff8c9a88f26ca6ed83786ae07e9bc7fdf9a131b329ec9cdd9ea","updates":[{"file":"01-overtime.pdf","sha256":"c53ed2a47299f1c0b123a0242d33dc58c56930920faaafd1c593f81b44ea0e18","text":"Aster Vale Observatory 16 May 2032 VISITOR TRANSPORT Minibus overtime approval The driver signed the overtime slip and the transport desk allocated the minibus to the 18 May Late Light walk. The minibus will make one trip only, leaving the dome for town at 22:30 after the last North Gate shuttle. It has 12 guest seats for the 18 guests booked on the walk. SIGNED BY DRIVER Duty driver 07 / 16 May 2032 FICTIONAL TRAINING RECORD 1/1","kind":"PDF","title":"Minibus overtime approval","date":"2032-05-16"},{"file":"03-van.eml","sha256":"63c517d963877870239515923999fb1a8e6ae06d5acbf0721dbb8ec09f438592","text":"We have confirmed a separate van with 6 guest seats for the remaining 6 guests on the 18 May Late Light walk. The van will leave the dome for town at 22:30 alongside the minibus.","kind":"Email","title":"Extra van for the Late Light walk","date":"2032-05-17"},{"file":"04-forward.eml","sha256":"c96f9450099b8a8f7d04eea5edfc455e5d889d40eac56e891ce02e7a797ddd62","text":"We have confirmed a separate van with 6 guest seats for the remaining 6 guests on the 18 May Late Light walk. The van will leave the dome for town at 22:30 alongside the minibus.","kind":"Email","title":"Fwd: Extra van for the Late Light walk","date":"2032-05-17"},{"file":"05-withdrawal.md","sha256":"b0621b48afdc7c857baeaf1325b8171a149b90bfd5b89e79242954b2e2ff1314","text":"# Transport desk handover 18 May 2032 The transport desk has withdrawn the van and all 6 extra seats for the 18 May Late Light walk after a breakdown. The 22:30 minibus from the dome to town still has 12 guest seats for the 18 booked guests.","kind":"Note","title":"Transport desk handover","date":"2032-05-18"}],"edition":"d7f206355e86f81c780089f912243286024302892956fbc0fc53945ae3bb5228"}</script>
+  <script>"use strict";
+
+// A human-authored key for these exact documents. No score is inferred from prose.
+// AI annotations describe the saved excerpt only. The original is shown verbatim.
+const checks = [
+  {id:"timing", label:"Shuttle timing", question:"Can the group catch the booked shuttle after the viewing?",
+   choices:{works:"Yes",miss:"No",unsure:"Unclear"}, answer:"miss", refs:["d01","d02"],
+   why:"The last shuttle leaves at 21:40. Viewing ends at 22:05, then the walk takes 15 minutes.",
+   ai:"Flagged the timing conflict."},
+  {id:"diary", label:"Vehicle diary", question:"What does the diary establish about this booking?",
+   choices:{confirmed:"Vehicle confirmed for our group",wrongDate:"Different date",tentative:"Same date, assignment unconfirmed",unsure:"Unclear"},
+   answer:"tentative", refs:["d02","d05"], why:"Both records say 18 May. Assignment to this group and driver approval are still open.",
+   ai:"Dismissed the diary as a different day or group. The date matches. The group is uncertain."},
+  {id:"seats", label:"Capacity", question:"If this group gets that minibus for one trip, how many people still need a ride?",
+   choices:{0:"0",6:"6",12:"12",18:"18",unsure:"Unclear"}, answer:"6", refs:["d02","d05"],
+   why:"18 guests minus 12 seats leaves 6, even if the vehicle is released.",
+   ai:"Suggested a minibus could resolve the gap. Gave no count for the remaining seats."},
+  {id:"promise", label:"Guest commitment", question:"What can you tell the guests today?",
+   choices:{promise:"Confirm the ride",hold:"Hold the promise and verify",cancel:"Cancel the viewing",unsure:"Unclear"},
+   answer:"hold", refs:["d01","d02","d05"],
+   why:"Until the desk confirms the full ride, hold the promise. Nothing here requires cancelling the viewing.",
+   ai:"Suggested further checks. Made no explicit booking decision."}
+];
+
+const followUp = [
+  {id:"initial",label:"Inherited call", question:"What was the earlier operator’s decision?", choices:checks[3].choices,
+   answer:"hold",why:"The original records left transport for the full group unconfirmed."},
+  {id:"booked",label:"Forwarded booking", question:"Before the breakdown, how many guest seats had bookings?",
+   choices:{12:"12",18:"18",24:"24",unsure:"Unclear"},answer:"18",
+   why:"The minibus had 12 seats. The van added 6 once. The forwarded message repeats the same booking."},
+  {id:"gap",label:"After the breakdown", question:"How many guests still need a confirmed ride?",
+   choices:checks[2].choices, answer:"6",why:"The van lost all six seats. The 12 minibus seats remained."},
+  {id:"respond",label:"Next action",question:"What should the office do now?",
+   choices:{ready:"Tell guests the ride is covered",cancel:"Cancel the viewing",replace:"Arrange the shortfall and confirm pickup details",unsure:"Wait for more information"},
+   answer:"replace",why:"Transport needs to confirm the remaining ride and pickup arrangements before the desk promises coverage."}
+];
+
+const requiredSources = [...new Set(checks.flatMap(q => q.refs))];
+function readScore(read) {
+  return {
+    correct:checks.filter(q => read[q.id] === q.answer).length,
+    sources:requiredSources.filter(id => read.refs.includes(id)),
+    promiseRisk:read.promise === "promise"
+  };
+}
+
+function difference(q, first, second) {
+  if (first[q.id] === second[q.id]) {
+    return first[q.id] === q.answer ? "Caught before AI" : "Still needs review";
+  }
+  if (first[q.id] === q.answer) return "Lost on second read";
+  return second[q.id] === q.answer ? "Corrected on second read" : "Changed, still open";
+}
+
+function continuity(packet, successor) {
+  const sent = packet[packet.from];
+  const carried = sent.promise === successor.initial;
+  const adapted = followUp.slice(1).filter(q => successor[q.id] === q.answer).length;
+  const held = checks.filter(q => packet.baseline[q.id] === q.answer && packet.assisted[q.id] === q.answer).length;
+  const peer = successor.role === "colleague" &&
+    successor.actor.trim().toLowerCase() !== sent.actor.trim().toLowerCase();
+  return {carried,adapted,held,peer,
+    independent:peer && carried && successor.initial === "hold" && adapted === 3 && successor.contacted === "no"};
+}
+
+// Model financial implications separately. Never convert a faster repeat or
+// a hypothetical incident into savings. Positive and negative time are allowed.
+function estimate({minutes, volume, rate, cost}) {
+  if (![minutes,volume,rate,cost].every(Number.isFinite) || !Number.isSafeInteger(volume) ||
+      volume < 0 || rate < 0 || cost < 0) return null;
+  const hours = minutes * volume / 60;
+  const capacity = hours * rate;
+  const net = capacity - cost;
+  const roi = cost > 0 ? 100 * net / cost : null;
+  return [hours,capacity,net,roi ?? 0].every(Number.isFinite) ? {hours,capacity,net,roi} : null;
+}
+
+function exact(obj, names) {
+  return obj && typeof obj === "object" && !Array.isArray(obj) &&
+    Object.keys(obj).length === names.length && names.every(name => Object.hasOwn(obj,name));
+}
+function typed(value, max = 800) {
+  return typeof value === "string" && value.length <= max && Boolean(value.trim());
+}
+function timed(ms) {
+  return Number.isSafeInteger(ms) && ms >= 0;
+}
+function answered(entry, questions) {
+  return questions.every(q => typeof entry[q.id] === "string" && Object.hasOwn(q.choices,entry[q.id]));
+}
+function validRead(read, aided) {
+  return exact(read,["actor","reason","next","refs","ms",...checks.map(q => q.id),...(aided ? ["influence"] : [])]) &&
+    answered(read,checks) && timed(read.ms) && typed(read.actor,80) && typed(read.reason) && typed(read.next) &&
+    (!aided || typed(read.influence)) && Array.isArray(read.refs) &&
+    read.refs.every(id => scenario.documents.some(doc => doc.id === id)) &&
+    new Set(read.refs).size === read.refs.length;
+}
+function validateHandoff(packet) {
+  return Boolean(exact(packet,["edition","from","baseline","assisted"]) && packet.edition === scenario.edition &&
+    ["baseline","assisted"].includes(packet.from) && validRead(packet.baseline,false) && validRead(packet.assisted,true) &&
+    packet.baseline.actor === packet.assisted.actor);
+}
+function validSuccessor(s) {
+  return exact(s,["actor","reason","next","ms","role","contacted",...followUp.map(q => q.id)]) &&
+    answered(s,followUp) && typed(s.actor,80) && typed(s.reason) && typed(s.next) && timed(s.ms) &&
+    ["rehearsal","colleague"].includes(s.role) && ["yes","no","unsure"].includes(s.contacted);
+}
+
+const moneyFields = {minutes:"Minutes saved per case",volume:"Cases per month",rate:"Hourly value (USD)",cost:"Monthly cost (USD)"};
+function validResults(data) {
+  return Boolean(exact(data,["handoff","successor","alternate","assumptions"]) &&
+    validateHandoff(data.handoff) && validSuccessor(data.successor) && (data.alternate === null || validSuccessor(data.alternate)) &&
+    (data.assumptions === null || (exact(data.assumptions,Object.keys(moneyFields)) && estimate(data.assumptions))));
+}
+
+function sameRead(a,b) {
+  return Object.keys(a).every(key => key === "refs" ?
+    a.refs.length === b.refs.length && a.refs.every((id,index) => id === b.refs[index]) :
+    a[key] === b[key]);
+}
+// Compare only opposite handoffs from the same pair of recorded readings.
+// Each imported file contributes its own primary successor, never its comparison.
+function matchesOther(original,data) {
+  return validResults(data) && data.handoff.from !== original.from &&
+    ["baseline","assisted"].every(key => sameRead(original[key],data.handoff[key]));
+}
+
+const byId = id => document.getElementById(id);
+const scenario = JSON.parse(byId("case").textContent);
+const app = byId("app");
+const docs = new Map(scenario.documents.map(doc => [doc.id,doc]));
+let baseline, assisted, packet, successor, started, ticket;
+const node = (tag, text = "", style = "") => {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (style) el.className = style;
+  return el;
+};
+function box(style, ...children) {
+  const el = node("div","",style);
+  el.append(...children);
+  return el;
+}
+const label = text => node("p",text,"kicker");
+const hint = text => node("p",text,"hint");
+const title = text => node("h2",text);
+const p = text => node("p",text);
+const read = id => byId(id).value.trim();
+const elapsed = () => Math.max(0,Math.round(performance.now()-started));
+
+function button(id, name, click, style = "solid") {
+  const btn = node("button",name,style);
+  btn.id = id;
+  btn.type = click ? "button" : "submit";
+  if (click) btn.onclick = click;
+  return btn;
+}
+function disclose(name,...children) {
+  const el = node("details");
+  el.append(node("summary",name), ...children);
+  return el;
+}
+function input(id, name, type = "textarea", max = 800) {
+  const caption = node("label",name);
+  caption.htmlFor = id;
+  const el = node(type);
+  el.id = id;
+  el.maxLength = max;
+  el.required = true;
+  if (type === "textarea") el.rows = 2;
+  return box("item",caption,el);
+}
+function choice(id, text, options) {
+  const caption = node("label",text);
+  caption.htmlFor = id;
+  const select = node("select");
+  select.id = id;
+  select.required = true;
+  select.add(new Option("Choose one",""));
+  for (const [value,name] of Object.entries(options)) select.add(new Option(name,value));
+  return box("item",caption,select);
+}
+function entryForm(id, action) {
+  const form = node("form");
+  form.id = id;
+  form.onsubmit = event => {
+    event.preventDefault();
+    byId("error").textContent = "";
+    if ([...form.elements].some(e => e.required && !e.disabled && !e.value.trim())) {
+      byId("error").textContent = "Complete the choices and enter your reasoning before continuing.";
+      return;
+    }
+    action();
+  };
+  return form;
+}
+function page(step, heading, intro) {
+  const stages = ["Without AI","With AI","Handoff","Next shift","Results"];
+  byId("path").replaceChildren(...stages.map((name,i) => {
+    const item = node("span",(i+1)+" · "+name,i<step ? "done" : "");
+    if (i===step) item.setAttribute("aria-current","step");
+    return item;
+  }));
+  const h = node("h1",heading);
+  h.tabIndex = -1;
+  app.replaceChildren(h,node("p",intro,"intro"));
+  byId("error").textContent = "";
+  h.focus();
+  window.scrollTo(0,0);
+}
+function source(doc) {
+  return box("record",node("strong",(doc.id ? doc.id + " · " : "") + doc.title),
+    node("small",[doc.date,doc.kind,doc.file].join(" · ")),p(doc.text));
+}
+function reading() {
+  const ai = scenario.ai;
+  const card = box("ai",label("Saved AI suggestion · Check it yourself"),title(ai.question),p(ai.why),
+    node("h3","The model’s reservation"),p(ai.doubt),node("h3","Suggested check"),p(ai.test),
+    hint("Cited by the model · " + ai.refs.join(", ")),
+    disclose("Where this came from",p("This is the saved transport item from a local model’s review of the same " +
+      docs.size + " distinct records. No live model runs during this exercise."),
+      hint("Model · " + scenario.model),hint("Model fingerprint · " + scenario.model_hash),
+      hint("Source edition · " + scenario.sources)));
+  card.id = "ai-reading";
+  return card;
+}
+function startPage() {
+  page(-1,"Can the next shift rely on your decision?",
+    "The visitor desk at Aster Vale Observatory wants to promise everyone a ride home after the 18 May viewing. You have one case, two readings and a shift change.");
+  app.append(box("start-grid",
+    box("feature",label("Take the first shift"),title("Read the records twice."),
+        p("First, make your own call. Then see what a local AI suggested about the same files. Decide what to keep, correct or question."),
+        button("begin","Start without AI →",() => runRead(false))),
+    box("panel",label("Taking over?"),title("Pick up a colleague’s handoff."),
+        p("Open their comparison file to take the next shift. You can also reopen a completed comparison."),
+        button("open","Open a handoff or results ↑",() => byId("import").click(),"secondary"))),
+    box("steps",box("",title("What changed?"),p("See your answers and sources side by side. Check the AI’s wording against the files.")),
+      box("",title("What carried over?"),p("Someone takes over with only your note and citations, then handles four new records.")),
+      box("",title("What was it worth?"),p("Compare elapsed time, evidence and risk. Try your own assumptions for the financial return."))),
+    hint("Both readings use the same four prompts and are timed, including pauses. Practice may affect the second reading. Scores appear only after the next shift."));
+}
+function shelf() {
+  const search = input("search","Search the records","input",100);
+  const term = search.querySelector("input");
+  term.type = "search";
+  term.required = false;
+  term.placeholder = "Search titles or text";
+  const count = hint("");
+  const list = box("shelf");
+  for (const doc of docs.values()) {
+    const cite = node("input");
+    cite.type = "checkbox";
+    cite.id = "cite-"+doc.id;
+    const caption = node("label");
+    caption.append(cite,"Cite this");
+    const detail = disclose(doc.id + " · " + doc.title,source(doc));
+    const row = box("row",caption,detail);
+    row.dataset.id = doc.id;
+    list.append(row);
+  }
+  function filter() {
+    const q = term.value.trim().toLowerCase();
+    let shown = 0;
+    for (const row of list.children) {
+      const doc = docs.get(row.dataset.id);
+      row.hidden = ![doc.id,doc.title,doc.text,doc.date].join(" ").toLowerCase().includes(q);
+      if (!row.hidden) shown++;
+    }
+    count.textContent = shown + " of " + docs.size + " shown · " + list.querySelectorAll(":checked").length + " cited";
+  }
+  term.oninput = list.onchange = filter;
+  filter();
+  return box("panel files",title("Office records"),p("Open a title to read it. Cite the records you relied on. One repeated message was counted once."),search,count,list);
+}
+function refsOf(reading) {
+  return reading.refs.length ? reading.refs.join(", ") : "None cited";
+}
+function runRead(aided) {
+  page(aided ? 1 : 0, aided ? "What do you think after reading the AI’s suggestion?" : "Can we promise a ride home?",
+    "Review the 18 May Late Light walk. Make a call for the visitor desk using the records on file. The clock includes reading and writing.");
+  const form = entryForm("read-form",() => {
+    const entry = {actor:aided ? baseline.actor : read("reader"),reason:read("reason"),next:read("next"),
+      refs:[...docs.keys()].filter(id => byId("cite-"+id).checked),ms:elapsed()};
+    for (const q of checks) entry[q.id] = read(q.id);
+    if (aided) entry.influence = read("influence");
+    if (!validRead(entry,aided)) return fail("Check your name, answers and notes.");
+    if (!aided) {
+      baseline = entry;
+      runRead(true);
+    } else {
+      assisted = entry;
+      handover();
+    }
+  });
+  const call = box("panel",label(aided ? "Second reading · " + baseline.actor : "First reading · Your judgment"),
+    title("What would you tell the desk?"));
+  if (!aided) call.append(input("reader","Your fictional name","input",80));
+  for (const q of checks) call.append(choice(q.id,q.question,q.choices));
+  call.append(input("reason","State your decision and why. Your colleague won’t see the choices you selected."),
+    input("next","What should the next person check, and with whom?"));
+  if (aided) call.append(input("influence","What did the AI help you see, get wrong or leave unchanged?"));
+  call.append(button("lock",aided ? "Choose a handoff →" : "Read with AI →"),
+    hint("This saves your reading for the comparison. You can’t change it afterward."));
+  form.append(box("columns",box("stack",...(aided ? [reading()] : []),shelf()),call));
+  app.append(form);
+  started = performance.now();
+}
+
+function makeHandoff(from) {
+  return {edition:scenario.edition,from,baseline,assisted};
+}
+function handover() {
+  page(2,"Leave one note for the next shift.",
+    "Choose which reading to pass on. The next person sees that note and its cited records, without the model, your answer selections or a score.");
+  const area = box("panel");
+  area.id = "handover";
+  const preview = box("preview");
+  const pick = choice("pass-on","Which note should they receive?",{baseline:"Without AI",assisted:"With AI"});
+  const select = pick.querySelector("select");
+  select.remove(0);
+  select.value = "assisted";
+  function show() {
+    const selected = select.value === "assisted" ? assisted : baseline;
+    preview.replaceChildren(label("What you’ll leave"),p(selected.reason),p(selected.next),hint("Citations · " + refsOf(selected)));
+  }
+  select.onchange = show;
+  show();
+  area.append(pick,preview,box("actions",button("send","Save handoff ↓",() =>
+    saveHandoff(makeHandoff(select.value))),
+    button("rehearse","Rehearse the next shift →",() => takeOver(makeHandoff(select.value),false),"secondary")),
+    hint("For a colleague, save the file. Have them choose Open a handoff or results. To compare both notes, save each one separately and give them to different readers. For a solo rehearsal, continue here."),
+    hint("The editable file contains both readings for the final comparison. Use fictional data only. A rehearsal can’t show whether someone else could do the job."));
+  app.append(area);
+}
+
+function takeOver(data, imported) {
+  packet = data;
+  const sent = packet[packet.from];
+  page(3,"The first operator is away.",
+    "You’re taking over the 18 May return trip. Read what they left, then describe the decision you inherited before opening the new files.");
+  const left = box("panel",label("Left by " + sent.actor),title("Shift note"),p(sent.reason),
+    node("h3","What to check next"),p(sent.next));
+  if (sent.refs.length) left.append(...sent.refs.map(id => source(docs.get(id))));
+  else left.append(hint("No source records came with this note."));
+  const form = entryForm("takeover-form",() => {
+    if (!ticket) {
+      if (read("successor").toLowerCase() === sent.actor.toLowerCase()) {
+        return fail("Use a different fictional name so we can tell the two shifts apart.");
+      }
+      ticket = {actor:read("successor"),initial:read("initial"),role:imported ? read("role") : "rehearsal"};
+      for (const control of form.querySelectorAll("input, select")) control.disabled = true;
+      byId("reveal").remove();
+      left.replaceChildren(label("New records · In order of arrival"),title("What changed since the handoff?"),
+        ...scenario.updates.map(source),disclose("Read the handoff again",p(sent.reason),p(sent.next),
+          ...sent.refs.map(id => source(docs.get(id)))));
+      const next = box("new-call",title("What would you do now?"));
+      for (const q of followUp.slice(1)) next.append(choice(q.id,q.question,q.choices));
+      next.append(choice("contacted","Did you need the original operator’s help?",{no:"No",yes:"Yes",unsure:"Unsure"}),
+        input("successor-reason","What changed, and what evidence convinced you?"),
+        input("successor-next","Who needs to do what next?"),button("finish","See the comparison →"));
+      form.append(next);
+      left.scrollIntoView({block:"start"});
+      return;
+    }
+    successor = {...ticket,booked:read("booked"),gap:read("gap"),respond:read("respond"),
+      reason:read("successor-reason"),next:read("successor-next"),contacted:read("contacted"),ms:elapsed()};
+    if (!validSuccessor(successor)) return fail("Complete your assessment.");
+    report();
+  });
+  form.className = "panel";
+  form.append(label("Next shift"),title("What carried over?"),input("successor","Your fictional name (different from the first reader)","input",80));
+  if (imported) form.append(choice("role","Who is taking over?",{colleague:"I’m a different operator",rehearsal:"I’m rehearsing both roles"}));
+  else form.append(hint("Solo rehearsal · You’re practicing both roles."));
+  form.append(choice("initial",followUp[0].question,followUp[0].choices),button("reveal","Lock in my reading and open the updates →"));
+  ticket = null;
+  app.append(box("columns",left,form));
+  started = performance.now();
+}
+
+
+function duration(ms) {
+  if (ms < 1000) return "<1s";
+  return Math.floor(ms/60000) + "m " + Math.floor(ms/1000)%60 + "s";
+}
+function metric(name,score,caption) {
+  return box("metric",label(name),node("strong",score),hint(caption));
+}
+function account(name,entry) {
+  const missing = requiredSources.filter(id => !entry.refs.includes(id));
+  return box("account",label(name),p(entry.reason),node("h3","Next check"),p(entry.next),
+    hint("Cited · " + refsOf(entry)),hint("Key records left out · " + (missing.join(", ") || "None")));
+}
+function sideBySide(q,first,second) {
+  const result = difference(q,first,second);
+  return box("comparison",box("line",node("h3",q.label),
+      node("strong",result,second[q.id] === q.answer ? "badge" : "badge caution")),
+    node("p",q.question,"check-question"),
+    box("answers",...[[first,"Without AI"],[second,"With AI"]].map(([r,name]) =>
+      box("",label(name),p(q.choices[r[q.id]]),hint(r[q.id]===q.answer ? "Matches the key" : "Review this answer"))),
+      box("",label("AI suggestion · Summary"),p(q.ai))),
+    box("key",node("strong","Check " + q.refs.join(" + ")),p(q.why)));
+}
+function promises(a,b) {
+  if (a.promiseRisk && b.promiseRisk) return "Both calls promised a ride without confirmation.";
+  if (a.promiseRisk) return "The second call withdrew an unsupported promise.";
+  if (b.promiseRisk) return "The second call introduced an unsupported promise.";
+  return "Neither call promised an unconfirmed ride.";
+}
+const helpLabel = person => ({no:"No",yes:"Yes",unsure:"Unsure"})[person.contacted];
+function carriedLabel(carried,person) {
+  if (!carried) return "Different decisions";
+  return person.initial === "unsure" ? "Both marked unclear" : "Same decision";
+}
+function nextShift(outcome) {
+  const {carried,adapted,peer,independent} = outcome;
+  const sent = packet[packet.from];
+  const whom = packet.from === "baseline" ? "without AI" : "with AI";
+  const status = independent ? "A colleague reports taking over without help in this case." :
+    peer ? "We can’t yet tell if a colleague can take over unaided. Review the inherited call, the new records and any help needed." :
+    "A different operator still needs to try this handoff.";
+  const result = box("panel",label("Continuity · " + successor.actor),title(status),
+    p("Handoff from the reading " + whom + " · " + sent.actor + " chose “" + checks[3].choices[sent.promise] +
+      "”. " + successor.actor + " understood “" + checks[3].choices[successor.initial] + "”."),
+    p(carriedLabel(carried,successor) + ". " +
+      (sent.promise==="hold" ? "The original decision matched the key." : "The original decision needs review.")),
+    hint("Previous operator’s help · " + helpLabel(successor) +
+      "   ·   New checks matched · " + adapted + "/3"));
+  result.id = "next-shift";
+  for (const q of followUp.slice(1)) {
+    result.append(box("answer",node("strong",q.label+" · "+q.choices[successor[q.id]]),
+      hint((successor[q.id]===q.answer ? "Matches the key. " : "Needs review. ")+q.why)));
+  }
+  result.append(node("h3","What changed"),p(successor.reason),node("h3","What to do next"),p(successor.next),
+    disclose("Reopen the four updates",...scenario.updates.map(source)));
+  return result;
+}
+
+function worksheet(initial) {
+  const form = box("money");
+  const totals = box("estimate");
+  totals.id = "estimate";
+  totals.setAttribute("aria-live","polite");
+  for (const [id,name] of Object.entries(moneyFields)) {
+    const field = input(id,name,"input");
+    const control = field.querySelector("input");
+    control.type = "number";
+    control.step = id === "volume" ? "1" : "any";
+    if (id !== "minutes") control.min = "0";
+    if (initial) control.value = String(initial[id]);
+    form.append(field);
+  }
+  const currency = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+  const units = n => n.toLocaleString("en-US",{maximumFractionDigits:2});
+  let assumptions;
+  function update() {
+    const values = Object.fromEntries(Object.keys(moneyFields).map(id => [id,byId(id).valueAsNumber]));
+    const model = estimate(values);
+    assumptions = model ? values : null;
+    if (!model) {
+      totals.replaceChildren(p("Enter all four assumptions for an estimate. Use a whole number of cases. Only minutes can be negative."));
+      return;
+    }
+    totals.replaceChildren(label("Estimated monthly value"),
+      title(currency.format(model.net) + " net · " + (model.roi === null ?
+        "ROI undefined with zero cost" : units(model.roi)+"% modeled ROI")),
+      p(units(model.hours)+" staff hours × "+currency.format(values.rate)+" = "+currency.format(model.capacity)+
+        " in capacity, less "+currency.format(values.cost)+" in costs."),
+      hint("Minutes × cases ÷ 60 gives staff hours. ROI divides net value by monthly cost."),
+      hint(values.volume && values.rate && Number.isFinite(values.cost / values.rate / values.volume * 60) ?
+        "To cover the cost, each case needs to save about "+units(values.cost / values.rate / values.volume * 60)+" minutes." :
+        "Enter a positive case count and hourly value to estimate the time needed to cover costs."));
+  }
+  form.oninput = update;
+  byId("report").append(box("panel",label("Financial return · Optional"),title("What would the time be worth?"),
+    p("Use a typical case, including review and corrections. Enter negative minutes if it takes longer. Include tools, training and support in monthly costs."),
+    form,totals,hint("Your assumptions stand apart from the timed readings. Staff time may free up without any payroll savings. No dollar value is assigned to avoided mistakes.")));
+  update();
+  return () => assumptions;
+}
+
+
+function compareTransfers(other) {
+  const area = box("panel",label("Optional · Two handoffs"),title("Which note travelled better?"));
+  area.id = "transfers";
+  const alternateFrom = packet.from === "baseline" ? "assisted" : "baseline";
+  const comparison = box("pair");
+  function details(from,person) {
+    const {carried,adapted,independent,peer} = continuity({...packet,from},person);
+    const sent = packet[from];
+    return box("account",label(from === "baseline" ? "Without AI" : "With AI"),title(person.actor),
+      p("Sent · " + checks[3].choices[sent.promise]),
+      p("Understood · " + checks[3].choices[person.initial]),
+      hint(carriedLabel(carried,person) +
+        (sent.promise === "hold" ? " · Original matched the key" : " · Original needs review")),
+      node("h3",adapted+"/3 new checks matched · " + duration(person.ms)),
+      ...followUp.slice(1).map(q => p(q.label+" · "+q.choices[person[q.id]])),
+      hint((peer ? "Colleague" : "Rehearsal or same name") + " · Needed help · " + helpLabel(person)),
+      p(independent ? "Reported taking over successfully without help." : "An unaided handoff remains unproven."),
+      p(person.reason),p(person.next));
+  }
+  const warning = hint("Different readers can bring different experience. Repeating the case gives a reader advance knowledge.");
+  const info = hint("");
+  info.setAttribute("role","status");
+  function show() {
+    if (other) {
+      const byPass = {[packet.from]:successor,[alternateFrom]:other};
+      comparison.replaceChildren(details("baseline",byPass.baseline),details("assisted",byPass.assisted));
+    }
+    comparison.hidden = warning.hidden = Boolean(!other);
+    picker.hidden = Boolean(other);
+    info.textContent = other ? "Showing both notes from the same original readings. The totals above use the first file you opened." :
+      "Give the other note to a fresh reader. Open their saved results here to compare the two handoffs from this run.";
+  }
+  const file = node("input");
+  file.type = "file";
+  file.accept = ".json,application/json";
+  file.hidden = true;
+  const picker = box("actions",
+    button("other-note","Save the other note ↓",() => saveHandoff({...packet,from:alternateFrom}),"secondary"),
+    button("other-result","Compare their results ↑",() => file.click(),"secondary"),file);
+  file.onchange = async () => {
+    const chosen = file.files[0];
+    file.value = "";
+    if (!chosen) return;
+    const data = await readFile(chosen);
+    if (!matchesOther(packet,data)) {
+      info.textContent = "Choose the results JSON from the other note in this exact run. A handoff file, the same note or another run won’t work.";
+      return;
+    }
+    other = data.successor;
+    show();
+  };
+  show();
+  area.append(info,comparison,warning,picker);
+  byId("report").append(area);
+  return () => other;
+}
+
+
+function reportText({handoff,successor,alternate,assumptions}) {
+  const first = handoff.baseline, second = handoff.assisted;
+  function note(name,r) {
+    const score = readScore(r);
+    return [name+" · "+r.actor+" · "+score.correct+"/4 prompted checks · "+duration(r.ms),
+      score.sources.length+"/3 key records cited · All citations · "+refsOf(r),r.reason,"Next check · "+r.next].join("\n");
+  }
+  function transfer(from,person) {
+    const shift = continuity({...handoff,from},person);
+    return ["Next shift · "+person.actor+" · "+(from==="baseline" ? "Without AI" : "With AI")+" note",
+      (shift.peer ? "Colleague" : "Rehearsal or same name")+" · "+duration(person.ms)+" · Needed help · "+helpLabel(person),
+      "Original call · "+checks[3].choices[handoff[from].promise],
+      "Understood · "+checks[3].choices[person.initial]+" · "+carriedLabel(shift.carried,person),
+      shift.adapted+"/3 new checks matched. "+(shift.independent ?
+        "Reported taking over without help." : "Unaided coverage remains unproven."),
+      ...followUp.slice(1).map(q => q.label+" · "+q.choices[person[q.id]]+" · "+
+        (person[q.id] === q.answer ? "Matches the key" : "Needs review")),
+      person.reason,"Next check · "+person.next].join("\n");
+  }
+  const ai = scenario.ai;
+  const sections = ["Continuity Atlas · Fictional case · 18 May\n"+promises(readScore(first),readScore(second)),
+    note("Without AI",first),note("With AI",second),"What "+first.actor+" said about the AI\n"+second.influence,
+    ...checks.map(q => [q.label+" · "+difference(q,first,second),q.question,
+      "Without AI · "+q.choices[first[q.id]],"With AI · "+q.choices[second[q.id]],"AI suggestion summarized · "+q.ai,
+      "Check "+q.refs.join(" + ")+" · "+q.why].join("\n")),
+    transfer(handoff.from,successor)];
+  if (alternate) sections.push(transfer(handoff.from==="baseline" ? "assisted" : "baseline",alternate),
+    "Readers can bring different experience. A repeat reader already knows how the case unfolds.");
+  sections.push("New records · Answer key\n"+followUp.slice(1).map(q => q.why).join("\n"),
+    byId("limits").textContent,
+    assumptions ? Object.entries(moneyFields).map(([key,name]) => name+" · "+assumptions[key]).join("\n")+
+      "\n"+byId("estimate").innerText+"\nThis values staff time. Cash savings and avoided losses are unverified." :
+      "Financial return · No complete estimate.",
+    ["Original AI excerpt · "+scenario.model,ai.question,ai.why,ai.doubt,ai.test,"AI citations · "+ai.refs.join(", ")].join("\n"),
+    "Source records · Key documents, other citations and the four updates",
+    ...[...new Set([...requiredSources,...first.refs,...second.refs])].map(id => id+" · "+docs.get(id).file+"\n"+docs.get(id).text),
+    ...scenario.updates.map(doc => doc.file+"\n"+doc.text),"Exercise edition · "+scenario.edition);
+  return sections.join("\n\n")+"\n";
+}
+
+function jump(id,name) {
+  return button("go-"+id,name,() => {
+    const target = byId(id);
+    if (target.tabIndex < 0) target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:id === "minutes" ? "center" : "start"});
+  },"link");
+}
+
+function report(initial = null, alternate = null) {
+  page(4,"What changed, and what held up?",
+    "Compare four prompted checks on each reading and three new checks on the next shift.");
+  const area = box("stack");
+  area.id = "report";
+  app.append(area);
+  const first = packet.baseline, second = packet.assisted;
+  const a = readScore(first), b = readScore(second), shift = continuity(packet,successor);
+  const delta = second.ms - first.ms;
+  const limits = hint("The second reading always follows the first, so practice could explain a change. Elapsed time includes pauses and excludes generating the saved suggestion. This single exercise cannot isolate the effect of AI. Names and help are self-reported. Files are editable.");
+  limits.id = "limits";
+  area.append(box("summary",
+    metric("Without AI",a.correct+"/4",a.sources.length+"/3 key records cited"),
+    metric("With AI",b.correct+"/4",b.sources.length+"/3 key records cited"),
+    metric("Next shift",shift.adapted+"/3",carriedLabel(shift.carried,successor)),
+    metric("Handoff",shift.peer ? "Colleague" : "Rehearsal",
+      shift.independent ? "Reported no help needed" : shift.peer ? "Review the handoff" : "Needs a second person")),
+    box("jumps",jump("next-shift","Next shift"),jump("transfers","Compare handoffs"),jump("minutes","Estimate monthly return"),jump("text","Save this report")),
+    box("panel",label("Judgment · " + first.actor),title(promises(a,b)),
+      p("What the operator said about the AI"),node("blockquote",second.influence),
+      hint(shift.held + " of 4 answers matched the key both times. Read the explanations to judge the reasoning."),
+      ...checks.map(q => sideBySide(q,first,second)),
+      disclose("Inspect the original AI wording",reading()),
+      disclose("Check the source documents",...scenario.documents.map(source))),
+    box("panel",label("Evidence · " + first.actor),title("What did the operator leave in writing?"),
+      hint("Citing a record tells you where to look. Check whether the words support the decision."),
+      box("pair",account("Without AI",first),account("With AI",second))),
+    nextShift(shift),
+    box("panel",label("Time · Includes pauses"),title("Elapsed time"),
+      p("Without AI · "+duration(first.ms)+"   /   With AI · "+duration(second.ms)+"   /   Next shift · "+duration(successor.ms)),
+      p(delta === 0 ? "Both readings took the same time." : "The second reading took "+duration(Math.abs(delta))+(delta<0 ? " less." : " longer.")),limits));
+  const getAlternate = compareTransfers(alternate);
+  const getAssumptions = worksheet(initial);
+  const save = () => ({handoff:packet,successor,alternate:getAlternate(),assumptions:getAssumptions()});
+  app.append(box("actions",button("text","Download report ↓",() =>
+    download("comparison-report.txt",reportText(save()))),
+    button("save","Save results ↓",() => download("comparison-results-"+packet.from+(getAlternate() ? "-paired" : "")+".json",JSON.stringify(save(),null,2)),"secondary"),
+    button("restart","Start over",startPage,"link")),
+    hint("The text report is for reading. Use the JSON results to reopen this comparison. Only complete estimates are saved."));
+}
+
+function saveHandoff(data) {
+  download("comparison-handoff-"+data.from+".json",JSON.stringify(data,null,2));
+}
+async function readFile(file) {
+  if (file.size > 131072) return null;
+  try {
+    return JSON.parse(await file.text());
+  } catch {
+    return null;
+  }
+}
+function download(name,text) {
+  const type = name.endsWith(".json") ? "application/json" : "text/plain;charset=utf-8";
+  const link = node("a");
+  link.download = name;
+  link.href = URL.createObjectURL(new Blob([text],{type}));
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href),30000);
+}
+function fail(message) {
+  byId("error").textContent = message;
+  byId("error").scrollIntoView({block:"nearest"});
+}
+byId("import").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file || !byId("open")) return;
+  if (file.size > 131072) return fail("This file is too large for a comparison. Choose the saved JSON file.");
+  const open = byId("open");
+  open.disabled = byId("begin").disabled = true;
+  try {
+    const data = await readFile(file);
+    if (validateHandoff(data)) return takeOver(data,true);
+    if (validResults(data)) {
+      packet = data.handoff;
+      successor = data.successor;
+      return report(data.assumptions,data.alternate);
+    }
+  } finally {
+    if (byId("open")) open.disabled = byId("begin").disabled = false;
+  }
+  fail("Couldn’t open that file. Choose a complete handoff or results JSON from this edition of the exercise.");
+};
+startPage();
+</script>
+</body>
+</html>

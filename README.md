@@ -10,13 +10,30 @@ This early [MIT-licensed](LICENSE) project shows how I work. I like starting alo
 
 ## Start here · One minute
 
-1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the five exercises.
+1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the six exercises.
 2. **Extract the whole ZIP.** On Windows, right-click and choose **Extract All**. On a Mac, double-click the ZIP. On Linux, choose **Extract Here** in your file manager.
-3. **Open the extracted folder and double-click `START HERE.html`.** Choose a web browser if prompted. All five examples work offline with JavaScript enabled. You can leave the rest of the files alone.
+3. **Open the extracted folder and double-click `START HERE.html`.** Choose a web browser if prompted. All six examples work offline with JavaScript enabled. You can leave the rest of the files alone.
 
 Choose **Read the dated records**. Decide what you would tell your coworker before you click **Show the sample reply**. Then check whether the reply names someone who *can* approve the request or gives permission for *this* delivery.
 
 ![Opening question with the records on file and a button to reveal the contracts desk’s reply](docs/welcome.png)
+
+## Did AI help, and could someone else take over?
+
+Try **Compare with and without AI** before reading the rest of the examples. An observatory needs a ride home for its guests. Read the office records and decide what you can promise. Then open a saved suggestion from a local AI. You get the same files and the same questions. What would you change?
+
+Pass either note to someone else. They tell you what they understood before four more records arrive. Can they make the next call without you? Try both roles yourself or give a different note to each of two colleagues.
+
+The [comparison guide](docs/comparison.md) shows how to spot a correction, a lost insight or a risky promise. The report also compares sources, time and handoffs. Enter your own costs to see how much time you would have to save to break even. Repeating a case can make it easier, so the timer stays separate from that estimate.
+
+<details>
+<summary>See a worked example after trying it yourself</summary>
+
+This is an illustrated rehearsal with scripted answers. The two readings earned different scores and reached the same decision about the guests.
+
+![Example comparison of two readings with the saved AI suggestion and a solo handoff](docs/comparison.png)
+
+</details>
 
 ## Take over a decision someone else made
 
@@ -134,7 +151,7 @@ A person, a script or a permitted AI tool can return a finding through the same 
 | --- | --- |
 | `python3 start.py --tour` | Read a complete exchange in the terminal. |
 | `python3 run.py` | In `build`, inspect the two browser exercises, shift instructions, task spreadsheet and approved update. |
-| `python3 ci/package.py --target office` | Build the browser-only ZIP from the five bundled pages and the license. |
+| `python3 ci/package.py --target office` | Build the browser-only ZIP from the six bundled pages and the license. |
 | `python3 start.py --inbox arrivals` | Check the six incoming example files in one batch. Open **Review new records**. |
 | `python3 discovery.py` | Verify the 18 original files and the six PDF transcripts against the file list. |
 | `python3 validate.py` | Check the five files at four times, with and without the lead. |

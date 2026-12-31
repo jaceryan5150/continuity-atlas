@@ -75,6 +75,12 @@ The [follow-up exercise](changes.md) starts with the original five questions and
 
 The [local journal](../tracking.py) appends files, judgments, challenges, questions and manual links under the selected folder and sample edition. Incoming files are identified by content hash. A call refers to the log entries reviewed with it. If another tab records a change before the call is committed, the server refuses the stale write and keeps the new evidence.
 
+## Compare the human decisions
+
+The [comparison exercise](comparison.md) keeps the first and second reading separate. The [builder](../evaluation.py) checks the distinct documents, saved suggestion and four later records against the reviewed versions. The [answer key](../web/value.js) and inputs determine which handoffs can be reopened together. Results are recalculated from the saved choices. Files are editable and the exercise cannot authenticate participants.
+
+The reader picks a note to send. A successor describes the inherited call before opening the updates. Understanding the note, inheriting a supported call, correctly adapting and doing so without the previous operator’s help are different checks. An optional second results file compares both notes from the same two readings. The financial model accepts user assumptions only.
+
 ## Implementation plan
 
 **Working today.** A single command validates the three synthetic manifests, replays the event log, derives the graph for two staffing scenarios, and emits the operator and bulletin files. The reference exercise has one release goal. It models prerequisites and demonstrated cover at the level of a single action.
@@ -89,4 +95,4 @@ The next increments each test a different operating assumption. They are proposa
 | 4 | A synthetic publisher and a separate read-only viewer | Match a complete release to its manifest. Simulate a sleeping producer, a partial transfer and a restart. Alert on source age, serve the last good edition and rehearse rollback. |
 | 5 | An independent portfolio review | Reproduce the output from a fresh clone, inspect every tracked file and image, confirm all examples are invented, and review the claims and access setting before any public release. |
 
-All five examples work offline. Only a new Discovery reading needs a local model.
+All six examples work offline. Only a new Discovery reading needs a local model.

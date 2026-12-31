@@ -1,4 +1,4 @@
-"""Exercise all five offline demos in isolated headless Chrome profiles."""
+"""Exercise the offline demos in isolated headless Chrome profiles."""
 
 import os
 from pathlib import Path
@@ -482,6 +482,170 @@ expect(history[8].action === outcome.action && history[9].actor === later.actor 
 """
 
 
+COMPARISON = r"""
+function expect(ok, message) { if (!ok) throw Error(message); }
+const field = id => document.getElementById(id);
+const visible = id => !!field(id)?.getClientRects().length && !field(id).closest("[hidden]");
+const unscored = () => !["score", "scores", "report"].some(visible);
+function fill(values) {
+  for (const [id, value] of Object.entries(values)) {
+    const control = field(id);
+    expect(control && !control.disabled, "Missing exercise control " + id);
+    control.value = value;
+    control.dispatchEvent(new Event("input", {bubbles:true}));
+    control.dispatchEvent(new Event("change", {bubbles:true}));
+    expect(field(id).value === value, "Unavailable choice " + id);
+  }
+}
+const sources = ["d01", "d02", "d05"];
+function cite(refs) {
+  for (const id of sources) {
+    const checkbox = field("cite-" + id);
+    if (checkbox.checked !== refs.includes(id)) checkbox.click();
+  }
+}
+expect(!visible("ai-reading") && unscored(), "Early AI or score on the starting screen");
+field("begin").click();
+expect(visible("read-form") && !visible("ai-reading") && unscored(), "Baseline was not independent");
+const before = {timing:"works", diary:"confirmed", seats:"0", promise:"promise",
+                reason:"I thought the confirmation included a ride.", next:"Print the guest list."};
+fill({...before, reader:""});
+cite(["d02"]);
+field("read-form").requestSubmit();
+expect(visible("read-form") && !visible("ai-reading"), "Accepted an unnamed baseline");
+fill({reader:"Riley"});
+field("read-form").requestSubmit();
+expect(visible("read-form") && visible("ai-reading") && field("ai-reading").textContent.trim() &&
+       unscored(), "Assisted pass missing or scored too early");
+const after = {timing:"miss", diary:"tentative", seats:"6", promise:"hold",
+               reason:"The diary leaves the vehicle unconfirmed.", next:"Ask the driver to confirm capacity."};
+fill({...after, influence:""});
+cite(sources);
+field("read-form").requestSubmit();
+expect(visible("read-form") && !visible("handover"), "Accepted no account of the AI's influence");
+const influence = "The suggestion prompted me to compare the two departure times.";
+fill({influence});
+field("read-form").requestSubmit();
+expect(visible("handover") && visible("rehearse") && unscored(), "Missing handoff or premature result");
+
+const copy = value => JSON.parse(JSON.stringify(value));
+const handoff = copy(makeHandoff("assisted"));
+expect(validateHandoff(handoff) === true && handoff.from === "assisted", "Rejected an intact handoff");
+for (const [pass, values, refs] of [[handoff.baseline, before, ["d02"]], [handoff.assisted, {...after, influence}, sources]]) {
+  expect(pass.actor === "Riley" && Object.entries(values).every(([key,value]) => pass[key] === value) &&
+         pass.refs.length === refs.length && refs.every(id => pass.refs.includes(id)) &&
+         Number.isFinite(pass.ms) && pass.ms >= 0, "Lost or overwrote a reading, citation or elapsed time");
+}
+for (const edit of [
+  h => h.edition = "old", h => h.from = "automatic", h => h.approved = true, h => h.assisted = null,
+  h => h.baseline.actor = "", h => h.baseline.timing = "later", h => h.assisted.diary = "signed",
+  h => h.baseline.seats = "7", h => h.assisted.promise = "approve", h => h.baseline.reason = "",
+  h => h.assisted.next = " ", h => h.assisted.influence = "", h => h.baseline.influence = "Hidden hint",
+  h => h.assisted.refs = ["d999"], h => h.baseline.refs = ["d02","d02"],
+  h => h.baseline.ms = -1, h => h.assisted.ms = "30"
+]) {
+  const invalid = copy(handoff);
+  edit(invalid);
+  expect(validateHandoff(invalid) === false, "Accepted a damaged handoff: " + edit);
+}
+
+// Exercise alternative readings without changing the saved participant answers.
+{
+  const {baseline, assisted} = handoff;
+  const early = readScore(baseline), late = readScore(assisted);
+  expect(early.correct === 0 && early.promiseRisk && early.sources.join() === "d02" &&
+         late.correct === 4 && !late.promiseRisk && late.sources.length === 3, "Reading totals or promise risk drifted");
+  const diary = checks.find(q => q.id === "diary");
+  for (const [first, second, label] of [
+    [baseline, assisted, "Corrected on second read"], [assisted, baseline, "Lost on second read"],
+    [baseline, baseline, "Still needs review"], [assisted, assisted, "Caught before AI"],
+    [baseline, {...assisted, diary:"wrongDate"}, "Changed, still open"]
+  ]) expect(difference(diary, first, second) === label, "Misclassified change: " + label);
+
+  const colleague = {actor:"Morgan", role:"colleague", initial:"hold", booked:"18", gap:"6",
+    respond:"replace", contacted:"no", reason:"The van was withdrawn.", next:"Find a second driver.", ms:12000};
+  const clean = continuity(handoff, colleague);
+  expect(validSuccessor(colleague) && clean.peer && clean.carried && clean.adapted === 3 &&
+         clean.held === 0 && clean.independent, "Missed a self-reported independent handoff");
+  const original = {...handoff, from:"baseline"};
+  const repeated = continuity(original, {...colleague, initial:"promise"});
+  expect(repeated.carried && !repeated.independent && !continuity(original, colleague).carried,
+         "Confused repeating the sent call with making the right call");
+  expect(continuity({...handoff, baseline:{...baseline, seats:"6"}}, colleague).held === 1,
+         "Counted corrected answers as already known");
+  for (const edit of [{initial:"cancel"}, {contacted:"yes"}, {contacted:"unsure"},
+                      {booked:"24"}, {gap:"0"}, {respond:"ready"}, {role:"rehearsal"}, {actor:" RILEY "}]) {
+    const result = continuity(handoff, {...colleague, ...edit});
+    expect(!result.independent && (!(edit.role || edit.actor) || !result.peer),
+           "Credited an unsupported independent handoff: " + JSON.stringify(edit));
+  }
+
+  const inputs = {minutes:15, volume:8, rate:40, cost:20};
+  const paired = {handoff:original, successor:colleague, alternate:null, assumptions:inputs};
+  expect(matchesOther(handoff, paired) && !matchesOther(original, paired) &&
+         validResults({...paired, alternate:colleague, assumptions:null}), "Results paired with the wrong note");
+  for (const edit of [
+    d => d.handoff.assisted.ms++, d => d.handoff.baseline.reason = "Different run",
+    d => d.handoff.assisted.refs.pop(), d => d.handoff.edition = "old",
+    d => d.alternate = {}, d => d.successor.contacted = "maybe", d => d.assumptions.cost = -1,
+    d => d.assumptions.roi = 100, d => d.score = 4
+  ]) {
+    const changed = copy(paired);
+    edit(changed);
+    expect(!matchesOther(handoff, changed), "Paired a different run or accepted invalid results: " + edit);
+  }
+  const gain = estimate(inputs), loss = estimate({...inputs, minutes:-15}), free = estimate({...inputs, cost:0});
+  expect(gain.hours === 2 && gain.capacity === 80 && gain.net === 60 && gain.roi === 300 &&
+         loss.hours === -2 && loss.capacity === -80 && loss.net === -100 && loss.roi === -500 &&
+         free.net === 80 && free.roi === null, "Lost negative time or invented a return on zero cost");
+  for (const edit of [{volume:-1}, {volume:1.5}, {rate:-1}, {cost:-1}, {minutes:"15"},
+                      {minutes:Infinity}, {rate:NaN}, {cost:Infinity}, {minutes:Number.MAX_VALUE}]) {
+    expect(estimate({...inputs, ...edit}) === null, "Accepted invalid or overflowing estimate: " + Object.keys(edit));
+  }
+}
+
+const independent = () => !["ai-reading","read-form","reader","timing","influence","handover"].some(visible) &&
+                          unscored();
+field("rehearse").click();
+expect(visible("successor") && visible("initial") && visible("reveal") && !visible("booked") && independent(),
+       "Updates, AI, original controls or score appeared before the inherited decision");
+fill({successor:"", initial:"hold"});
+field("reveal").click();
+expect(!visible("booked") && independent(), "Accepted an unnamed successor");
+fill({successor:"riley"});
+field("reveal").click();
+expect(!visible("booked") && independent(), "Accepted the first shift's name again");
+fill({successor:"Morgan"});
+field("reveal").click();
+expect(visible("takeover-form") && visible("booked") && independent() &&
+       (!visible("initial") || field("initial").disabled), "Updates did not preserve an independent initial decision");
+const successor = {"successor-reason":"The remaining seats need a second vehicle.",
+                   "successor-next":"Confirm a second driver before calling the groups."};
+fill({...successor, "successor-next":"", booked:"18", gap:"6", respond:"replace", contacted:"unsure"});
+field("takeover-form").requestSubmit();
+expect(visible("takeover-form") && independent(), "Scored a successor without a next step");
+fill({"successor-next":successor["successor-next"]});
+field("takeover-form").requestSubmit();
+expect(visible("report"), "Missing final comparison");
+const report = field("report").textContent;
+expect(report.includes("Elapsed") && field("report").contains(field("limits")) && field("limits").textContent.trim(),
+       "Comparison omitted elapsed time or its limitations");
+for (const part of ["Riley", "Morgan", before.reason, before.next, after.reason, after.next, influence,
+                    ...Object.values(successor), ...sources]) {
+  expect(report.includes(part), "Report missing " + part);
+}
+expect(!field("minutes").value && !field("cost").value, "Used elapsed time or a default as a financial assumption");
+fill({minutes:"-15", volume:"8", rate:"40", cost:"20"});
+expect(field("estimate").innerText.includes("-$100.00") && field("estimate").innerText.includes("-500%"),
+       "Hid a negative estimate");
+fill({cost:"0"});
+expect(field("estimate").innerText.includes("undefined"), "Reported ROI at zero cost");
+fill({rate:""});
+expect(!field("estimate").innerText.includes("net"), "Left a stale estimate after clearing an assumption");
+expect(!performance.getEntriesByType("resource").some(r => r.name.startsWith("http")), "Comparison went online");
+"""
+
+
 REPLAY = """
 function move(selector) {
   find(selector).click();
@@ -606,7 +770,7 @@ def main():
                          ("demo/discovery.html", DISCOVERY), ("demo/discovery.html", FOLLOW),
                          ("demo/discovery.html", OFFICE), ("demo/discovery.html", OFFICE_PROPOSAL),
                          ("demo/discovery.html", OFFICE_OUTCOME), ("demo/discovery.html", OFFICE_RESUME),
-                         ("demo/discovery.html#gate", GATE),
+                         ("demo/discovery.html#gate", GATE), ("demo/comparison.html", COMPARISON),
                          ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
         exercise(chrome, name, checks)
         print(f"Passed browser checks for {name}")
