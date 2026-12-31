@@ -67,6 +67,26 @@ class LauncherTests(unittest.TestCase):
         self.assertIn("duty superintendent", thread["events"][2]["body"])
         self.assertIn("hold", thread["events"][3]["body"])
 
+    def test_morning_review_web_version_uses_no_local_history(self):
+        from questions import render_questions
+        from research import request
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "desk.sqlite3"
+            request(path, "A local question that must stay in the journal")
+            with running_server(path) as (address, key):
+                conn = http.client.HTTPConnection(*address, timeout=4)
+                try:
+                    conn.request("GET", "/questions")
+                    response = conn.getresponse()
+                    page = response.read().decode()
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(page, render_questions(offline=False))
+                    self.assertNotIn(key, page)
+                    self.assertNotIn("A local question", page)
+                    self.assertIn('src="/questions.js"', page)
+                finally:
+                    conn.close()
+
     def test_blank_workspace_does_not_serve_the_example_desk(self):
         with tempfile.TemporaryDirectory() as tmp:
             profile = project("studio", root=Path(tmp), create=["migration", "investigation"])
@@ -80,6 +100,7 @@ class LauncherTests(unittest.TestCase):
                     ("/lane", {"action": "admit", "lane": "investigation"}, 400),
                     ("/lane", {"action": "check", "lane": "investigation", "thread": 1}, 400),
                     ("/lane", {"action": "history", "lane": "operations"}, 400),
+                    ("/questions", None, 404), ("/questions.js", None, 404), ("/questions.css", None, 404),
                     ("/reply", {}, 404), ("/ask", {"question": "Who?"}, 404), ("/desk", None, 404),
                 ]:
                     conn = http.client.HTTPConnection(*address, timeout=4)

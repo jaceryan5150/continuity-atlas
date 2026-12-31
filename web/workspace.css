@@ -65,3 +65,5 @@ aside h2 { margin:0 }
 @media (max-width:660px) {
   #desk { white-space:normal; text-align:right }
 }
+
+.sample-links { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; font-weight:650 }

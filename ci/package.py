@@ -17,22 +17,22 @@ LAUNCHERS = {"windows": "atlas.cmd", "macos": "atlas.command", "linux": "atlas.s
 
 # Never walk the checkout. Local conversations, custom lanes and unrelated files stay private.
 FILES = """
-LICENSE README.md observatory.kdl demo/index.html demo/judgment.html
-atlas.py console.py desk.py projects.py research.py run.py start.py validate.py verify.py workspace.py
+LICENSE README.md observatory.kdl demo/questions.html demo/index.html demo/judgment.html
+atlas.py console.py desk.py projects.py questions.py research.py run.py start.py validate.py verify.py workspace.py
 archive/catalogue.json archive/former.eml archive/notebook.md archive/reply.eml
 archive/terms.pdf archive/terms.txt
 case/events.jsonl case/first_read.csv case/instrument.csv case/mission.json
-case/replay.csv case/updates.json
+case/morning.json case/replay.csv case/updates.json
 ci/get_zellij.py ci/package.py ci/rehearsal_smoke.py ci/zellij_smoke.py
 docs/console.md docs/decision.png docs/design.md docs/judgment.md docs/desk.png docs/platforms.md docs/preview.png
-docs/research.md docs/workshop.md docs/workspace.png docs/welcome.png
+docs/morning.md docs/morning.png docs/research.md docs/workshop.md docs/workspace.png docs/welcome.png
 tests/test_console.py tests/test_desk.py tests/test_outputs.py tests/test_package.py
-tests/test_projects.py tests/test_replay.py tests/test_start.py tests/test_validate.py tests/test_workspace.py
-web/welcome.html web/judgment.css web/judgment.html web/judgment.js
+tests/test_questions.py tests/test_projects.py tests/test_replay.py tests/test_start.py tests/test_validate.py tests/test_workspace.py
+web/questions.css web/questions.js web/questions.html web/welcome.html web/judgment.css web/judgment.html web/judgment.js
 web/app.js web/desk.css web/desk.html web/desk.js web/page.html web/style.css
 web/workspace.css web/workspace.html web/workspace.js
 """.split() + ["START HERE.html"]
-OFFICE = ("START HERE.html", "demo/index.html", "demo/judgment.html", "LICENSE")
+OFFICE = ("START HERE.html", "demo/index.html", "demo/judgment.html", "demo/questions.html", "LICENSE")
 
 POSIX = b'''#!/bin/sh
 exec python3 -X utf8 "$(dirname "$0")/start.py" "$@"

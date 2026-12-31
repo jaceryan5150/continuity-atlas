@@ -58,12 +58,13 @@ function initialize({project, lanes: names, temporary}) {
     find("footer").textContent = "Roles are self-selected · Logged times show when you practiced, in UTC";
     find("#desk").href = "/desk#" + key;
     find("#desk").hidden = false;
+    find("#morning").hidden = false;
     find("#example").addEventListener("click", loadExample);
     find("#check").addEventListener("click", () => sync(lane, "check", {thread: selected}));
     find("#admit").addEventListener("click", () => sync(lane, "admit"));
   } else {
     find("#scope").textContent = "Saved on this computer · One local account · Keep sensitive information out";
-    find("#desk").remove();
+    find(".sample-links").remove();
     find("#example").remove();
     find("#tools").remove();
     document.title = "Continuity Atlas · " + project;

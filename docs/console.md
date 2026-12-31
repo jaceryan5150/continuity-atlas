@@ -18,6 +18,8 @@ Only the tab that asked the question can close it. The conversation will say **c
 
 This practice history disappears when you stop the program. Use `python3 start.py` to keep history across restarts. To watch the whole exchange in a temporary terminal session, use `python3 start.py --tour`.
 
+Choose **Morning review** at the top of the sample workspace to try [five questions the office might overlook](morning.md). That page opens in a separate tab with fictional records. It never reads the local conversation history.
+
 ## Try it in terminal tabs
 
 Install [Zellij](https://zellij.dev/documentation/installation) 0.44 or later and make sure the terminal can find it. Run the following in the project folder.

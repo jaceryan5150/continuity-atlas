@@ -1,0 +1,39 @@
+{
+  "at": "2032-04-12T09:00Z",
+  "through": "2032-04-12T11:00Z",
+  "reports": [
+    {"id":"M1", "at":"2032-04-07T15:15Z", "source":"Office schedule", "kind":"schedule", "first":"2032-04-08", "due":"08:00", "folder":"Front desk"},
+    {"id":"M2", "at":"2032-04-12T08:55Z", "source":"Mailbox search", "kind":"received", "since":"2032-04-08", "folder":"Front desk", "dates":["2032-04-08"]},
+    {"id":"M3", "at":"2032-04-12T09:15Z", "source":"Dispatch log", "kind":"sent", "check":"sender", "dates":["2032-04-09","2032-04-10","2032-04-11","2032-04-12"]},
+    {"id":"M4", "at":"2032-04-12T09:35Z", "source":"Mailbox delivery receipts", "kind":"received", "check":"destination", "folder":"Daily operations", "dates":["2032-04-09","2032-04-10","2032-04-11","2032-04-12"]}
+  ],
+  "cover": [
+    {"id":"C1", "archive":"former", "kind":"left", "role":"Former coordinator"},
+    {"id":"C2", "at":"2032-04-11T17:00Z", "source":"Duty list", "kind":"assigned", "role":"Former coordinator", "tasks":["Read the morning report","Follow up on missing files","Review delivery charges"]},
+    {"id":"C3", "at":"2032-04-12T09:18Z", "source":"Monday rota", "kind":"assigned", "check":"rota", "role":"Office deputy", "tasks":["Read the morning report","Follow up on missing files"]},
+    {"id":"C4", "at":"2032-04-12T10:05Z", "source":"Supervisor’s practice log", "kind":"witnessed", "check":"practice", "role":"Office deputy", "tasks":["Read the morning report","Follow up on missing files"]}
+  ],
+  "authority": [
+    {"id":"A1", "at":"2032-04-01T10:00Z", "source":"Desk guide · edition 4", "kind":"guide", "role":"Office manager", "from":"2032-04-01", "to":"2032-04-30"},
+    {"id":"A2", "archive":"roster", "kind":"register", "role":"Duty superintendent", "from":"2032-04-10", "to":"2032-06-30"},
+    {"id":"A3", "at":"2032-04-12T09:12Z", "source":"Records clerk", "kind":"example", "check":"history", "role":"Office manager", "on":"2032-04-04"},
+    {"id":"A4", "at":"2032-04-12T09:38Z", "source":"Contracts desk · signed correction", "kind":"correction", "check":"contracts", "retires":"A1", "confirms":"A2"}
+  ],
+  "repair": [
+    {"id":"R1", "at":"2032-04-11T13:50Z", "source":"Visitor office · test instructions", "kind":"test", "steps":["Find a new tour booking","Open its attachment"]},
+    {"id":"R2", "at":"2032-04-11T16:40Z", "source":"Booking supplier · ticket 72", "kind":"repair", "description":"The supplier marked the booking problem fixed after restarting its service."},
+    {"id":"R3", "at":"2032-04-12T08:45Z", "source":"Visitor office · test log", "kind":"result", "steps":[]},
+    {"id":"R4", "at":"2032-04-12T09:30Z", "source":"Visitor office · sample booking 102", "kind":"result", "check":"desk", "steps":["Find a new tour booking"], "failed":["Open its attachment"]},
+    {"id":"R5", "at":"2032-04-12T09:10Z", "source":"Supplier status page", "kind":"status", "check":"status", "description":"The service responded to the supplier’s connection check."}
+  ],
+  "workaround": [
+    {"id":"W1", "at":"2032-04-09T07:15Z", "source":"Pass printer · maintenance log", "kind":"repair", "description":"Technician marked the visitor pass printer fixed after replacing the feed rollers."},
+    {"id":"W2", "at":"2032-04-12T08:50Z", "source":"Visitor office · temporary pass book", "kind":"manual", "entries":[
+      ["2032-04-09T06:58Z","P41"], ["2032-04-09T09:10Z","P42"], ["2032-04-09T10:00Z","P43"],
+      ["2032-04-10T11:00Z","P44"], ["2032-04-10T11:00Z","P44"], ["2032-04-10T15:15Z","P45"],
+      ["2032-04-11T13:05Z","P46"], ["2032-04-12T08:35Z","P47"]
+    ]},
+    {"id":"W3", "at":"2032-04-12T09:22Z", "source":"Training supervisor · exercise list", "kind":"practice", "check":"training", "passes":["P42","P43","P44","P45"]},
+    {"id":"W4", "at":"2032-04-12T09:52Z", "source":"Reception · shift notes", "kind":"jam", "check":"notes", "passes":["P46","P47"]}
+  ]
+}

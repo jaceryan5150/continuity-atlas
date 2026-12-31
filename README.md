@@ -8,13 +8,23 @@ Continuity Atlas lets you check the records behind an answer, see what is missin
 
 ## Start here · One minute
 
-1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the three exercises.
+1. **Get the folder.** On GitHub choose **Code → Download ZIP**. If someone gave you `continuity-atlas-office.zip`, you already have the four exercises.
 2. **Extract the whole ZIP.** On Windows, right-click and choose **Extract All**. On a Mac, double-click the ZIP. On Linux, choose **Extract Here** in your file manager.
-3. **Open the extracted folder and double-click `START HERE.html`.** Choose a web browser if prompted. All three examples work offline with JavaScript enabled. You can leave the rest of the files alone.
+3. **Open the extracted folder and double-click `START HERE.html`.** Choose a web browser if prompted. All four examples work offline with JavaScript enabled. You can leave the rest of the files alone.
 
 Choose **Read the dated records**. Decide what you would tell your coworker before you click **Show the sample reply**. Then check whether the reply names someone who *can* approve the request or gives permission for *this* delivery.
 
 ![Opening question with the records on file and a button to reveal the contracts desk’s reply](docs/welcome.png)
+
+## What would you miss on a busy morning?
+
+Choose **Open the morning review** on the first page, or open `demo/questions.html` directly. The office has five things worth checking. Nobody had to type a question to find them.
+
+Start with **Morning reports**. Read the two records and choose **Check the sender’s log**. Would you ask the sender to try again? Now choose **Trace the deliveries**. See whether you’d make the same phone call.
+
+Try the staff departure, conflicting approval guides, booking repair and handwritten passes. Each question shows why it came up, who could check it and what a useful answer would include. **Add your own view** if you disagree. **Download shift notes** saves a text file with the questions, selected evidence, suggested next steps and your comments. Refreshing the page clears your choices.
+
+The review uses [five rules](questions.py) and a small set of fictional records. The [review guide](docs/morning.md) explains how changing a record can change which questions appear.
 
 ## Try a handoff
 
@@ -23,7 +33,7 @@ The links at the bottom of the first page take you to a fictional observatory. T
 | Choose | What to try |
 | --- | --- |
 | **Make a decision before seeing the outcome** · about 5 minutes | Pick a shift note, explain your choice and say what would change your mind. Choose **Record and see what happens next**. You get two decisions, then a chance to review them. |
-| **See what happened and who can cover** · about 2 minutes | This reveals the outcome. At 22:00, compare the two lists. They have the same number of entries. Why is the switch on hold? Try **Night lead leaves at 22:00**. Move to 23:00 and turn the switch on again. Who can find an old image now? |
+| **See what happened and who can cover** · about 2 minutes | This reveals the outcome. At 22:00 open **Worth asking** and compare the two lists. They have the same number of entries. Why is the switch on hold? Try **Night lead leaves at 22:00**. Move to 23:00 and turn the switch on again. Who can find an old image now? |
 
 **Want a second opinion?** Choose **Pause for a second opinion**, then **Download handoff**. Give your colleague the same exercise folder and the downloaded file. They open `demo/judgment.html`, choose **Open handoff** and select the file. They can disagree or continue with your decision. [See the steps and an example](docs/judgment.md).
 
@@ -65,7 +75,7 @@ A person, a script or a permitted AI tool can return a finding through the same 
 | --- | --- |
 | `python3 start.py --tour` | Read a complete exchange in the terminal. |
 | `python3 run.py` | In `build`, inspect the two browser exercises, shift instructions, task spreadsheet and approved update. |
-| `python3 ci/package.py --target office` | Build the browser-only ZIP from the three bundled pages and the license. |
+| `python3 ci/package.py --target office` | Build the browser-only ZIP from the four bundled pages and the license. |
 | `python3 validate.py` | Check the five files at four times, with and without the lead. |
 | `python3 -m unittest discover -s tests -v` | Test bad inputs, conflicting results, altered outputs and recovery after a restart. |
 

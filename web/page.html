@@ -22,11 +22,23 @@
         <time id="clock"></time>
         <p id="story"></p>
         <p id="reason"></p>
-        <p class="distinction">A restart tests new deliveries. Retiring old search also requires finding older images.</p>
         <div id="next" class="links"></div>
       </div>
       <div class="headline"><strong id="release"></strong><span id="authority"></span><span id="progress"></span></div>
     </section>
+    <details id="question">
+      <summary>
+        <span id="question-label" class="eyebrow"></span>
+        <strong id="question-title" aria-live="polite"></strong>
+        <span class="explain">See why and how to check</span>
+      </summary>
+      <div class="explanation">
+        <div><h3>What stood out</h3><p id="clue"></p></div>
+        <div><h3>Why it matters</h3><p id="impact"></p></div>
+        <div><h3>How to check</h3><div id="check"></div></div>
+      </div>
+      <div id="question-links" class="links"></div>
+    </details>
     <div class="workspace">
       <div class="primary">
         <section class="sky">
@@ -47,7 +59,7 @@
           <div id="rows"></div>
         </section>
       </div>
-      <aside id="inspector" aria-label="Selected action" aria-live="polite"></aside>
+      <aside id="inspector" tabindex="-1" aria-label="Selected action" aria-live="polite"></aside>
     </div>
     <footer>Fictional training data · Offline · All times UTC</footer>
   </main>

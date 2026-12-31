@@ -43,7 +43,12 @@
     .source { margin-top:17px; font-size:15px }
     .source small { display:block; margin-top:5px; font-size:13px; color:var(--muted) }
     .reply small { color:#c1d6d5 }
-    nav { margin-top:32px }
+    nav { margin-top:24px }
+    .morning { gap:10px 20px; align-items:center; padding:14px 20px; border-radius:10px; border:1px solid #c6dbd0; background:#e3f0e8; text-decoration:none; margin-bottom:24px }
+    .morning strong { color:var(--ink); font-size:18px }
+    .morning small { color:var(--muted); display:block; font-weight:460; font-size:15px }
+    .morning span { text-decoration:underline }
+    .morning:hover { border-color:var(--green) }
     nav p { margin:6px 0 14px; color:var(--muted) }
     nav .pair { margin-top:0 }
     a { display:flex; align-items:baseline; justify-content:space-between; gap:10px; color:var(--green); padding:14px 0; border-top:1px solid var(--line); text-underline-offset:4px }
@@ -52,6 +57,7 @@
     @media (max-width:760px) {
       .pair { grid-template-columns:1fr }
       nav .pair { gap:0 }
+      .morning { flex-wrap:wrap; padding:12px 15px }
       .mast { gap:6px 16px }
     }
   </style>
@@ -94,6 +100,10 @@
       </section>
     </div>
     <nav aria-labelledby="practice">
+      <a class="morning" href="demo/questions.html">
+        <div><strong>What else might the office miss?</strong><small>Explore five questions the records raised. Try a check and see what changes.</small></div>
+        <span>Open the morning review →</span>
+      </a>
       <h2 id="practice">Try a shift handoff</h2>
       <p>Like an office moving files to new software, an observatory needs to find its telescope images after a system change.</p>
       <div class="pair">

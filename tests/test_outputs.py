@@ -9,6 +9,7 @@ import unittest
 
 from run import ROOT, build, judgment_frames, render_welcome
 from atlas import Case
+from questions import render_questions, review
 
 
 class OutputTests(unittest.TestCase):
@@ -35,6 +36,15 @@ class OutputTests(unittest.TestCase):
         self.assertIn("written approval", sample["after"]["next"])
         self.assertIn('href="demo/index.html"', page)
         self.assertIn('href="demo/judgment.html"', page)
+
+    def test_morning_page_has_current_rules_and_needs_no_server(self):
+        page = (ROOT / "demo/questions.html").read_text(encoding="utf-8")
+        self.assertEqual(page, render_questions())
+        self.assertIn('href="demo/questions.html"', render_welcome())
+        self.assertIn('href="../START%20HERE.html"', page)
+        self.assertNotIn('src="/', page)
+        self.assertNotIn('href="/', page)
+        self.assertEqual(json.loads(page.split('id="morning">')[1].split("</script>")[0]), review())
 
     def test_handoff_stops_at_the_selected_checkpoint(self):
         build(self.case, self.output, 2, True)

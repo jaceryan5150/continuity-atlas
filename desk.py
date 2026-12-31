@@ -21,6 +21,8 @@ ROUTES = {
     "/desk.css": ("desk.css", "text/css"),
     "/style.css": ("style.css", "text/css"),
     "/desk.js": ("desk.js", "text/javascript"),
+    "/questions.js": ("questions.js", "text/javascript"),
+    "/questions.css": ("questions.css", "text/css"),
 }
 
 
@@ -74,6 +76,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.profile and self.path not in {"/lanes", "/workspace.js", "/workspace.css", "/style.css"}:
             return self.respond(404, {"error": "Unknown route"})
+        if self.path == "/questions":
+            from questions import render_questions
+
+            # The static exercise contains only the bundled sample, never journal data.
+            return self.respond(200, render_questions(offline=False).encode(), "text/html")
         if self.path not in ROUTES:
             return self.respond(404, {"error": "Unknown route"})
         name, mime = ROUTES[self.path]

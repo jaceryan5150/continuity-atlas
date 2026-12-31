@@ -1,4 +1,4 @@
-"""Exercise all three offline demos in isolated headless Chrome profiles."""
+"""Exercise all four offline demos in isolated headless Chrome profiles."""
 
 import os
 from pathlib import Path
@@ -23,6 +23,52 @@ el("#after summary").click();
 if (!el("#after .source").innerText.includes("2032")) throw Error("Missing dated reply");
 """
 
+MORNING = """
+function expect(ok, message) { if (!ok) throw Error(message); }
+const press = selector => el(selector).click();
+const first = "#options button:first-child", second = "#options button:last-child";
+const pick = index => press("#topics button:nth-child(" + index + ")");
+const displayed = () => el("#result").innerText;
+expect(el("#topics").children.length === 5 && el("#result").hidden, "Missing opening questions");
+expect(!shiftNotes().includes("M4 ·") && !shiftNotes().includes("A4 ·"), "Future evidence in download");
+press("#original");
+expect(el("#records").innerText.includes("Mailbox search"), "Missing dated sources");
+press(first);
+expect(displayed().includes("4 of these reports sent") && !displayed().includes("Daily operations"),
+       "Sending confused with receipt");
+press(second);
+expect(displayed().includes("Found in another mailbox") && displayed().includes("Daily operations"),
+       "Missed new mailbox");
+el("#note").value = "Check the reading schedule.";
+el("#note").dispatchEvent(new Event("input"));
+pick(2);
+press(second);
+expect(displayed().includes("Cover unconfirmed"), "Practice alone granted cover");
+press(first);
+expect(displayed().includes("Review delivery charges"), "Missing remaining duty");
+pick(3);
+press(first);
+expect(displayed().includes("Conflicting instructions"), "Historical signature treated as current");
+press(second);
+expect(displayed().includes("No permission for this file"), "Authority mistaken for approval");
+pick(4);
+press(second);
+expect(displayed().includes("Office test needed"), "Status page treated as a completed test");
+press(first);
+expect(displayed().includes("A step failed") && displayed().includes("attachment"), "Missed partial failure");
+pick(5);
+press(first);
+press(second);
+expect(displayed().includes("4 linked to training") && displayed().includes("2 linked to reported jams"),
+       "Could not account for manual passes");
+expect(el("#progress").innerText.includes("5 of 5"), "Exploration count drifted");
+press("#next-question");
+expect(el("#note").value === "Check the reading schedule." && shiftNotes().includes("M4 ·"), "Lost history");
+press("#rewind");
+expect(el("#result").hidden && !shiftNotes().includes("M4 ·") && shiftNotes().includes("Check the reading schedule.")
+       && shiftNotes().includes("W4 ·"), "Reset changed unrelated evidence or note");
+"""
+
 REPLAY = """
 function move(selector) {
   find(selector).click();
@@ -31,14 +77,32 @@ function move(selector) {
 if (find("#inspector .badge").textContent !== "Failed · retry" ||
     !find("#reason").textContent.includes("A04 missing") ||
     !find("#release").textContent.includes("Keep old search")) throw Error("Misleading status");
+move("#steps button:first-child");
+find("#question summary").click();
+if (!find("#clue").innerText.includes("e05") || find("#clue").innerText.includes("e06"))
+  throw Error("Wrong time horizon");
+move("#steps button:nth-child(2)");
+if (!find("#question-title").innerText.includes("3 images") ||
+    !["S-18","e07","e08"].every(id => find("#clue").innerText.includes(id)) ||
+    !["Night lead","Duty engineer"].every(role => find("#check").innerText.includes(role)))
+  throw Error("Missing queue question or next step");
 move("#away");
+if (!find("#question-title").innerText.includes("Who can repeat") ||
+    !find("#clue").innerText.includes("e09")) throw Error("Question missed coverage gap");
 if (find("#inspector .badge").textContent !== "Failed · no cover") throw Error("Missing coverage gap");
 move("#steps button:nth-child(3)");
 if (location.hash !== "#3/staffed" || find("#away").checked) throw Error("Departure carried forward");
 move("#away");
+if (!["e11","e15"].every(id => find("#clue").innerText.includes(id)) ||
+    find("#clue").innerText.includes("e16") || !find("#check").innerText.includes("Shift deputy"))
+  throw Error("Access mistaken for successful retrieval");
+find("#question-links button").click();
+if (!find("#inspector h2").innerText.includes("Find an old image")) throw Error("Wrong task link");
 find(".node[data-action=lookup]").click();
 if (!find("#inspector").textContent.includes("Assigned to Shift deputy")) throw Error("Missing deputy");
 move("#steps button:last-child");
+if (!find("#clue").innerText.includes("e19") || !find("#question-title").innerText.includes("What did"))
+  throw Error("Open concern after sign-off");
 if (find("#away").checked || find("#release").textContent !== "Retirement approved")
   throw Error("Missing final approval");
 """
@@ -125,7 +189,8 @@ def main():
     chrome = next((c for c in candidates if c and Path(c).is_file()), None)
     if not chrome:
         raise SystemExit("Set CHROME_BIN to a Chrome or Chromium executable.")
-    for name, checks in (("START HERE.html", WELCOME), ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
+    for name, checks in (("START HERE.html", WELCOME), ("demo/questions.html", MORNING),
+                         ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
         exercise(chrome, name, checks)
         print(f"Passed browser checks for {name}")
 

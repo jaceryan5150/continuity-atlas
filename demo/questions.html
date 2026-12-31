@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Morning review · Continuity Atlas</title>
+  <style>* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root { --ink:#142f35; --soft:#506669; --rule:#d4ddd7; --teal:#07685a; --deep:#102c32; --mint:#c6efdf }
+body { margin:0; font:16px/1.48 system-ui,sans-serif; color:var(--ink); background:#f4f5f0 }
+.wrap { width:min(93%,1190px); margin:auto }
+header { border-bottom:1px solid var(--rule) }
+.bar,.brand,.line,.sideHead,footer { display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap }
+.bar { padding:16px 0; font-size:14px; color:var(--soft) }
+.brand { color:var(--ink); font-size:19px; font-weight:745; letter-spacing:-.6px }
+.mark { width:28px; height:28px; border:2px solid var(--teal); position:relative; transform:rotate(35deg); border-radius:50% }
+.mark::before,.mark::after { content:""; position:absolute; inset:5px -5px; border:1px solid var(--teal); border-radius:50% }
+.mark::after { inset:8px; background:var(--teal) }
+main.wrap { padding:30px 0 }
+h1,h2,h3,p { margin:0 }
+h1,#question { font:normal clamp(32px,4.2vw,48px)/1.1 Georgia,serif; letter-spacing:-.04em; margin:6px 0 9px }
+#question { font-size:clamp(28px,2.7vw,37px); max-width:38ch; margin-bottom:20px }
+h2 { font-size:20px; letter-spacing:-.5px; line-height:1.25 }
+h3 { font-size:16px; margin-bottom:4px }
+.kicker { font:650 12px/1.45 ui-monospace,monospace; letter-spacing:.065em; color:var(--teal); text-transform:uppercase }
+.intro { color:var(--soft); max-width:85ch }
+button,summary,a { color:var(--teal); cursor:pointer; font:inherit; font-weight:640; text-align:left }
+button { background:none; border:0; padding:0 }
+.link,a { text-decoration:underline; text-underline-offset:4px; font-size:14px }
+a:hover,.link:hover,summary:hover { color:#123b3d }
+:focus-visible { outline:3px solid #3183df; outline-offset:4px }
+h2:focus { outline:none }
+.layout { display:grid; grid-template-columns: minmax(270px,29%) 1fr; gap:24px; align-items:start; margin-top:24px }
+article,aside { border-radius:16px; overflow-wrap:anywhere; min-width:0 }
+aside { padding-top:8px }
+.sideHead { margin-bottom:16px }
+small,.hint,#save-status,footer { font-size:14px; color:var(--soft) }
+#topics { display:grid; gap:8px }
+#topics button { display:grid; grid-template-columns:25px 1fr; column-gap:10px; padding:14px; font-size:16px; border:1px solid var(--rule); border-radius:11px; color:var(--ink); background:white }
+#topics button b { font:600 13px/1.9 ui-monospace,monospace; color:var(--teal) }
+#topics button small { grid-column:2; font-size:13px; margin-top:2px; font-weight:480 }
+#topics button[aria-current=true] { background:var(--deep); border-color:var(--deep); color:white }
+#topics button:hover { border-color:var(--teal) }
+#topics button[aria-current=true] :is(small,b) { color:var(--mint) }
+#topics button[data-tried=true] small::before { content:"● "; font-size:11px }
+.notes { margin:20px 3px 0 }
+#download { padding:9px 15px; border:1px solid #9bbcb3; border-radius:8px; background:white; font-size:15px }
+#download:hover { background:#e4f4ec }
+#save-status { margin-top:7px; font-size:13px; max-width:40ch }
+article { border:1px solid var(--rule); background:white }
+.story,.verify,#result,.actions { padding:23px clamp(18px,2.3vw,31px) }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:14px 24px }
+.story section p { font-size:15px }
+#initial { margin-top:18px; padding-top:13px; border-top:1px solid var(--rule) }
+summary { font-size:15px; width:fit-content }
+.records { display:grid; gap:10px; margin-top:12px }
+.record { padding:11px 13px; background:#f4f6f3; border-left:3px solid #9fbeb4; font-size:15px }
+.record small { display:block; font-size:13px; font-weight:620; margin-bottom:5px }
+.verify { background:#ebf3ee; border-block:1px solid var(--rule) }
+#owner { font-size:14px; font-weight:630; color:#275e55 }
+#proof { margin:9px 0 13px; font-size:15px }
+#options { gap:10px; margin-top:8px }
+#options button { background:white; padding:13px 16px; border:1px solid #abc8be; border-radius:10px; line-height:1.35; font-size:15px }
+#options button small { display:block; margin-top:4px; font-weight:450 }
+#options button:hover { border-color:var(--teal); box-shadow:0 1px 4px #13292216 }
+#options button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--teal); border-color:var(--teal) }
+#options button[aria-pressed=true] strong::before { content:"✓ " }
+#result { background:var(--deep); color:white; scroll-margin-block:24px }
+#result .link { color:var(--mint) }
+#result .record { background:#1d4045; border-color:#71b7a4 }
+#result :is(small,strong) { color:var(--mint) }
+#result > p { margin-top:13px }
+#next { margin-left:4px }
+.actions { display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-block:16px }
+.actions details[open] { flex-basis:100% }
+#next-question { margin-left:auto }
+label { display:block; font-size:15px; margin-top:12px }
+textarea { font:inherit; padding:10px; border-radius:8px; border:1px solid #adc4bc; width:100%; margin:6px 0; resize:vertical }
+footer { margin-top:25px; padding:16px 0; border-top:1px solid var(--rule); font-size:13px }
+.sr { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+@media(max-width:880px) {
+  .layout { display:flex; flex-direction:column; gap:14px }
+  aside { display:contents }
+  .sideHead { width:100%; margin:0 }
+  #topics { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+  #topics button { padding:10px; font-size:14px; column-gap:3px; grid-template-columns:21px 1fr }
+  #topics button b { font-size:11px }
+  .notes { order:1; margin:6px 0 }
+  #save-status { max-width:none }
+  article { width:100% }
+}
+@media(max-width:590px) {
+  main.wrap { padding:18px 0 }
+  .pair { grid-template-columns:1fr }
+  .story,.verify,#result { padding-block:18px }
+  #topics button { display:block; padding:9px }
+  #topics button b { display:none }
+  #topics button small { display:block; font-size:12px }
+  #question { margin-bottom:12px }
+  .kicker { font-size:11px }
+  .layout { margin-top:16px }
+  .intro { font-size:15px }
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>Continuity Atlas</div>
+      <a class="link" href="../START%20HERE.html">← Back to start</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="kicker" id="date"></div>
+    <h1>What needs a closer look?</h1>
+    <p class="intro">You’re opening the office. Choose a question, inspect the records and try a check. See which concerns hold up when more information arrives.</p>
+    <noscript>Open this exercise in a browser with JavaScript enabled.</noscript>
+    <div class="layout" id="review" hidden>
+      <aside>
+        <div class="sideHead"><h2>Morning review</h2><small id="progress"></small></div>
+        <nav id="topics" aria-label="Questions from the records"></nav>
+        <div class="notes">
+          <button id="download" type="button">Download shift notes ↓</button>
+          <p id="save-status" role="status">Includes all questions, selected results and your own notes. Download before you close or refresh.</p>
+        </div>
+      </aside>
+      <article aria-labelledby="question">
+        <div class="story">
+          <div class="kicker" id="topic"></div>
+          <h2 tabindex="-1" id="question"></h2>
+          <div class="pair">
+            <section><h3>What caught our attention</h3><p id="caught"></p></section>
+            <section><h3>Why it matters</h3><p id="why"></p></section>
+          </div>
+          <details id="initial">
+            <summary id="original"></summary>
+            <div id="records" class="records"></div>
+          </details>
+        </div>
+        <section class="verify">
+          <div class="line"><h2>How to check</h2><span id="owner"></span></div>
+          <p id="proof"></p>
+          <p class="hint">Select both to combine the evidence. Deselect a check to leave it out of your notes.</p>
+          <div class="pair" id="options"></div>
+        </section>
+        <section id="result" hidden>
+          <div class="line">
+            <h2 tabindex="-1" id="label"></h2>
+            <button id="rewind" class="link">Clear selected checks</button>
+          </div>
+          <div id="more" class="records"></div>
+          <p id="finding"></p>
+          <p><strong>Suggested next step</strong> <span id="next"></span></p>
+        </section>
+        <div class="actions">
+          <details id="opinion">
+            <summary>Add your own view</summary>
+            <label for="note">What else might explain it? What would you do or check next?</label>
+            <textarea rows="3" id="note" maxlength="800" placeholder="I would ask … because …"></textarea>
+            <p class="hint">Optional. Your view stays separate from the records and goes in your download. Use fictional details only.</p>
+          </details>
+          <button class="link" id="next-question"></button>
+        </div>
+        <p class="sr" id="news" role="status"></p>
+      </article>
+    </div>
+    <footer>
+      <strong>Fictional exercise · All times UTC</strong>
+      <span>Five checks compare the supplied records. You can explore without sending a request or changing any records.</span>
+    </footer>
+  </main>
+  <script type="application/json" id="morning">{"at":"2032-04-12T09:00Z","items":[{"id":"reports","title":"Morning reports","brief":"4 missing from one inbox","question":"Did the daily reports stop, or did they move?","why":"These reports flag missing deliveries. If nobody reads them, nobody knows which files to chase.","owner":"Office supervisor","caught":"The Front desk inbox is missing 4 daily reports due by 08:00 (9 Apr, 10 Apr, 11 Apr, 12 Apr). The search covered only that inbox.","proof":"Trace each due date to a receiving mailbox. Confirm who reviews it and where they record follow-up.","records":[{"id":"M1","at":"2032-04-07T15:15Z","source":"Office schedule","text":"Daily exception report due by 08:00 in Front desk every day from 8 Apr, including weekends."},{"id":"M2","at":"2032-04-12T08:55Z","source":"Mailbox search","text":"Front desk \u00b7 Report dates found since 8 Apr \u2014 8 Apr."}],"options":[{"id":"sender","label":"Check the sender\u2019s log","hint":"Did the job run on the missing dates?","records":[{"id":"M3","at":"2032-04-12T09:15Z","source":"Dispatch log","text":"Reports marked sent for 9 Apr, 10 Apr, 11 Apr, 12 Apr."}]},{"id":"destination","label":"Trace the deliveries","hint":"Which mailbox actually received them?","records":[{"id":"M4","at":"2032-04-12T09:35Z","source":"Mailbox delivery receipts","text":"Daily operations \u00b7 Report dates found \u2014 9 Apr, 10 Apr, 11 Apr, 12 Apr."}]}],"results":[{"label":"Receipt still needed","finding":"The office needs delivery records for 9 Apr, 10 Apr, 11 Apr, 12 Apr.","next":"Ask the mail administrator to trace each report to the receiving mailbox before requesting a resend."},{"label":"Receipt still needed","finding":"The sender marked 4 of these reports sent. The office needs delivery records for 9 Apr, 10 Apr, 11 Apr, 12 Apr.","next":"Ask the mail administrator to trace each report to the receiving mailbox before requesting a resend."},{"label":"Found in another mailbox","finding":"Receipts in Daily operations cover every missing date. We still don\u2019t know who read the reports.","next":"Check whether the move was approved and update the routing instructions if needed. Confirm who reads the reports and follows up on missing deliveries."},{"label":"Found in another mailbox","finding":"Receipts in Daily operations cover every missing date. We still don\u2019t know who read the reports.","next":"Check whether the move was approved and update the routing instructions if needed. Confirm who reads the reports and follows up on missing deliveries."}]},{"id":"cover","title":"Staff departure","brief":"3 duties need a handoff check","question":"Who took over when the coordinator left?","why":"A task can still happen because someone remembers it. It may stop the first day that person is away.","owner":"Office manager","caught":"The coordinator left on 3 Mar. The duty list still assigns 3 tasks to them. There\u2019s no confirmed handoff for 3 tasks.","proof":"For each duty, match an assigned person to a witnessed run without the former coordinator\u2019s help.","records":[{"id":"C1","at":"2032-03-03","source":"Coordinator departure \u00b7 former.eml \u00b7 Handoff message","text":"I am leaving the observatory today. Please retire the old shortcut that routes retry requests to my inbox."},{"id":"C2","at":"2032-04-11T17:00Z","source":"Duty list","text":"Former coordinator \u00b7 assigned \u2014 Read the morning report / Follow up on missing files / Review delivery charges"}],"options":[{"id":"rota","label":"Read the staff schedule","hint":"Who has the assignment?","records":[{"id":"C3","at":"2032-04-12T09:18Z","source":"Monday rota","text":"Office deputy \u00b7 assigned \u2014 Read the morning report / Follow up on missing files"}]},{"id":"practice","label":"Watch a practice run","hint":"Which tasks can someone perform alone?","records":[{"id":"C4","at":"2032-04-12T10:05Z","source":"Supervisor\u2019s practice log","text":"Office deputy \u00b7 demonstrated independently \u2014 Read the morning report / Follow up on missing files"}]}],"results":[{"label":"Cover unconfirmed","finding":"The duty list alone cannot tell us who is doing the work.","next":"Match the current schedule to a witnessed run for each duty before the next shift."},{"label":"Cover unconfirmed","finding":"The schedule shows who was assigned. We still need to see what that person can do without help.","next":"Match the current schedule to a witnessed run for each duty before the next shift."},{"label":"Cover unconfirmed","finding":"A practice run shows ability. Confirm who actually has the assignment.","next":"Match the current schedule to a witnessed run for each duty before the next shift."},{"label":"Partial cover","finding":"Still to verify \u2014 Review delivery charges.","next":"Before the next shift, assign the remaining work and watch the new owner complete it unaided."}]},{"id":"authority","title":"Two approval guides","brief":"Different approvers for today","question":"Which instruction should the desk follow today?","why":"Staff following different instructions might release a file without the right permission or leave it waiting in the wrong inbox.","owner":"Contracts lead","caught":"The desk guide names the office manager. The signed register names the duty superintendent. Both cover today.","proof":"Confirm the rule for this vendor and date in writing. Separately obtain approval for the specific delivery.","records":[{"id":"A1","at":"2032-04-01T10:00Z","source":"Desk guide \u00b7 edition 4","text":"Route Mica Ferry resend requests to the Office manager for approval from 1 Apr through 30 Apr."},{"id":"A2","at":"2032-04-10","source":"Signatory register confirmation \u00b7 reply.eml \u00b7 Register excerpt","text":"The signed register lists the duty superintendent as the designated signatory for Mica Ferry export retries from 10 April through 30 June 2032."}],"options":[{"id":"history","label":"Find a previous approval","hint":"Who signed last time, and when?","records":[{"id":"A3","at":"2032-04-12T09:12Z","source":"Records clerk","text":"The Office manager approved one resend on 4 Apr."}]},{"id":"contracts","label":"Ask Contracts to reconcile the guides","hint":"Which instruction applies to today\u2019s request?","records":[{"id":"A4","at":"2032-04-12T09:38Z","source":"Contracts desk \u00b7 signed correction","text":"Withdraw instruction A1. Use the signed register in A2 for this service and date."}]}],"results":[{"label":"Conflicting instructions","finding":"Two sets of instructions cover today. The staff copy may be out of date.","next":"Hold the resend. Ask Contracts which instruction to withdraw and who can sign for this delivery date."},{"label":"Conflicting instructions","finding":"A past approval applies to that request only.","next":"Hold the resend. Ask Contracts which instruction to withdraw and who can sign for this delivery date."},{"label":"Instructions clarified","finding":"The guide was withdrawn. The Duty superintendent can approve requests through 30 Jun. No permission for this file is recorded.","next":"Replace the desk guide. Keep the resend on hold until written approval names the original delivery ID."},{"label":"Instructions clarified","finding":"The guide was withdrawn. The Duty superintendent can approve requests through 30 Jun. No permission for this file is recorded.","next":"Replace the desk guide. Keep the resend on hold until written approval names the original delivery ID."}]},{"id":"repair","title":"Booking repair","brief":"Supplier says it\u2019s fixed","question":"Can staff use the whole booking again?","why":"A booking can arrive without its attachment. A visitor could turn up before the desk has their instructions.","owner":"Visitor desk lead","caught":"The supplier marked the problem fixed. The office log has no complete passing test since the repair.","proof":"Have a receptionist find a new sample booking and open its attachment. Keep the booking number and both results.","records":[{"id":"R1","at":"2032-04-11T13:50Z","source":"Visitor office \u00b7 test instructions","text":"Required in a single test \u2014 Find a new tour booking / Open its attachment"},{"id":"R2","at":"2032-04-11T16:40Z","source":"Booking supplier \u00b7 ticket 72","text":"The supplier marked the booking problem fixed after restarting its service."},{"id":"R3","at":"2032-04-12T08:45Z","source":"Visitor office \u00b7 test log","text":"Completed steps \u2014 none recorded."}],"options":[{"id":"desk","label":"Run a booking through the desk","hint":"What can the receptionist open?","records":[{"id":"R4","at":"2032-04-12T09:30Z","source":"Visitor office \u00b7 sample booking 102","text":"Completed steps \u2014 Find a new tour booking. Failed step \u2014 Open its attachment."}]},{"id":"status","label":"Check the supplier\u2019s status page","hint":"Does the service respond?","records":[{"id":"R5","at":"2032-04-12T09:10Z","source":"Supplier status page","text":"The service responded to the supplier\u2019s connection check."}]}],"results":[{"label":"Office test needed","finding":"The desk may have tested it elsewhere. No complete result appears in this log.","next":"Before relying on the new route, ask the visitor desk to test a sample booking and record both results."},{"label":"A step failed","finding":"The office test failed at this step \u2014 Open its attachment.","next":"Ask the desk lead for an approved fallback. Give the supplier the failed sample and repeat the whole test after repair."},{"label":"Office test needed","finding":"A service can respond even if the booking is unusable.","next":"Before relying on the new route, ask the visitor desk to test a sample booking and record both results."},{"label":"A step failed","finding":"The office test failed at this step \u2014 Open its attachment.","next":"Ask the desk lead for an approved fallback. Give the supplier the failed sample and repeat the whole test after repair."}]},{"id":"workaround","title":"Handwritten passes","brief":"6 written after a repair","question":"Why are staff still writing passes by hand?","why":"A paper workaround can hide a recurring failure. Practice entries can also make a working printer look unreliable.","owner":"Reception supervisor","caught":"Staff wrote 6 distinct passes by hand after the printer repair. Duplicate log entries count once.","proof":"Match each pass to a reason. Witness a normal print and check whether staff need the workaround again.","records":[{"id":"W1","at":"2032-04-09T07:15Z","source":"Pass printer \u00b7 maintenance log","text":"Technician marked the visitor pass printer fixed after replacing the feed rollers."},{"id":"W2","at":"2032-04-12T08:50Z","source":"Visitor office \u00b7 temporary pass book","text":"Handwritten passes including log copies \u2014 P41 on 9 Apr at 06:58 \u00b7 P42 on 9 Apr at 09:10 \u00b7 P43 on 9 Apr at 10:00 \u00b7 P44 on 10 Apr at 11:00 \u00b7 P44 on 10 Apr at 11:00 \u00b7 P45 on 10 Apr at 15:15 \u00b7 P46 on 11 Apr at 13:05 \u00b7 P47 on 12 Apr at 08:35"}],"options":[{"id":"training","label":"Check the training list","hint":"Were any passes written for practice?","records":[{"id":"W3","at":"2032-04-12T09:22Z","source":"Training supervisor \u00b7 exercise list","text":"Training exercise \u2014 P42, P43, P44, P45."}]},{"id":"notes","label":"Match the shift notes","hint":"Which pass numbers are tied to a reported problem?","records":[{"id":"W4","at":"2032-04-12T09:52Z","source":"Reception \u00b7 shift notes","text":"Staff reported a paper jam \u2014 P46, P47."}]}],"results":[{"label":"Reason still unclear","finding":"6 still unexplained.","next":"Match each pass number to training and shift notes before calling for another repair."},{"label":"Reason still unclear","finding":"4 linked to training \u00b7 2 still unexplained.","next":"Match each pass number to training and shift notes before calling for another repair."},{"label":"Check reported jams","finding":"2 linked to reported jams \u00b7 4 still unexplained. The reports do not establish the cause.","next":"Send the technician the affected pass numbers. Test a print together and check the next shift\u2019s log."},{"label":"Check reported jams","finding":"4 linked to training \u00b7 2 linked to reported jams. The reports do not establish the cause.","next":"Send the technician the affected pass numbers. Test a print together and check the next shift\u2019s log."}]}]}</script>
+  <script>"use strict";
+const el = selector => document.querySelector(selector);
+const {at, items} = JSON.parse(el("#morning").textContent);
+const masks = items.map(() => 0);
+const notes = items.map(() => "");
+let current = 0;
+function node(tag, text, style = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  element.className = style;
+  return element;
+}
+function dateLabel(at) {
+  const options = {timeZone:"UTC", year:"numeric", month:"short", day:"numeric"};
+  if (at.includes("T")) Object.assign(options, {hour:"2-digit", minute:"2-digit"});
+  return new Intl.DateTimeFormat("en-GB", options).format(new Date(at));
+}
+function citation(r) {
+  return [r.id, dateLabel(r.at), r.source].join(" · ");
+}
+function displayRecords(selector, records) {
+  const rows = records.map(record => {
+    const box = node("div", "", "record");
+    box.append(node("small", citation(record)), node("p", record.text));
+    return box;
+  });
+  el(selector).replaceChildren(...rows);
+}
+function opened(index) {
+  return items[index].options.filter((option, bit) => masks[index] & (1 << bit));
+}
+function chosenRecords(index) {
+  return opened(index).flatMap(option => option.records).sort((a,b) => a.at.localeCompare(b.at));
+}
+function progress() {
+  const seen = masks.filter(Boolean).length;
+  el("#progress").textContent = seen + " of " + items.length + " explored";
+  for (const [i, button] of [...el("#topics").children].entries()) {
+    button.setAttribute("aria-current", String(current === i));
+    button.dataset.tried = String(Boolean(masks[i]));
+    button.querySelector("small").textContent = masks[i] ? items[i].results[masks[i]].label : items[i].brief;
+  }
+}
+function results() {
+  const mask = masks[current];
+  const item = items[current];
+  for (const [bit, button] of [...el("#options").children].entries()) {
+    const active = Boolean(mask & (1 << bit));
+    button.setAttribute("aria-pressed", String(active));
+    button.querySelector("small").textContent = active ? "Included below · Select to remove" : item.options[bit].hint;
+  }
+  const result = item.results[mask];
+  el("#result").hidden = !mask;
+  displayRecords("#more", chosenRecords(current));
+  el("#label").textContent = result.label;
+  el("#finding").textContent = result.finding;
+  el("#next").textContent = result.next;
+  progress();
+}
+function show(index, focus = true) {
+  current = index;
+  const item = items[index];
+  el("#topic").textContent = item.title + " · Question " + (index + 1) + " of " + items.length;
+  for (const id of ["question","caught","why","proof"]) el("#"+id).textContent = item[id];
+  el("#owner").textContent = "Suggested contact · " + item.owner;
+  el("#initial").open = false;
+  el("#original").textContent = "Read the " + item.records.length + " original records";
+  displayRecords("#records", item.records);
+  el("#options").replaceChildren(...item.options.map((option, bit) => {
+    const button = node("button", "");
+    button.append(node("strong", option.label), node("small", option.hint));
+    button.setAttribute("aria-controls", "result");
+    button.onclick = () => {
+      masks[current] ^= 1 << bit;
+      results();
+      el("#news").textContent = masks[current] ? el("#label").textContent + ". " + el("#finding").textContent
+        : "Back to the original records.";
+      if (masks[current]) el("#result").scrollIntoView({block:"nearest"});
+    };
+    return button;
+  }));
+  el("#opinion").open = Boolean(notes[current]);
+  el("#note").value = notes[current];
+  el("#next-question").textContent = index + 1 < items.length ? "Next question →" : "Back to the first question ↑";
+  results();
+  if (focus) {
+    el("#question").focus({preventScroll:true});
+    el("article").scrollIntoView({block:"nearest"});
+    if (el("article").getBoundingClientRect().top < 0) el("article").scrollIntoView({block:"start"});
+  }
+}
+function shiftNotes() {
+  const lines = ["Continuity Atlas · Morning review · Fictional exercise", dateLabel(at) + " UTC",
+    "Only the sample checks shown when this file was downloaded are included. These are sample records and proposed steps. Nothing has been authorized."];
+  for (const [i,item] of items.entries()) {
+    const result = item.results[masks[i]];
+    lines.push("", "— " + item.question, item.caught, item.why);
+    for (const row of item.records) lines.push(citation(row), row.text);
+    lines.push("Suggested owner · " + item.owner, "How to verify · " + item.proof);
+    if (masks[i]) {
+      lines.push("Checks shown · " + opened(i).map(option => option.label).join(" / "));
+      for (const row of chosenRecords(i)) lines.push(citation(row), row.text);
+    } else {
+      lines.push("No follow-up viewed.");
+    }
+    lines.push(result.label + " · " + result.finding, "Suggested next step · " + result.next);
+    if (notes[i].trim()) lines.push("Participant’s view (unverified)", notes[i].trim(), "End of participant’s view");
+  }
+  return lines.join("\n") + "\n";
+}
+el("#date").textContent = "Aster Vale Observatory · " + dateLabel(at) + " UTC";
+for (const [index,item] of items.entries()) {
+  const button = node("button", "");
+  button.append(node("b", String(index+1).padStart(2,"0")), node("span", item.title), node("small",""));
+  button.onclick = () => show(index);
+  el("#topics").append(button);
+}
+el("#rewind").onclick = () => {
+  masks[current] = 0;
+  results();
+  el("#options button").focus();
+  el("#news").textContent = "Back to the original records. Your notes are unchanged.";
+};
+el("#note").oninput = event => { notes[current] = event.target.value; };
+el("#next-question").onclick = () => show((current+1)%items.length);
+el("#download").onclick = () => {
+  const file = node("a","");
+  file.href = URL.createObjectURL(new Blob([shiftNotes()], {type:"text/plain;charset=utf-8"}));
+  file.download = "morning-review-" + at.slice(0,10) + ".txt";
+  file.click();
+  setTimeout(() => URL.revokeObjectURL(file.href), 5000);
+  el("#save-status").textContent = "Look in Downloads for " + file.download + ". Download again after any changes.";
+};
+if (items.length) {
+  el("#review").hidden = false;
+  show(0, false);
+} else {
+  el(".intro").textContent = "None of these five checks raised a question in the available records. Other risks may still exist.";
+}
+</script>
+</body>
+</html>

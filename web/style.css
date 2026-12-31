@@ -139,7 +139,28 @@ footer { margin:24px 0 40px; color:var(--muted) }
 .replay .mast { gap:16px }
 .replay .mast a { text-align:right; font-weight:650 }
 .replay #reason { font-weight:650; color:#962e16; font-size:14px }
-.replay .distinction { color:var(--muted); font-size:14px }
+.replay .context { margin-bottom:14px }
+.replay #question {
+  margin:0 0 16px; border:1px solid #c4dcd3; border-radius:12px;
+  background:#e8f1eb; color:var(--ink); font-size:14px; overflow-wrap:anywhere
+}
+.replay #question summary { display:flex; align-items:center; gap:6px 16px; padding:12px 18px; list-style:none }
+.replay #question summary::-webkit-details-marker { display:none }
+.replay #question summary:focus-visible { outline:3px solid #4598f7; border-radius:12px }
+.replay #question-title { flex:1; font-size:15px }
+.replay #question .explain { color:var(--green); font-size:13px; font-weight:650 }
+.replay #question .explain::after { content:"+"; margin-left:8px; display:inline-block }
+.replay #question[open] .explain::after { content:"−" }
+.replay #question summary:hover .explain { text-decoration:underline }
+.replay .explanation { padding:14px 18px; border-top:1px solid #c4dcd3; display:grid; gap:16px; grid-template-columns:1fr 1fr 1.2fr }
+.replay .explanation h3 { font-size:14px; margin-bottom:4px }
+.replay #clue { white-space:pre-line }
+.replay #check p + p { margin-top:6px }
+.replay #question-links { margin:0; padding:0 18px 14px; font-size:13px }
+@media (max-width:800px) {
+  .replay .explanation { grid-template-columns:1fr }
+  .replay #question summary { flex-direction:column; align-items:flex-start }
+}
 .replay #next { gap:4px 15px; margin-top:9px; font-size:13px }
 .replay #release { font-size:17px; color:var(--ink) }
 .replay .skyhead { flex-wrap:wrap; gap:8px }

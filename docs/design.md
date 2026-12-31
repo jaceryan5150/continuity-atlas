@@ -6,7 +6,9 @@ The example combines three concurrent jobs. An operator restores the observing f
 
 The first page shows two answers to the same vendor question. Both come from the [same document search](../research.py) as the live workspace, before and after adding the sample reply. The offline page stores these answers in the file. It cannot run a new search.
 
-The [decision exercise](judgment.md) asks what you would do with the records available at two moments. The replay shows the full sequence. Moving to another time restores the recorded staffing. Turning the switch on tests who could cover if the lead left at that point. It keeps earlier results intact.
+The [morning review](morning.md) looks for patterns before someone asks a question. It uses a separate example with dated records, including two reviewed email excerpts from the vendor exercise. The [review logic](../questions.py) decides which questions apply and evaluates each combination of follow-up records. The offline page stores those combinations so readers can compare outcomes without contacting a service.
+
+The [decision exercise](judgment.md) asks what you would do with the records available at two moments. The replay shows the full sequence. Moving to another time restores the recorded staffing. Turning the switch on tests who could cover if the lead left at that point. It keeps earlier results intact. **Worth asking** draws on the current checkpoint’s results, queue and available cover. It can call attention to a missing test without changing a single task or approval.
 
 ## Information flow
 

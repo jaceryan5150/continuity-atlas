@@ -146,7 +146,28 @@ footer { margin:24px 0 40px; color:var(--muted) }
 .replay .mast { gap:16px }
 .replay .mast a { text-align:right; font-weight:650 }
 .replay #reason { font-weight:650; color:#962e16; font-size:14px }
-.replay .distinction { color:var(--muted); font-size:14px }
+.replay .context { margin-bottom:14px }
+.replay #question {
+  margin:0 0 16px; border:1px solid #c4dcd3; border-radius:12px;
+  background:#e8f1eb; color:var(--ink); font-size:14px; overflow-wrap:anywhere
+}
+.replay #question summary { display:flex; align-items:center; gap:6px 16px; padding:12px 18px; list-style:none }
+.replay #question summary::-webkit-details-marker { display:none }
+.replay #question summary:focus-visible { outline:3px solid #4598f7; border-radius:12px }
+.replay #question-title { flex:1; font-size:15px }
+.replay #question .explain { color:var(--green); font-size:13px; font-weight:650 }
+.replay #question .explain::after { content:"+"; margin-left:8px; display:inline-block }
+.replay #question[open] .explain::after { content:"−" }
+.replay #question summary:hover .explain { text-decoration:underline }
+.replay .explanation { padding:14px 18px; border-top:1px solid #c4dcd3; display:grid; gap:16px; grid-template-columns:1fr 1fr 1.2fr }
+.replay .explanation h3 { font-size:14px; margin-bottom:4px }
+.replay #clue { white-space:pre-line }
+.replay #check p + p { margin-top:6px }
+.replay #question-links { margin:0; padding:0 18px 14px; font-size:13px }
+@media (max-width:800px) {
+  .replay .explanation { grid-template-columns:1fr }
+  .replay #question summary { flex-direction:column; align-items:flex-start }
+}
 .replay #next { gap:4px 15px; margin-top:9px; font-size:13px }
 .replay #release { font-size:17px; color:var(--ink) }
 .replay .skyhead { flex-wrap:wrap; gap:8px }
@@ -182,11 +203,23 @@ footer { margin:24px 0 40px; color:var(--muted) }
         <time id="clock"></time>
         <p id="story"></p>
         <p id="reason"></p>
-        <p class="distinction">A restart tests new deliveries. Retiring old search also requires finding older images.</p>
         <div id="next" class="links"></div>
       </div>
       <div class="headline"><strong id="release"></strong><span id="authority"></span><span id="progress"></span></div>
     </section>
+    <details id="question">
+      <summary>
+        <span id="question-label" class="eyebrow"></span>
+        <strong id="question-title" aria-live="polite"></strong>
+        <span class="explain">See why and how to check</span>
+      </summary>
+      <div class="explanation">
+        <div><h3>What stood out</h3><p id="clue"></p></div>
+        <div><h3>Why it matters</h3><p id="impact"></p></div>
+        <div><h3>How to check</h3><div id="check"></div></div>
+      </div>
+      <div id="question-links" class="links"></div>
+    </details>
     <div class="workspace">
       <div class="primary">
         <section class="sky">
@@ -207,7 +240,7 @@ footer { margin:24px 0 40px; color:var(--muted) }
           <div id="rows"></div>
         </section>
       </div>
-      <aside id="inspector" aria-label="Selected action" aria-live="polite"></aside>
+      <aside id="inspector" tabindex="-1" aria-label="Selected action" aria-live="polite"></aside>
     </div>
     <footer>Fictional training data · Offline · All times UTC</footer>
   </main>
@@ -317,6 +350,107 @@ function renderDecision() {
     const who = item.verified_by || item.assigned || "Needs cover";
     next.append(button(item.name + " · " + who, () => selectAction(key)));
   }
+}
+
+// Suggest one question from this checkpoint. Only the replay engine awards proof.
+function questionForShift() {
+  const goal = frame.work[model.goal];
+  const recent = [...frame.events].reverse();
+  const day = new Intl.DateTimeFormat("en-GB", {day:"numeric", month:"short", timeZone:"UTC"});
+  const cite = event => day.format(new Date(event.at)) + " " + stamp(event.at) + " (" + event.id + ")";
+  const evidenceFor = item => recent.find(event => event.action === item.id && event.result);
+  const verify = item => (item.assigned || "Needs cover") + " · " + item.test;
+  const ready = frame.frontier.map(key => frame.work[key]);
+  if (frame.released) {
+    const approval = recent.find(event => event.id === goal.proof);
+    return {
+      title: "What did the team verify before signing off?",
+      clue: cite(approval) + " · " + approval.by + " recorded the decision. " + approval.note,
+      impact: "A closed ticket alone would not tell you which checks passed.",
+      checks: ["Open each supporting task and compare its dated result with the required test."],
+      links: [...goal.requires, goal.id]
+    };
+  }
+
+  const uncovered = ready.find(item => !item.assigned && item.last === "fail");
+  if (uncovered) {
+    const check = evidenceFor(uncovered);
+    return {
+      title: "Who can repeat the failed check while the lead is away?",
+      clue: cite(check) + " · " + uncovered.name + " failed. No backup has demonstrated this check.",
+      impact: "Work that depends on the check must wait, even if a replacement can sign in.",
+      checks: ["Ask the " + goal.owner.toLowerCase() + " to arrange a witnessed test by a second person.",
+               uncovered.test + " Record who did it and the result."],
+      links: [uncovered.id]
+    };
+  }
+
+  const queues = Object.values(frame.work).filter(item => item.mode === "queue");
+  const held = queues.length === 1 && queues[0];
+  const comparison = ready.find(item => item.mode === "manifest" && item.last === "fail"
+    && held && held.pending.includes(item.id));
+  if (comparison && frame.queue.end > 0) {
+    const mark = recent.find(event => event.kind === "ticket" && event.state === "closed"
+      && event.links.includes(held.id)
+      && frame.tickets.some(ticket => ticket.id === event.ticket && ticket.state === "closed"));
+    const count = recent.find(event => event.action === held.id && event.kind === "queue");
+    if (mark && count && count.at >= mark.at) {
+      const waiting = frame.queue.end + (frame.queue.end === 1 ? " image" : " images");
+      return {
+        title: "Why " + (frame.queue.end === 1 ? "is " : "are ") + waiting + " still waiting after the ticket closed?",
+        clue: cite(mark) + " · " + mark.ticket + " closed.\n" + cite(count) + " · The waiting list still shows " + waiting + ".",
+        impact: "New images can arrive while older ones still need review. A missing entry could go unnoticed if both lists have the same length.",
+        checks: [verify(comparison), verify(held)],
+        links: [comparison.id, held.id]
+      };
+    }
+  }
+
+  const uncertain = ready.find(item => item.last === "unknown" && item.backup);
+  if (uncertain) {
+    const handoff = recent.find(event => event.kind === "handoff" && event.action === uncertain.id);
+    const test = evidenceFor(uncertain);
+    return {
+      title: uncertain.id === "lookup"
+        ? "Did the image the deputy found match the original?"
+        : "Does the handoff show the whole check was completed?",
+      clue: cite(test) + " · " + test.note + "\n" + cite(handoff) + " · " + handoff.note,
+      impact: uncertain.id === "lookup"
+        ? "A search can return the right image with the wrong value. The access test alone cannot rule that out."
+        : "Someone has shown they can cover the task. The required result is still unconfirmed.",
+      checks: [verify(uncertain)],
+      links: [uncertain.id]
+    };
+  }
+
+  const next = ready.find(item => item.last === "fail") || ready[0];
+  const check = evidenceFor(next);
+  return {
+    title: next.id === "relay" && next.last === "fail"
+      ? "Did the image reach the receiving team, or just leave our system?"
+      : "What would show that this check passed?",
+    clue: check ? cite(check) + " · " + check.note : "There is no recorded test for “" + next.name + "” yet.",
+    impact: next.id === "relay" && next.last === "fail"
+      ? "A missing receipt leaves delivery uncertain. It does not prove the image was lost."
+      : "The team needs a current result before it can rely on this work.",
+    checks: [verify(next)],
+    links: [next.id]
+  };
+}
+
+function renderQuestion() {
+  const prompt = questionForShift();
+  find("#question-label").textContent = frame.released ? "Decision review" : "Worth asking";
+  find("#question-title").textContent = prompt.title;
+  find("#clue").textContent = prompt.clue;
+  find("#impact").textContent = prompt.impact;
+  find("#check").replaceChildren(...prompt.checks.map(text => element("p", text)));
+  find("#question-links").replaceChildren(element("strong", "Inspect the records"),
+    ...prompt.links.map(id => button(frame.work[id].name, () => {
+      selectAction(id, false);
+      find("#inspector").focus({preventScroll:true});
+      find("#inspector").scrollIntoView({block:"start"});
+    })));
 }
 
 function renderInspector() {
@@ -474,6 +608,7 @@ function loadCheckpoint(step, away) {
   find("#story").textContent = frame.brief;
   find("#away-text").textContent = model.operator + " leaves at " + stamp(frame.at);
   renderDecision();
+  renderQuestion();
   const q = frame.queue;
   find("#flow-label").textContent = "Images waiting for review";
   find("#balance").textContent = q.end === null ? "Unmeasured" :
