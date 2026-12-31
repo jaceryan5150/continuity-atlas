@@ -8,7 +8,7 @@ function followChanges(guide) {
   const originals = runs[0].docs;
   const triggerIndex = guide.arrivals.findIndex(doc => doc.sha256 === sample.office.trigger);
   const isReply = doc => doc.sha256 === sample.office.reply.sha256;
-  const progress = () => state.files.filter(file => !isReply(file.doc)).length;
+  const progress = () => state.files.filter(file => !file.practice && !isReply(file.doc)).length;
   const formFields = ["operator", "decision", "rationale", "remaining"];
   const canonical = text => text.toLowerCase().replace(/\s+/gu, " ").trim();
   const noise = new Set(("that from have will there only record before after about this with during because them " +
@@ -52,7 +52,8 @@ function followChanges(guide) {
       topics.set(key, {key, item, refs, words, focus, opening, calls:[], links:[], last:opening});
     }
     sample.first.items.forEach((item, i) => topic("q" + (i+1), item, guide.opening[i]));
-    for (const entry of events) {
+    for (const event of events) {
+      const entry = event.type === "note" ? noteRecord(event) : event;
       if (entry.type === "question") {
         topic("w" + entry.id, {title:entry.question, question:entry.question, refs:[], test:entry.test},
           {...entry, call:"Keep open", reason:"Added for follow-up.", next:entry.test});
@@ -224,7 +225,8 @@ function followChanges(guide) {
       const count = progress();
       get("office-jump").hidden = count > 0 || triggerIndex < 0;
       get("inbox-heading").textContent = "Incoming files · " + count + " of " + guide.arrivals.length +
-        (count < files.length ? " + staffing email" : "");
+        (files.some(file => isReply(file.doc)) ? " + staffing email" : "") +
+        (files.some(file => file.practice) ? " + practice notes" : "");
       get("inbox-info").textContent = count < guide.arrivals.length ?
         "Read one at a time. The next person can pick up where you stop." : "All files received. Review the outstanding calls.";
       get("receive").disabled = count === guide.arrivals.length;
@@ -245,7 +247,7 @@ function followChanges(guide) {
   }
 
   function received(file) {
-    if (isReply(file.doc)) return file.doc.title + (get("office").hidden ?
+    if (isReply(file.doc) && !office.matches(file.id).length) return file.doc.title + (get("office").hidden ?
       " · Staffing email received." : " · Check closing cover under Across the office.");
     const matches = [...state.topics.values()].filter(t => t.links.some(r => r.id === file.id));
     if (file.copy) return file.doc.title + " · Same text as " + file.copy + ". Counted once.";
@@ -412,7 +414,8 @@ function followChanges(guide) {
     if (connections) lines.push(connections);
     lines.push("", "Incoming files");
     for (const {id,doc,at,copy} of state.files) {
-      lines.push(["#" + id,doc.file,doc.title,doc.date,"Logged " + at].join(" · "), doc.text, doc.sha256);
+      lines.push(["#" + id,doc.file,doc.title,doc.date,"Logged " + at].join(" · "), doc.text,
+        doc.sha256 || "Unverified practice note · Entered by an operator");
       if (copy) lines.push("Same text as " + copy);
       if (doc.change) lines.push("Practice guide · " + doc.change, doc.open);
     }
@@ -427,7 +430,7 @@ function followChanges(guide) {
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   }
 
-  // A practice handoff carries record IDs only. Rehydrate evidence from the verified page.
+  // Packaged records travel by ID. Operator notes travel as editable, unverified text.
   function serialize() {
     return JSON.stringify({edition:guide.edition, events:log.map(e => e.type === "record" ?
       {id:e.id, type:e.type, at:e.at, file:e.doc.file,
@@ -441,7 +444,7 @@ function followChanges(guide) {
     valid(!live && !log.length && fields(data, "edition events") && data.edition === guide.edition &&
       Array.isArray(data.events) && data.events.length <= 2000);
     let n = 0, trigger = 0, seenReply = false;
-    const keys = new Set(state.topics.keys()), docs = new Set();
+    const keys = new Set(state.topics.keys()), docs = new Set(), proposals = new Set();
     return data.events.map((e,i) => {
       valid(e.id === i+1 && text(e.at,35) && new Date(e.at).toISOString() === e.at);
       if (e.type === "record") {
@@ -454,10 +457,14 @@ function followChanges(guide) {
         docs.add(e.id);
         return {id:e.id,type:e.type,at:e.at,doc};
       }
-      if (e.type === "connection") {
-        valid(fields(e,"id type at trigger edge version actor view reason next cite") &&
-          text(e.actor,80) && e.actor.trim() && text(e.reason) && e.reason.trim() &&
-          text(e.next) && e.next.trim() && office.valid(e,trigger,docs));
+      if (e.type === "note") {
+        valid(trigger > 0 && fields(e,"id type at actor text") && watchText(e.actor,80) && watchText(e.text,2000));
+        docs.add(e.id);
+      } else if (e.type === "proposal" || e.type === "connection") {
+        const common = "id type at trigger version actor reason next cite ";
+        valid(fields(e,common + (e.type === "proposal" ? "title owner watch" : "edge view")) &&
+          office.valid(e, trigger, docs, proposals));
+        if (e.type === "proposal") proposals.add("p" + e.id);
       } else if (e.type === "question") {
         valid(fields(e,"id type at actor question test") && text(e.actor,80) && text(e.question,350) && text(e.test));
         keys.add("w"+e.id);

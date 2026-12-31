@@ -253,6 +253,78 @@ expect([...similar.values()].flat().length === 1 && similar.get("cost")[0].file.
        similar.get("cost")[0].why.includes("replacement"), "Possible connection ignored, duplicated or overclaimed");
 """
 
+OFFICE_PROPOSAL = """
+function expect(ok, message) { if (!ok) throw Error(message); }
+const events = () => JSON.parse(watcher.serialize()).events;
+const branch = id => get("office").querySelector("button[data-edge=" + id + "]");
+const pending = () => branch("p6").textContent.includes("Possible match");
+const detail = () => get("office-detail").textContent;
+function submit(panel, form, prefix, values) {
+  expect(!get(panel).hidden, "Missing form " + panel);
+  get(panel).open = true;
+  for (const [name, value] of Object.entries(values)) {
+    const field = get(prefix + name);
+    field.value = value;
+    field.dispatchEvent(new Event("input", {bubbles:true}));
+    expect(field.value === value, "Unavailable choice " + name);
+  }
+  get(form).requestSubmit();
+}
+const addNote = text => submit("practice-note", "add-note", "note-", {actor:"Nadia", text});
+get("follow-button").click();
+get("office-jump").click();
+expect(events().length === 5 && !get("office").hidden, "Could not reach the withdrawal");
+const siblings = () => Object.keys(sample.office.edges).map(key => branch(key).textContent).join("|");
+const transport = () => get("follow-list").querySelector('[data-key="q1"]').textContent;
+const before = siblings(), ride = transport();
+const proposal = {actor:"Rowan", title:"Access after hours", owner:"Grounds crew", cite:"entry:5",
+  reason:"The exit could lock before everyone leaves.", next:"Ask who has the key.", watch:"parking gate"};
+submit("office-add", "add-connection", "add-", {...proposal, watch:"parking gate, ---"});
+expect(events().length === 5, "Created a connection with an unusable phrase");
+submit("office-add", "add-connection", "add-", proposal);
+const first = events().at(-1);
+expect(first.type === "proposal" && first.id === 6 && first.trigger === 5 && first.version === sample.office.version &&
+       Object.entries(proposal).every(([key, value]) => first[key] === value), "Lost proposal details");
+branch("p6").click();
+expect([first.actor, first.title, first.reason, first.next, first.owner].every(part => detail().includes(part)) &&
+       !pending(), "Proposal missing, unattributed or already matched");
+const matched = "Security will padlock the PARKING-GATE at midnight.";
+addNote(matched);
+const note = events().at(-1);
+expect(note.type === "note" && note.id === 7 && note.actor === "Nadia" && note.text === matched &&
+       pending() && detail().includes(matched), "Missed a new note or its source");
+const objection = {actor:"Rae", view:"Challenge", cite:"entry:7",
+  reason:"That may be the east exit.", next:"Ask for a map."};
+submit("office-challenge", "office-review", "office-", objection);
+const review = events().at(-1);
+expect(review.type === "connection" && review.edge === "p6" && review.cite === "entry:7" && !pending() &&
+       get("office-history").textContent.includes(objection.reason), "Challenge lost the note or stayed pending");
+for (const text of ["New shelving for the pantry.", "The parking gateway was painted.",
+                    "Parking tickets are beside the gate.", matched]) {
+  addNote(text);
+  if (text !== matched) expect(events().at(-1).text === text, "Lost an unrelated note");
+  expect(!pending(), "Unrelated words, a partial phrase or a duplicate revived the concern");
+}
+const changed = "The parking gate now requires a badge.";
+addNote(changed);
+expect(pending() && detail().includes(changed) && detail().includes(first.reason) &&
+       get("office-history").textContent.includes(objection.reason), "A fresh note lost the earlier reasoning");
+expect(siblings() === before && transport() === ride, "An operator proposal changed another branch or the ride");
+expect([first.actor, first.reason, objection.actor, objection.reason, changed].every(s => watcher.notes().includes(s)),
+       "Incomplete proposal history for the next operator");
+expect(!get("receive").disabled, "Operator notes consumed the sixth scheduled arrival");
+const watched = new Map([["p6",{id:6,watch:"parking gate, gate code"}],["p9",{id:9,watch:"gate code"}]]);
+const leads = proposalMatches(watched, [
+  {id:5, doc:{title:"Parking gate",text:"Previously on file."}},
+  {id:7, doc:{title:"Updated GATE-CODE",text:"For the service entrance."}},
+  {id:8, doc:{title:"Parking",text:"Gate hours have changed."}},
+  {id:10, doc:{title:"Change",text:"Gate code revised."}}
+]);
+expect(leads.get("p6").map(x => x.file.id).join() === "7,10" && leads.get("p9").map(x => x.file.id).join() === "10",
+       "Matched across fields, lost a title match, or used evidence from before the watch");
+"""
+
+
 OFFICE_RESUME = """
 function expect(ok, message) { if (!ok) throw Error(message); }
 const at = "2032-05-18T17:00:00.000Z";
@@ -280,6 +352,30 @@ reject([...saved.events, arrival(sample.office.reply,8)], "Accepted a duplicate 
 const restored = watcher.restore(saved);
 expect(restored[5].reason === review.reason && restored[6].doc.sha256 === sample.office.reply.sha256 &&
        restored[7].doc.sha256 === sample.follow.arrivals[5].sha256, "Lost the review or evidence during restore");
+
+const proposal = {type:"proposal", id:6, at, trigger:5, version:sample.office.version,
+  actor:"Rowan", title:"After hours", reason:"The exit could lock.", owner:"", next:"Ask for the key.",
+  cite:"", watch:"parking gate, exit badge"};
+const note = {type:"note", id:7, at, actor:"Nadia", text:"A parking gate now locks at midnight."};
+const objection = {...review, id:8, edge:"p6", cite:"entry:7"};
+const log = [...files.slice(0,5), proposal, note, objection];
+for (const [index, edits] of [
+  [5, [{trigger:1}, {version:"old"}, {cite:"entry:7"}, {actor:" "}, {title:""}, {reason:""}, {next:" "},
+       {watch:""}, {watch:"..."}, {watch:"a, ,b"}, {watch:"a,b,c,d,e,f,g"}, {watch:"w".repeat(241)},
+       {watch:["gate"]}, {approved:true}]],
+  [6, [{actor:" "}, {actor:"a".repeat(81)}, {text:" "}, {text:"n".repeat(2001)}, {doc:{}}]],
+  [7, [{edge:"p5"}, {edge:"p7"}, {edge:"p9"}, {cite:"entry:6"}]]
+]) {
+  for (const edit of edits) {
+    const altered = log.slice();
+    altered[index] = {...log[index], ...edit};
+    reject(altered, "Accepted an invalid proposal, note or citation at " + index + " (" + Object.keys(edit) + ")");
+  }
+}
+const resumed = watcher.restore({edition:sample.follow.edition, events:log});
+expect(resumed[5].actor === proposal.actor && resumed[5].watch === proposal.watch &&
+       (resumed[6].doc?.text ?? resumed[6].text) === note.text &&
+       resumed[7].edge === "p6" && resumed[7].cite === "entry:7", "Lost a new connection or its evidence on restore");
 """
 
 
@@ -405,7 +501,8 @@ def main():
         raise SystemExit("Set CHROME_BIN to a Chrome or Chromium executable.")
     for name, checks in (("START HERE.html", WELCOME), ("demo/questions.html", MORNING),
                          ("demo/discovery.html", DISCOVERY), ("demo/discovery.html", FOLLOW),
-                         ("demo/discovery.html", OFFICE), ("demo/discovery.html", OFFICE_RESUME),
+                         ("demo/discovery.html", OFFICE), ("demo/discovery.html", OFFICE_PROPOSAL),
+                         ("demo/discovery.html", OFFICE_RESUME),
                          ("demo/index.html", REPLAY), ("build/judgment.html", CHECKS)):
         exercise(chrome, name, checks)
         print(f"Passed browser checks for {name}")

@@ -31,9 +31,20 @@ Check the other three connections too. The [visitor desk](../office/01-guests.em
 
 In the live folder, try adding a new text file that says “Finance requested a quote for a replacement vehicle. Purchase authorization is pending.” Under **Replacement cost**, open **Possible connection**. You can see which words matched and cite this note in a challenge. It could describe a different event. The missing approval stays missing.
 
-The [matching code](../web/office.js) looks for at least two distinct words found in one office record and absent from the other three. It skips the reviewed files and repeated text. Matches can be coincidental and a paraphrase can slip through. The staffing reply has to match the reviewed file exactly to update the closing details. A suggested connection never changes the documented facts.
+For the four original connections, the [matching code](../web/office.js) looks for at least two distinct words found in one office record and absent from the other three. It skips the reviewed files and repeated text. Matches can be coincidental and a paraphrase can slip through. The staffing reply has to match the reviewed file exactly to update the closing details. A suggested connection never changes the documented facts.
 
-Use **Save a handoff** to pass on your view in the offline exercise. Reopen it through **Review new records → Open a handoff** on a fresh page. Anyone can edit the file. Check the cited records before relying on it. Saving a view sends no notices and approves no spending.
+### Watch for a concern you spotted
+
+1. Choose **Add a connection**. Try “Could the car park gate close before the replacement driver arrives?” Explain why a locked gate could prevent pickup. For the next check, ask the grounds team to confirm access at pickup time. You can suggest an owner and cite a record.
+2. Enter one to six words or phrases separated by commas. Try `parking gate, gate code`. Choose **Start watching**.
+3. Offline, choose **Add a practice note**. Give a fictional operator’s name and enter plain text such as “The staff parking gate closes at 22:00.” Choose **Add note**. With `--inbox`, put a new text file in the watched folder instead.
+4. Is that the gate the driver needs? Choose **Challenge this connection**, explain your view and choose **Save my view**.
+
+![An operator proposes checking car park access. A practice note about the east gate appears as a possible connection that another operator can question.](connection.png)
+
+The watch checks the title and body of later, distinct records. Any one phrase can match if its whole words appear together in order. Capitalization and punctuation can vary. A match may refer to a different gate, so the connection stays unverified. Watching continues even after **Set aside**.
+
+Use **Save a handoff** to pass on your view and any practice notes in the offline exercise. Reopen it through **Review new records → Open a handoff** on a fresh page. Anyone can edit the file. Check the cited records before relying on it. Saving a view sends no notices and approves no spending.
 
 ## Check a folder as files arrive
 

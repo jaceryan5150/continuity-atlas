@@ -42,6 +42,16 @@ Choose **Closing cover → Challenge this connection**. Explain why a late picku
 
 The four starting connections come from a [review of fictional records](examples/office.json). You can check the dated sources, dispute a connection or leave a narrower question. In a live folder, new files with similar wording can also surface for review. The [walkthrough](docs/changes.md) shows what gets saved for the next person.
 
+### Something we missed?
+
+Maybe the driver can’t get through the parking gate after hours. You can add that concern yourself.
+
+1. Choose **Add a connection**. Explain why it matters, what would settle it and whom you’d ask. Enter `parking gate, gate code` and choose **Start watching**.
+2. Choose **Add a practice note**. Try “The east parking gate locks at 22:15.” Atlas shows which phrase matched. Does the driver even use the east gate?
+3. **Save a handoff**. Have a colleague open it in **Review new records**, select your proposal, and **Challenge this connection**. Even if they set it aside, a different note mentioning the gate code can bring it back.
+
+You can try your own concern with different phrases. The [watch](web/proposals.js) checks the words you choose in later records. A match leaves the proposal unverified. Offline, add fictional notes or step through the remaining files. With a live folder, the page checks new files while it’s open.
+
 ## What would you miss on a busy morning?
 
 Choose **Open the morning review** on the first page, or open `demo/questions.html` directly. The office has five things worth checking. Nobody had to type a question to find them.

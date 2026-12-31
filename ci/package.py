@@ -30,7 +30,7 @@ corpus/d08.eml corpus/d09.md corpus/d10.eml corpus/d11.pdf corpus/d11.txt corpus
 corpus/d13.pdf corpus/d13.txt corpus/d14.eml corpus/d15.md corpus/d16.pdf corpus/d16.txt
 corpus/d17.eml corpus/d18.md
 office/01-guests.eml office/02-closing.md office/03-costs.md office/04-schedule.eml office/05-relief.eml
-examples/office.json office_links.py tests/test_office_links.py web/office.js web/office.css docs/office.png
+examples/office.json office_links.py tests/test_office_links.py web/office.js web/office.css web/proposals.js web/proposals.css docs/office.png docs/connection.png
 tracking.py intake.py tests/test_tracking.py tests/test_intake.py web/watch.js web/watch.css
 arrivals/01-overtime.pdf arrivals/02-garden.md arrivals/03-van.eml arrivals/04-forward.eml
 arrivals/05-withdrawal.md arrivals/06-worktables.eml examples/changes.json docs/changes.md docs/changes.png

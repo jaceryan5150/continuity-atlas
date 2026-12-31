@@ -48,6 +48,95 @@ class TrackingTests(unittest.TestCase):
         return tracking.dispatch(self.database, self.inbox,
                                  {"action": "append", "edition": self.edition, "revision": revision, "event": event})
 
+    def after_restart(self, request):
+        program = """
+import json, sys, tracking
+from pathlib import Path
+print(json.dumps(tracking.dispatch(Path(sys.argv[1]), Path(sys.argv[2]), json.load(sys.stdin))))
+"""
+        return json.loads(subprocess.check_output(
+            [sys.executable, "-B", "-c", program, str(self.database), str(self.inbox)],
+            input=json.dumps({"edition": self.edition, **request}).encode(), cwd=tracking.ROOT, timeout=15))
+
+    def proposal(self):
+        return {"type": "proposal", "trigger": 1, "version": office_data()["version"],
+                "title": "Will the side gate still be open?", "actor": "Ari", "owner": "",
+                "reason": "The last guests may leave later than expected.",
+                "next": "Ask the duty lead for the gate closing time.", "cite": "office:02-closing.md",
+                "watch": "side gate, closing time, 22:45"}
+
+    def test_proposal_can_be_challenged_after_restart_without_rewriting_it(self):
+        proposed = self.proposal()
+        with self.assertRaises(ValueError):
+            self.append(0, proposed)
+        shutil.copyfile(ARRIVALS / "05-withdrawal.md", self.inbox / "notice.md")
+        with self.assertRaises(tracking.Stale):
+            self.append(0, proposed)
+        first = self.append(1, proposed)
+        self.assertEqual({k: first["events"][1][k] for k in proposed}, proposed)
+        response = dict(self.connection(), actor="Jo", edge="p2", reason="The gate stays open for late tours.",
+                        next="Ask whether this group qualifies.", cite="entry:3")
+        (self.inbox / "late-tours.txt").write_bytes(b"The side gate stays open for late tours.")
+        with self.assertRaises(tracking.Stale):
+            self.append(2, response)
+        self.assertEqual(self.sync()["revision"], 3)
+        saved = self.after_restart({"action": "append", "revision": 3, "event": response})
+        self.assertEqual(saved, self.sync())
+        self.assertEqual(saved["events"][:2], first["events"])
+        self.assertEqual({k: saved["events"][3][k] for k in response}, response)
+        # A second proposal can use the same title. Only its event number selects it.
+        same_title = dict(proposed, actor="Jo", owner="Duty lead", cite="entry:3")
+        self.append(4, same_title)
+        later = self.append(5, dict(response, edge="p5", cite="source:d02"))
+        self.assertEqual(later["events"][:4], saved["events"])
+        self.assertEqual(later["events"][-1]["edge"], "p5")
+
+    def test_proposal_schema_and_watch_phrases(self):
+        proposed = self.proposal()
+        shutil.copyfile(ARRIVALS / "05-withdrawal.md", self.inbox / "withdrawal.md")
+        saved = self.sync()
+        for field, invalid in (
+            ("watch", ["", [], " ", "a,,b", "x,   ", ",x", "a,b,c,d,e,f,g", "a" * 241, "!,x", "x, —!?"]),
+            ("title", [None, " ", "a" * 101]), ("owner", [None, "a" * 101]),
+            ("actor", ["", "a" * 81]), ("reason", [" ", "a" * 801]), ("next", ["", "a" * 801]),
+            ("trigger", [True, 2]), ("version", ["old"]), ("edge", ["notice"]), ("id", [2]),
+            ("note", ["Extra text"]), ("key", ["q1"]), ("view", ["Resolved"]),
+            ("cite", ["entry:2", "source:d99", "office:05-relief.eml", "office:../costs.md", []]),
+        ):
+            for value in invalid:
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    self.append(1, {**proposed, field: value})
+        with self.assertRaises(ValueError):
+            self.append(1, {k: v for k, v in proposed.items() if k != "owner"})
+        self.assertEqual(self.sync(), saved)
+        self.append(1, dict(proposed, watch="a, B, é, 4, gate 5, #6", cite=""))
+        limit = dict(proposed, watch="x" * 240, title="t" * 100, owner="o" * 100, cite="source:d02")
+        self.assertEqual(self.append(2, limit)["revision"], 3)
+
+    def test_only_prior_proposals_on_this_edition_and_trigger_can_be_challenged(self):
+        shutil.copyfile(ARRIVALS / "05-withdrawal.md", self.inbox / "notice.md")
+        self.sync()
+        self.append(1, self.proposal())
+        saved = self.append(2, judgment())
+        review = dict(self.connection(), edge="p2")
+        for key in ("p1", "p02", "p3", "p4", "p-2", "p2 "):
+            with self.subTest(edge=key), self.assertRaises(ValueError):
+                self.append(3, dict(review, edge=key))
+        for event in (review, self.proposal()):
+            with self.assertRaises(ValueError):
+                self.append(3, dict(event, cite="entry:2"))
+        self.assertEqual(self.sync(), saved)
+        office = office_data()
+        with patch("office_links.office_data", return_value=dict(office, version="new")), self.assertRaises(ValueError):
+            self.append(3, dict(review, version="new"))
+        replacement = b"Later withdrawal"
+        (self.inbox / "second.txt").write_bytes(replacement)
+        current = self.sync()
+        changed = dict(office, trigger=sha256(replacement).hexdigest())
+        with patch("office_links.office_data", return_value=changed), self.assertRaises(ValueError):
+            self.append(4, dict(review, trigger=4))
+        self.assertEqual(self.sync(), current)
+
     def connection(self):
         return {"type": "connection", "trigger": 1, "edge": "notice", "version": office_data()["version"],
                 "actor": "Ari", "view": "Challenge", "reason": "The email may cover another group.",
@@ -157,15 +246,7 @@ class TrackingTests(unittest.TestCase):
             self.append(revision, judgment(call="Resolved"))
         # Remove the source from view before restarting so a second scan cannot mask a rollback.
         path.rename(self.database.parent / path.name)
-        program = """
-import json, sys, tracking
-from pathlib import Path
-data = {"action": "sync", "edition": sys.argv[3], "revision": 0}
-print(json.dumps(tracking.dispatch(Path(sys.argv[1]), Path(sys.argv[2]), data)))
-"""
-        recovered = json.loads(subprocess.check_output(
-            [sys.executable, "-B", "-c", program, str(self.database), str(self.inbox), self.edition],
-            cwd=tracking.ROOT))
+        recovered = self.after_restart({"action": "sync", "revision": 0})
         self.assertEqual(recovered["revision"], 1)
         record, = recovered["events"]
         self.assertEqual(record["type"], "record")

@@ -248,7 +248,7 @@ def render_discovery(*, offline=True, folder=library.CORPUS, snapshot=None, watc
         sample["modelEnabled"] = local_model if watching else True
     template = (ROOT / "web/discovery.html").read_text(encoding="utf-8")
     if offline:
-        for name in ("discovery", "office", "watch"):
+        for name in ("discovery", "proposals", "office", "watch"):
             css = (ROOT / f"web/{name}.css").read_text(encoding="utf-8")
             js = (ROOT / f"web/{name}.js").read_text(encoding="utf-8")
             template = (template.replace(f'<link rel="stylesheet" href="/{name}.css">', f"<style>{css}</style>")

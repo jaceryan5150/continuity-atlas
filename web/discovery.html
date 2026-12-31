@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/discovery.css">
   <link rel="stylesheet" href="/watch.css">
   <link rel="stylesheet" href="/office.css">
+  <link rel="stylesheet" href="/proposals.css">
 </head>
 <body>
   <header>
@@ -126,7 +127,7 @@
       <div id="watch-alert" role="alert"></div>
       <section id="office" hidden aria-labelledby="office-title">
         <div class="line">
-          <p class="kicker">Across the office · Late Light walk · 18 May</p>
+          <p class="kicker">Across the office · Late Light walk · 18 May<span id="office-pending" role="status"></span></p>
           <button class="link" id="office-toggle" aria-expanded="true" aria-controls="office-body">Hide connections</button>
         </div>
         <h2 id="office-title" tabindex="-1">The van fell through. Who else needs to know?</h2>
@@ -134,12 +135,57 @@
         <div id="office-body">
           <p id="office-root">Van withdrawn <span>6 seats lost</span></p>
           <div id="office-branches" role="group" aria-label="Possible effects across the office"></div>
-          <div id="office-detail"></div>
+          <div id="office-proposals" role="group" aria-label="Connections added by operators" hidden></div>
+          <div class="office-actions">
+            <details id="office-add">
+              <summary>Add a connection</summary>
+              <form id="add-connection">
+                <p class="hint">What else might the lost ride affect? Your suggestion stays open to challenge. Use fictional details only.</p>
+                <div class="pair">
+                  <div><label for="add-title">What might be affected?</label>
+                    <input id="add-title" maxlength="100" required placeholder="Access to the car park"></div>
+                  <div><label for="add-actor">Your name or role</label>
+                    <input id="add-actor" maxlength="80" required placeholder="Evening coordinator"></div>
+                </div>
+                <label for="add-reason">How is this connected to the van, and why does it matter?</label>
+                <textarea id="add-reason" rows="2" maxlength="800" required placeholder="If the parking gate locks before a replacement arrives, the driver may be unable to reach the guests."></textarea>
+                <div class="pair">
+                  <div><label for="add-owner">Who could check? (optional)</label><input id="add-owner" maxlength="100" placeholder="Facilities team"></div>
+                  <div><label for="add-cite">What led you to ask? (optional)</label><select id="add-cite"></select></div>
+                </div>
+                <label for="add-next">What would confirm or rule it out?</label>
+                <textarea id="add-next" rows="2" maxlength="800" required placeholder="Compare the gate hours with the pickup time. Can the driver use another entrance?"></textarea>
+                <label for="add-watch">Which words or phrases should bring this back?</label>
+                <input id="add-watch" maxlength="240" required placeholder="parking gate, gate code" aria-describedby="watch-explain">
+                <p id="watch-explain" class="hint">Separate up to six phrases with commas. Any one can flag a later record for review. A match can be a coincidence.</p>
+                <div id="add-stale" hidden>
+                  <p>New information arrived while you were writing. Check it before saving.</p>
+                  <button id="add-accept" type="button" class="link">I’ve reviewed the changes</button>
+                </div>
+                <button class="solid" id="add-start">Start watching</button>
+                <p id="add-error" role="alert"></p>
+              </form>
+            </details>
+            <details id="practice-note" hidden>
+              <summary>Add a practice note</summary>
+              <form id="add-note">
+                <p class="hint">Try a new piece of information. This unverified note will appear in your handoff. Use fictional details only.</p>
+                <label for="note-actor">Who is reporting it?</label>
+                <input id="note-actor" maxlength="80" required placeholder="Facilities team">
+                <label for="note-text">What did you hear?</label>
+                <textarea id="note-text" maxlength="2000" required rows="2" placeholder="The parking gate closes at 22:30. A driver can use the service entrance until midnight."></textarea>
+                <button class="solid">Add note</button>
+                <p id="note-error" role="alert"></p>
+              </form>
+            </details>
+          </div>
+          <p id="office-news" role="status"></p>
+          <div id="office-detail" tabindex="-1"></div>
           <div id="office-history" aria-live="polite"></div>
           <details id="office-challenge">
             <summary>Challenge this connection</summary>
             <form id="office-review">
-              <p class="hint">Explain what you see differently. Your view stays alongside the original and applies only to this connection.</p>
+              <p class="hint">Explain what you see differently. Your view stays alongside the original and applies only to this connection. Saving marks the matches shown here as reviewed. Watching continues.</p>
               <div class="pair">
                 <div><label for="office-actor">Your name or role</label><input required maxlength="80" id="office-actor" placeholder="Duty lead"></div>
                 <div><label for="office-view">Your view</label><select id="office-view"><option>Challenge</option><option>Narrow</option><option>Keep for review</option><option>Set aside</option></select></div>
@@ -161,7 +207,7 @@
           </details>
           <p id="office-message" role="status"></p>
           <div class="line office-end">
-            <small>Four reviewed connections · Nobody has been contacted.</small>
+            <small>Suggestions need review. Nobody has been contacted.</small>
             <button class="link" id="office-reply" hidden>Read the staffing email →</button>
             <button class="link" id="office-handoff" hidden>Save a handoff ↓</button>
             <button class="link" id="office-return">Review the transport decision ↓</button>
@@ -228,6 +274,7 @@
   </main>
   <script type="application/json" id="library">/* LIBRARY */</script>
   <script src="/discovery.js"></script>
+  <script src="/proposals.js"></script>
   <script src="/office.js"></script>
   <script src="/watch.js"></script>
 </body>

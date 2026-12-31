@@ -44,17 +44,22 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
   const views = [...get("office-view").options].map(option => option.value);
   const sources = new Map(Object.entries(map.sources).map(([name,doc]) => ["office:" + name, doc]));
   for (const [id,doc] of originals) sources.set("source:" + id, doc);
-  let available = new Map(), candidates;
+  let available = new Map(), candidates, edges;
+  const added = get("office-proposals");
+  const forms = proposalForms({live, append, choose, map});
 
-  function valid(e, trigger, ids) {
-    return trigger > 0 && e.trigger === trigger && e.version === map.version &&
-      typeof e.edge === "string" && Object.hasOwn(map.edges, e.edge) && views.includes(e.view) &&
-      (e.cite === "" || sources.has(e.cite) || (typeof e.cite === "string" &&
-        /^entry:[1-9]\d*$/.test(e.cite) && ids.has(Number(e.cite.slice(6)))));
+  function valid(e, trigger, ids, proposals) {
+    if (!trigger || e.trigger !== trigger || e.version !== map.version) return false;
+    const cited = e.cite === "" || sources.has(e.cite) || (typeof e.cite === "string" &&
+      /^entry:[1-9]\d*$/.test(e.cite) && ids.has(Number(e.cite.slice(6))));
+    if (!cited) return false;
+    if (e.type === "proposal") return validProposal(e);
+    return typeof e.edge === "string" && (Object.hasOwn(map.edges,e.edge) || proposals.has(e.edge)) &&
+      views.includes(e.view) && watchText(e.actor,80) && watchText(e.reason,800) && watchText(e.next,800);
   }
 
   function readings() {
-    return Object.entries(map.edges).map(([key,edge]) => {
+    return [...edges].map(([key,edge]) => {
       const updated = Boolean(reply && edge.after);
       const current = updated ? {...edge, ...edge.after, kind:"Documented"} : edge;
       const history = log.filter(e => e.type === "connection" && e.edge === key && e.trigger === origin.id);
@@ -80,11 +85,57 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
     return record({...doc, id});
   }
 
-  function drawDetail({edge, current, updated, revisit, latest, history, leads}) {
+  function logged(at) {
+    return "Logged " + new Date(at).toLocaleString("en-GB",
+      {dateStyle:"medium", timeStyle:"short", timeZone:"UTC"}) + " UTC";
+  }
+
+  function drawProposal(detail, edge) {
+    const intro = element("section","","proposal-summary");
+    intro.append(element("small", "Proposed by " + edge.actor + " · #" + edge.id + " · " + logged(edge.at)),
+      element("h3","Why it might matter"), element("p",edge.reason),
+      element("h3","What would settle it?"), element("p",edge.next));
+    detail.append(intro);
+    const basis = element("details");
+    basis.append(element("summary", edge.cite ? "Read the withdrawal and cited record" : "Read the withdrawal · No other record cited"),
+      evidence("Log #" + origin.id, origin.doc));
+    if (edge.cite && edge.cite !== "entry:" + origin.id) basis.append(evidence(edge.cite, available.get(edge.cite)));
+    const watch = element("p", "Watching for · " + edge.watch, "office-terms");
+    detail.append(watch, element("p","This connection is unverified. A matching phrase can refer to a different event.","hint"), basis);
+  }
+
+  function drawDetail({edge, current, updated, revisit, latest, history, leads, fresh}) {
     const detail = get("office-detail");
     const head = element("div", "", "line");
-    head.append(element("h2",current.title), element("small","Check with · " + current.owner));
+    const proposed = edge.type === "proposal";
+    const owner = proposed ? "Suggested contact · " + (edge.owner || "Unknown") : "Check with · " + current.owner;
+    head.append(element("h2",current.title), element("small",owner));
     detail.replaceChildren(head);
+    if (proposed) drawProposal(detail,edge);
+    else drawReviewed(detail,edge,current,updated,revisit);
+    if (fresh) {
+      detail.append(element("p","A new record may affect this connection. Compare it with the earlier reasoning before making a call.","office-change"));
+    }
+    for (const {file,why} of leads.slice().reverse()) {
+      const possible = element("details");
+      const use = button("Cite this record in my view", () => {
+        panel.open = true;
+        get("office-cite").value = "entry:" + file.id;
+        remember();
+        get("office-reason").focus();
+      });
+      use.className = "link";
+      const recent = file.id > (latest?.id || 0);
+      possible.open = proposed && recent && file.id === leads.at(-1).file.id;
+      possible.append(element("summary",(recent ? "Possible connection · " : "Earlier match · ") + file.doc.title),
+        element("p",why,"hint"), element("p","Does this refer to the same event? Check the date and the wording."),
+        evidence("Log #" + file.id,file.doc),use);
+      detail.append(possible);
+    }
+    drawHistory(history,latest,revisit || fresh);
+  }
+
+  function drawReviewed(detail,edge,current,updated,revisit) {
     if (updated) {
       detail.append(element("p", (revisit ? "New evidence · Revisit this connection. " : "") +
         "The staffing email changes closing cover only. It adds no seats.", "office-change"));
@@ -103,28 +154,16 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
       evidence("Office",map.sources[edge.source]));
     if (updated) proof.append(evidence("Log #" + reply.id,reply.doc));
     detail.append(proof);
-    for (const {file,why} of leads) {
-      const possible = element("details");
-      const use = button("Cite this record in my view", () => {
-        panel.open = true;
-        get("office-cite").value = "entry:" + file.id;
-        remember();
-        get("office-reason").focus();
-      });
-      use.className = "link";
-      possible.append(element("summary","Possible connection · " + file.doc.title),
-        element("p",why,"hint"), element("p","Does this refer to the same event? Check the date and the wording."),
-        evidence("Log #" + file.id,file.doc),use);
-      detail.append(possible);
-    }
+  }
 
+  function drawHistory(history,latest,revisit) {
     const trail = get("office-history");
     trail.replaceChildren();
     for (const e of history.slice().reverse()) {
       const box = element("section");
       const status = e.version !== map.version ? "Earlier edition" :
         e === latest && !revisit ? "Latest operator view" : "Earlier operator view";
-      box.append(element("small",status + " · " + e.actor + " · #" + e.id + " · " + e.at),
+      box.append(element("small",status + " · " + e.actor + " · #" + e.id + " · " + logged(e.at)),
         element("h3",e.view), element("p",e.reason), element("p","Next check · " + e.next));
       if (e.cite && available.has(e.cite) && e.version === map.version) {
         const citation = element("details");
@@ -140,23 +179,29 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
     if (selected === key) return;
     selected = key;
     message.textContent = "";
+    get("office-news").textContent = "";
     panel.open = drafts.has(key);
     draw();
   }
 
   function draw() {
     const rows = readings();
+    const waiting = rows.filter(row => row.fresh || row.revisit);
+    get("office-pending").textContent = waiting.length ?
+      " · " + waiting.length + (waiting.length === 1 ? " connection needs review" : " connections need review") : "";
     for (const {key,current,latest,revisit,fresh} of rows) {
-      let b = group.querySelector('[data-edge="' + key + '"]');
+      const proposed = current.type === "proposal";
+      const target = proposed ? added : group;
+      let b = target.querySelector('[data-edge="' + key + '"]');
       if (!b) {
         b = button("", () => choose(key));
         b.dataset.edge = key;
         b.setAttribute("aria-controls","office-detail");
-        group.append(b);
+        target.append(b);
       }
       b.setAttribute("aria-pressed",String(selected === key));
-      b.replaceChildren(element("small",current.kind,"kicker"), element("strong",current.title),
-        element("span",current.summary));
+      b.replaceChildren(element("small",proposed ? "Proposed · #" + current.id : current.kind,"kicker"),
+        element("strong",current.title),element("span",proposed ? "Watching · " + current.watch : current.summary));
       if (revisit) b.append(element("b","New evidence · Revisit"));
       else if (latest) b.append(element("b",latest.view + " · " + latest.actor));
       if (fresh) b.append(element("b","Possible match · Check"));
@@ -181,9 +226,15 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
     get("office").hidden = !origin;
     if (!origin) return;
     reply = files.find(e => e.doc.sha256 === map.reply.sha256);
-    candidates = officeCandidates(map, arrivals, files, terms);
+    const proposals = new Map(log.filter(e => e.type === "proposal" &&
+      e.trigger === origin.id && e.version === map.version).map(e => ["p"+e.id,e]));
+    added.hidden = !proposals.size;
+    edges = new Map([...Object.entries(map.edges), ...proposals]);
+    candidates = new Map([...officeCandidates(map, arrivals, files, terms), ...proposalMatches(proposals,files)]);
     available = new Map(sources);
     for (const e of files) available.set("entry:" + e.id, e.doc);
+    forms.render(origin, log.length, available);
+    get("office-news").textContent = "";
     draw();
   }
 
@@ -205,7 +256,7 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
     const submitted = remember();
     const {revision, view, cite, actor, reason, next} = submitted;
     if (!origin || revision !== log.length) return;
-    if (!actor.trim() || !reason.trim() || !next.trim()) {
+    if (!watchText(actor,80) || !watchText(reason,800) || !watchText(next,800)) {
       message.textContent = "Enter your role, your reasoning and a specific next check.";
       return;
     }
@@ -215,7 +266,7 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
       drafts.delete(edge);
       if (edge === selected) {
         panel.open = false;
-        message.textContent = "View saved for " + map.edges[edge].title + ". The transport decision is unchanged.";
+        message.textContent = "View saved for " + edges.get(edge).title + ". The transport decision is unchanged.";
       }
       draw();
     });
@@ -240,15 +291,31 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
       for (const kind of classes) lines.push(kind + " · " + item[kind.toLowerCase()]);
       lines.push("Suggested check · " + item.check);
     }
-    for (const {edge,current,history,updated,revisit,leads} of readings()) {
-      const doc = map.sources[edge.source];
-      lines.push("",edge.title + " · " + edge.owner, doc.file + " · " + doc.date, doc.text, doc.sha256);
-      explain(edge);
+    for (const {edge,current,history,updated,revisit,leads,latest} of readings()) {
+      if (edge.type === "proposal") {
+        lines.push("", "Unverified connection · " + edge.title, ["#" + edge.id, edge.actor, edge.at].join(" · "),
+          "Why it might matter · " + edge.reason, "Suggested contact · " + (edge.owner || "Unknown"),
+          "Next check · " + edge.next, "Watching for · " + edge.watch);
+        if (edge.cite) {
+          lines.push("Cited · " + edge.cite);
+          if (edge.cite.startsWith("source:")) {
+            const doc = available.get(edge.cite);
+            lines.push(doc.file + " · " + doc.date,doc.text,doc.sha256);
+          }
+        }
+      } else {
+        const doc = map.sources[edge.source];
+        lines.push("",edge.title + " · " + edge.owner, doc.file + " · " + doc.date, doc.text, doc.sha256);
+        explain(edge);
+      }
       if (updated) {
         lines.push("Staffing email · #" + reply.id + (revisit ? " · Revisit" : ""));
         explain(current);
       }
-      for (const {file,why} of leads) lines.push("Possible connection · #" + file.id + " · " + why);
+      for (const {file,why} of leads) {
+        const status = file.id > (latest?.id || 0) ? "Awaiting review" : "Earlier match";
+        lines.push("Possible connection · #" + file.id + " · " + why + " · " + status);
+      }
       for (const e of history) {
         lines.push(["#" + e.id, e.at, e.actor, e.view].join(" · "),e.reason,"Next check · " + e.next);
         if (e.version !== map.version) lines.push("Earlier edition · " + e.version);
@@ -266,7 +333,7 @@ function officeReview(map, {live, originals, append, pick, terms, arrivals}) {
   function matches(id) {
     if (!origin) return [];
     return [...candidates].filter(([,leads]) => leads.some(({file}) => file.id === id))
-      .map(([key]) => map.edges[key].title);
+      .map(([key]) => edges.get(key).title);
   }
   return {render, valid, notes, matches};
 }

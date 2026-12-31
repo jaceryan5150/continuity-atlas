@@ -48,19 +48,31 @@ def setup(first, records):
     return {**guide, "edition": discovery.digest(guide)}
 
 
-def _connection(event, events, ids):
-    """A review must identify the exact withdrawal and a link in this office edition."""
+def _office_event(event, events, ids):
+    """A proposal and every response to it share the same withdrawal and office edition."""
     from office_links import office_data
 
-    require(set(event) == {"type", "trigger", "edge", "version", "actor", "view", "reason", "next", "cite"}
-            and type(event["trigger"]) is int and event["trigger"] > 0
-            and isinstance(event["edge"], str) and isinstance(event["cite"], str)
-            and _text(event["actor"], 80) and _text(event["reason"]) and _text(event["next"])
-            and event["view"] in ("Challenge", "Narrow", "Keep for review", "Set aside"),
-            "Enter your name, your view of the connection, why and what to check next")
+    proposal = event["type"] == "proposal"
+    fields = {"type", "trigger", "version", "actor", "reason", "next", "cite"}
+    fields.update({"title", "owner", "watch"} if proposal else {"edge", "view"})
+    require(set(event) == fields and type(event["trigger"]) is int and event["trigger"] > 0
+            and isinstance(event["cite"], str) and _text(event["actor"], 80)
+            and _text(event["reason"]) and _text(event["next"]),
+            "Enter your name, your reason and what to check next")
+    if proposal:
+        require(_text(event["title"], 100) and (event["owner"] == "" or _text(event["owner"], 100))
+                and _text(event["watch"], 240), "Check the title, owner and phrases")
+        phrases = event["watch"].split(",")
+        require(len(phrases) <= 6 and all(any(c.isalpha() or c.isdigit() for c in phrase) for phrase in phrases),
+                "List one to six phrases, each containing a letter or digit")
+    else:
+        require(isinstance(event["edge"], str)
+                and event["view"] in ("Challenge", "Narrow", "Keep for review", "Set aside"),
+                "Choose a connection and enter your view")
+
     office = office_data()
-    require(type(event["version"]) is type(office["version"]) and event["version"] == office["version"]
-            and event["edge"] in office["edges"], "Check the connection and office edition")
+    require(type(event["version"]) is type(office["version"]) and event["version"] == office["version"],
+            "Check the office edition")
     records = {e["id"]: e["doc"]["sha256"] for e in events if e["type"] == "record"}
     require(event["trigger"] in records and records[event["trigger"]] == office["trigger"],
             "Select the recorded withdrawal")
@@ -70,12 +82,17 @@ def _connection(event, events, ids):
     citations.update(f"entry:{number}" for number in records)
     require(event["cite"] in citations, "Check the cited evidence")
 
+    if not proposal:
+        proposals = {f'p{e["id"]}' for e in events if e["type"] == "proposal"
+                     and e["trigger"] == event["trigger"] and e["version"] == event["version"]}
+        require(event["edge"] in office["edges"] or event["edge"] in proposals, "Check the connection")
+
 
 def _check(event, events, questions, ids):
     require(isinstance(event, dict) and isinstance(event.get("type"), str), "Missing entry")
     kind = event["type"]
-    if kind == "connection":
-        return _connection(event, events, ids)
+    if kind in {"connection", "proposal"}:
+        return _office_event(event, events, ids)
     if kind == "question":
         require(set(event) == {"type", "actor", "question", "test"}
                 and _text(event["actor"], 80) and _text(event["question"], 350)
