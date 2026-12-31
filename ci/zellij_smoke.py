@@ -30,11 +30,13 @@ def exercise(root: Path, binary: str) -> None:
 
     session = "ci-" + secrets.token_hex(6)
     env = {k: v for k, v in os.environ.items() if not k.startswith("ZELLIJ")}
-    for key, folder in {
-        "HOME": "home", "XDG_RUNTIME_DIR": "run", "ZELLIJ_SOCKET_DIR": "run",
-        "XDG_CONFIG_HOME": "config", "XDG_CACHE_HOME": "cache", "XDG_DATA_HOME": "data",
-        "USERPROFILE": "home", "APPDATA": "config", "LOCALAPPDATA": "data",
-    }.items():
+    # Windows resolves its known folders through the user profile. Redirecting
+    # USERPROFILE without a valid AppData tree breaks Zellij before startup.
+    directories = {"ZELLIJ_SOCKET_DIR": "run", "ZELLIJ_CONFIG_DIR": "config"}
+    if os.name != "nt":
+        directories.update(HOME="home", XDG_RUNTIME_DIR="run", XDG_CONFIG_HOME="config",
+                           XDG_CACHE_HOME="cache", XDG_DATA_HOME="data")
+    for key, folder in directories.items():
         (root / folder).mkdir(mode=0o700, exist_ok=True)
         env[key] = str(root / folder)
     env["TERM"] = "xterm-256color"
@@ -45,7 +47,8 @@ def exercise(root: Path, binary: str) -> None:
         result = subprocess.run([binary, *args], cwd=app, env=env, timeout=20,
                                 stdin=subprocess.DEVNULL, capture_output=capture, encoding="utf-8")
         if result.returncode:
-            raise RuntimeError(f"Zellij {args} failed: {result.stderr or result.stdout}")
+            raise RuntimeError(f"Zellij {args} exited {result.returncode}. "
+                               f"{result.stderr or result.stdout or 'See startup output above.'}")
         return result.stdout
 
     def action(*args):
