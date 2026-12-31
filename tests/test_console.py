@@ -1,4 +1,6 @@
 """Each call is a new process, sharing only this test's local database."""
+from contextlib import closing, redirect_stdout
+import io
 import json
 import shutil
 import subprocess
@@ -71,6 +73,16 @@ class ConsoleTest(unittest.TestCase):
         self.assertEqual(current["status"], "Supported")
         self.assertEqual(self.cli("investigation", "packet", "1")["evidence"], first)
         self.cli("migration", "packet", "1", code=1)
+
+    def test_pane_keyboard_reaches_the_same_conversation(self):
+        import console
+        screen = io.StringIO()
+        keyboard = io.StringIO('ask investigation "Can you cover?"\nhistory\nquit\n')
+        with closing(console.connect(self.root / "pane.sqlite3")) as db, redirect_stdout(screen):
+            console.interact(db, "migration", None, keyboard=keyboard)
+            message = console.timeline(db, "investigation")[0]["events"][0]
+        self.assertIn("migration/operator >", screen.getvalue())
+        self.assertEqual(message["body"], "Can you cover?")
 
     def test_prompt_and_literal_messages(self):
         screen = self.cli("operations", keyboard='ask migration "Check $(touch unexpected)"\nquit\n')

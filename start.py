@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from pathlib import Path, PurePath
+from pathlib import Path, PurePath, PureWindowsPath
 import shutil
 import subprocess
 import sys
@@ -35,6 +35,7 @@ def layout(executable, script, lanes, profile=None):
     # script arguments on Windows, e.g. after extracting into a folder with spaces.
     path = script if isinstance(script, PurePath) else Path(script)
     target = json.dumps(path.as_posix(), ensure_ascii=False)
+    pane_io = ' "--windows-pane"' if isinstance(path, PureWindowsPath) and path.is_absolute() else ""
     prefix = profile.name + "/" if profile else ""
     if profile:
         target += ' "--project" ' + json.dumps(profile.name)
@@ -43,7 +44,7 @@ def layout(executable, script, lanes, profile=None):
         focus = " focus=true" if lane == lanes[0] else ""
         tabs.append(f'''    tab name="{lane.capitalize()}"{focus} {{
         pane name="{prefix}{lane}/operator" command={python} {{
-            args "-X" "utf8" {target} "{lane}"
+            args "-X" "utf8" {target} "{lane}"{pane_io}
         }}
     }}''')
     return "\n".join([header, *tabs, "}", ""])

@@ -46,7 +46,7 @@ class LauncherTests(unittest.TestCase):
             script = PureWindowsPath(r"C:\Space Lab\console.py")
             layout = start.layout(exe, script, lanes)
             self.assertIn('command=' + json.dumps(exe), layout)
-            self.assertIn(json.dumps("C:/Space Lab/console.py") + ' "triage"', layout)
+            self.assertIn('"C:/Space Lab/console.py" "triage" "--windows-pane"', layout)
             self.assertIn('name="triage/operator"', layout)
 
     def test_zellij_launch_arguments(self):

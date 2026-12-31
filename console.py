@@ -5,7 +5,7 @@ import re
 import shlex
 import sqlite3
 import sys
-from contextlib import closing
+from contextlib import closing, redirect_stderr, redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -152,6 +152,7 @@ def commands(interactive=False, profile=None):
     if not interactive:
         parser.epilog = "For a named project, put --project NAME before the lane."
         parser.add_argument("lane", choices=lanes)
+        parser.add_argument("--windows-pane", action="store_true", help=argparse.SUPPRESS)
         parser.add_argument("--agent", help="self-declared handle, scoped to this lane")
     actions = parser.add_subparsers(dest="kind", required=interactive)
     if profile is None:
@@ -201,7 +202,7 @@ inbox (or Enter)    history [N]    help    quit
 Handles are self-declared. Keep sensitive data out of this workspace."""
 
 
-def interact(db, lane, agent, profile=None):
+def interact(db, lane, agent, profile=None, keyboard=None):
     parser = commands(interactive=True, profile=profile)
     lanes = profile.lanes if profile else LANES
     scope = profile.name if profile else "local exercise"
@@ -213,7 +214,15 @@ def interact(db, lane, agent, profile=None):
     show(execute(db, lane, agent, parser.parse_args(["inbox"])))
     while True:
         try:
-            words = shlex.split(input(f"\n{prefix}{identity(lane, agent)} > ")) or ["inbox"]
+            prompt = f"\n{prefix}{identity(lane, agent)} > "
+            if keyboard is None:
+                line = input(prompt)
+            else:
+                print(prompt, end="", flush=True)
+                line = keyboard.readline()
+                if not line:
+                    raise EOFError
+            words = shlex.split(line) or ["inbox"]
             if words == ["quit"]:
                 return
             if words == ["help"]:
@@ -250,6 +259,13 @@ def main(argv=None, path=DATABASE):
                 if profile:
                     response["project"] = profile.name
                 print(json.dumps(response))
+            elif args.windows_pane and sys.platform == "win32":
+                # A detached Windows launcher can pass empty standard streams.
+                # Read and write this pane's console only for a generated layout.
+                with (open("CONIN$", "r", encoding="utf-8") as keyboard,
+                      open("CONOUT$", "w", encoding="utf-8", buffering=1) as screen,
+                      redirect_stdout(screen), redirect_stderr(screen)):
+                    interact(db, args.lane, args.agent, profile, keyboard)
             else:
                 interact(db, args.lane, args.agent, profile)
     except (ValueError, OSError, sqlite3.Error, KeyError, TypeError, OverflowError) as exc:
